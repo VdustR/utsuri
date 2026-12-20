@@ -1,3 +1,4 @@
+import { setTransparency } from "./verify-media";
 import { verifyLocalization } from "./verify-localization";
 import { auditLinks, verifyLinks, verifyTouchLinks } from "./verify-links";
 import { verifyInputIntelligence } from "./verify-input-intelligence";
@@ -380,6 +381,7 @@ try {
       colorScheme: scheme,
     });
     const page = await context.newPage();
+    await setTransparency(page);
 
     page.on("console", (msg) => {
       if (msg.type() === "error") {
@@ -857,6 +859,7 @@ try {
     isMobile: true,
   });
   const mobilePage = await mobileCtx.newPage();
+  await setTransparency(mobilePage);
   mobilePage.on("pageerror", (err) =>
     errors.push(`[mobile] [${mobilePage.url()}] pageerror: ${err.message}`),
   );
@@ -1106,6 +1109,7 @@ try {
   // 3b. Mid-Width (960px) Card/Panel Child-Overflow Audit (catches fixed-width SVGs breaking out of grid cards)
   const midCtx = await browser.newContext({ viewport: { width: 960, height: 900 } });
   const midPage = await midCtx.newPage();
+  await setTransparency(midPage);
   const MID_WIDTH_ROUTES = [
     "/templates/analytics",
     "/templates/marketing",
@@ -1181,6 +1185,7 @@ try {
   console.log(`[precision] checked ${icons} rendered icons and ${frames} nested frames`);
   await verifyPrecision(browser, baseUrl);
   const stress = await browser.newPage({ viewport: { width: 320, height: 790 } });
+  await setTransparency(stress);
   stress.on("pageerror", (error) => errors.push(`[content] ${stress.url()} ${error.message}`));
   try {
     let replaced = 0;
@@ -1200,6 +1205,7 @@ try {
     await stress.close();
   }
   const lifecycle = await browser.newPage();
+  await setTransparency(lifecycle);
   lifecycle.on("pageerror", (error) => errors.push(`[lifecycle] ${lifecycle.url()} ${error.message}`));
   try {
     await verifyLifecycle(lifecycle, baseUrl);

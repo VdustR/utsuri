@@ -1,3 +1,4 @@
+import { setTransparency } from "../../scripts/verify-media.ts";
 import assert from "node:assert/strict";
 
 export async function verifyScroll(page) {
@@ -38,6 +39,11 @@ export async function verifyScroll(page) {
       const box = (selector) => el.querySelector(selector).getBoundingClientRect();
       return [box("header").bottom, box("footer").top, box(".ut-scroll-body").width];
     });
+  await setTransparency(page, "reduce");
+  await paint();
+  assert.equal(await edge("footer"), false);
+  assert.equal(await list.evaluate((el) => el.scrollHeight > el.clientHeight), true);
+  await setTransparency(page);
   await paint();
   assert.ok(
     await list.evaluate(
