@@ -254,7 +254,7 @@
 
         @media (hover: hover) and (pointer: fine) {
           &:not([data-pending]):hover {
-            background: color-mix(in oklch, var(--ut-danger) 90%, white);
+            background: color-mix(in oklch, var(--ut-danger) 90%, black);
             border-color: color-mix(in oklch, var(--ut-danger) 74%, black);
           }
         }
@@ -2813,9 +2813,7 @@
     gap: 6px;
   }
 
-  .ut-breadcrumb li + li::before,
   .ut-breadcrumb-sep {
-    content: "/";
     color: var(--ut-text-subtle);
     user-select: none;
   }

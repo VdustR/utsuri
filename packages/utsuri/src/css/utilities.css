@@ -240,6 +240,10 @@
     align-self: stretch;
   }
 
+  :root:has(body > .ut-page-header) {
+    scroll-padding-top: calc(4.5rem + var(--ut-scroll-depth));
+  }
+
   .ut-page-header {
     position: sticky;
     top: 0;
@@ -563,10 +567,6 @@
 
         :is(.ut-table, .ut-scroll-x) .ut-sticky-left:dir(rtl)::before { --_edge-direction: to left; }
         :is(.ut-table, .ut-scroll-x) .ut-sticky-right:dir(rtl)::before { --_edge-direction: to right; }
-      }
-
-      :root:has(body > .ut-page-header) {
-        scroll-padding-top: calc(4.5rem + var(--ut-scroll-depth));
       }
 
       .ut-page-header {

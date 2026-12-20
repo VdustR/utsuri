@@ -1,18 +1,12 @@
 ---
-import { sitePath } from "../../lib/sitePath";
+import CatalogTrail from "../../components/CatalogTrail.astro";
 import { Input, Divider } from "utsuri";
 import Layout from "../../layouts/Layout.astro";
 import { DataEntryDemo } from "../../components/CategoryDemos";
 ---
 
 <Layout title="Data Entry" current="components-data-entry">
-  <nav aria-label="Breadcrumb">
-    <ol class="ut-breadcrumb">
-      <li><a href={sitePath("/")}>Overview</a></li>
-      <li><a href={sitePath("/components")}>Components</a></li>
-      <li><span aria-current="page">Data Entry</span></li>
-    </ol>
-  </nav>
+  <CatalogTrail category="data-entry" />
 
   <article class="ut-prose">
     <h1>Data Entry</h1>

@@ -14,15 +14,9 @@ export function SliderShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Continuous Range Slider
-          </h3>
+          <h3 className="ut-display site-example-title">Continuous Range Slider</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Full keyboard support (<code>ArrowLeft</code> / <code>ArrowRight</code> / <code>Home</code> /{" "}
             <code>End</code>) with tabular value readout.
@@ -32,12 +26,10 @@ export function SliderShowcase() {
         <Slider label="Specular Rim Opacity" defaultValue={64} />
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 · Stepped &amp; Locked</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Discrete Step Increments + <code>Fieldset</code>
             </h3>
           </div>
@@ -52,15 +44,9 @@ export function SliderShowcase() {
         </Fieldset>
       </section>
 
-      {/* Tier 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 540 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Live Optical Surface Studio
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Multi-Slider Controls Driving Live Geometry
-          </h3>
+          <h3 className="ut-display site-example-title">Multi-Slider Controls Driving Live Geometry</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Adjust corner radius, border emphasis, and inner padding in real time, then save or reset.
           </p>

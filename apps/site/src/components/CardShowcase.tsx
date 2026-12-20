@@ -10,15 +10,9 @@ export function CardShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Ambient Surface (Affordance Honesty)
-          </h3>
+          <h3 className="ut-display site-example-title">Ambient Surface (Affordance Honesty)</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             <code>Card</code> attaches <code>ambient</code> optics: gentle Studio Specular grazing rim on
             hover, soft decay on leave, and <strong>never</strong> click ripples.
@@ -41,11 +35,9 @@ export function CardShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Concentric Geometry</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             <code>.ut-concentric</code> Nested Frame
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -74,15 +66,9 @@ export function CardShowcase() {
         </div>
       </section>
 
-      {/* Tier 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Action &amp; Telemetry Cards
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Header Actions + Sparkline + Progress Composition
-          </h3>
+          <h3 className="ut-display site-example-title">Header Actions + Sparkline + Progress Composition</h3>
         </div>
 
         <div className="site-grid">

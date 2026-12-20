@@ -191,7 +191,13 @@ export function CheckboxGroup({ label, name, options, disabled, ...props }: Chec
       </span>
       {options.map((item) => (
         <label key={item.value} className="ut-checkbox-row">
-          <Check.Root name={name} value={item.value} disabled={item.disabled} className="ut-checkbox">
+          <Check.Root
+            aria-label={item.label}
+            name={name}
+            value={item.value}
+            disabled={item.disabled}
+            className="ut-checkbox"
+          >
             <Check.Indicator className="ut-checkbox-indicator">
               <Icon name="check" size="sm" weight="bold" />
             </Check.Indicator>
@@ -297,7 +303,7 @@ export interface MeterProps {
 export function Meter({ label, value, min = 0, max = 100 }: MeterProps) {
   const { locale } = useI18n();
   return (
-    <Gauge.Root locale={locale} className="ut-progress" value={value} min={min} max={max}>
+    <Gauge.Root aria-label={label} locale={locale} className="ut-progress" value={value} min={min} max={max}>
       <div className="ut-progress-head">
         <Gauge.Label>{label}</Gauge.Label>
         <Gauge.Value className="ut-mono" />

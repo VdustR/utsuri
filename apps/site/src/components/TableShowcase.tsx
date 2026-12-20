@@ -286,16 +286,10 @@ export function TableShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Minimal Basic Table */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 1 · Minimal
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Semantic Table
-            </h3>
+            <h3 className="ut-display site-example-title">Semantic Table</h3>
           </div>
           <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
             React · Static rows
@@ -305,14 +299,10 @@ export function TableShowcase() {
         <DataTable searchable={false} data={tokenRows} columns={tokenColumns} />
       </section>
 
-      {/* Tier 2: Sticky Header, Sticky Columns & Density */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 2 · Variants &amp; Sticky Geometry
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Sticky Header + Sticky First &amp; Last Columns + Density
             </h3>
           </div>
@@ -393,13 +383,9 @@ export function TableShowcase() {
         </div>
       </section>
 
-      {/* Tier 3: TanStack Table (Sort, Filter, Multi-Select, Pagination) */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 · Interactive DataTable
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Sorting, Search, Status Filter, Row Multi-Selection &amp; Pagination
           </h3>
         </div>
@@ -462,13 +448,9 @@ export function TableShowcase() {
         />
       </section>
 
-      {/* Tier 4: 10,000-Row Virtualized Table + Sticky Header + Full Cross-Component Composition */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Scale &amp; Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             10,000-Row Virtualized Table + Sticky Header + Row Actions (Dropdown → Drawer / Dialog)
           </h3>
         </div>

@@ -3,7 +3,8 @@ import { sitePath } from "../../lib/sitePath";
 import { CodeBlock } from "../../components/CodeBlock";
 import Layout from "../../layouts/Layout.astro";
 import { renderIconSvg } from "utsuri";
-import { CATEGORY_LABELS, COMPONENT_DOCS, type ComponentDoc } from "../../data/components";
+import CatalogTrail from "../../components/CatalogTrail.astro";
+import { COMPONENT_DOCS, type ComponentDoc } from "../../data/components";
 import { ComponentLiveDemo as UploadQueueDemo } from "../../components/UploadQueueShowcase";
 import { ComponentLiveDemo as CalendarDemo } from "../../components/CalendarShowcase";
 import { ComponentLiveDemo as TreeViewDemo } from "../../components/TreeViewShowcase";
@@ -27,25 +28,14 @@ interface Props {
 }
 
 const { doc, prev, next } = Astro.props;
-const categoryLabel = CATEGORY_LABELS[doc.category];
 const arrowLeft = renderIconSvg("arrow-left", { size: "sm" });
 const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
 ---
 
 <Layout title={doc.name} currentSlug={doc.slug}>
-  <nav aria-label="Breadcrumb">
-    <ol class="ut-breadcrumb">
-      <li><a href={sitePath("/")}>Overview</a></li>
-      <li><a href={sitePath("/components")}>Components</a></li>
-      <li><a href={sitePath(`/components/${doc.category}`)}>{categoryLabel}</a></li>
-      <li><span aria-current="page">{doc.name}</span></li>
-    </ol>
-  </nav>
+  <CatalogTrail category={doc.category} current={doc.name} />
 
   <header style="display:flex;flex-direction:column;gap:10px;">
-    <div class="site-row">
-      <span class="ut-tag">Optics: {doc.optics}</span>
-    </div>
     <h1 class="ut-display" style="font-size:clamp(1.75rem,3vw,2.4rem);">{doc.name}</h1>
     <p class="ut-muted" style="max-width:68ch;font-size:1rem;">{doc.summary}</p>
   </header>
@@ -53,8 +43,8 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
   <!-- Live Interactive Preview -->
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:14px;">
-      <h2 class="ut-display" style="font-size:1.1rem;">Interactive Preview</h2>
-      <span class="ut-mono ut-muted">Live · Theme &amp; Optics Aware</span>
+      <h2 class="ut-display" style="font-size:1.1rem;">Preview</h2>
+      <span class="ut-muted site-preview-mode">Optics · {doc.optics}</span>
     </div>
     {doc.slug === "calendar" ? <CalendarDemo client:load /> :
       doc.slug === "tree-view" ? <TreeViewDemo client:load /> :

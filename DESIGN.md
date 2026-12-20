@@ -149,6 +149,7 @@ Run the state contract, availability and token tests, the browser CSS audit and 
 
 - Accepts any `.itermcolors` plist XML (import & export) or 16 built-in presets across 9 curated dual-polarity pairs (defaults to `device`: `Gruvbox Medium Dark` + `Rosé Pine Dawn`).
 - Derives 12-step OKLCH neutral (`--ut-n-1..12`) and accent (`--ut-a-1..12`) ramps plus semantic tokens.
+- **First paint.** Ship the complete default palette in CSS for dark, explicit light and system light. Compare each emitted token with the [theme solver](packages/utsuri/src/tokens/theme.ts), including foregrounds and shadows. Measure solid fills with their serialized foregrounds. Move hover lightness away from the foreground and verify the rendered pair at 4.5:1 in every preset.
 - **Interaction colors**. Use the original iTerm `Link Color` for `--ut-illumination`. Missing values fall back to ANSI 4. The text link token `--ut-link` is corrected separately for text contrast. Test serialized body, muted, subtle, link, error and success text at 4.5:1 across canvas, surface, raised and sunken backgrounds. Derive `--ut-focus` from the contrast-corrected `--ut-link`. Reserve raw illumination for optical feedback. Some palettes use the same swatch for both roles. Check Gruvbox Dark to see the distinction.
   - **Transient feedback**. Use `--ut-highlight` for translucent menu, command, select and navigation rows. Use opaque `--ut-surface-hover` for tables, message rows and standalone controls. Tint pinned cells with the current row color, including striped, hovered and selected rows. Light threads, seams, pointer spotlights, glides and interactive WebGL refraction and waves share the illumination hue.
   - **Readability**. Use `--ut-highlight-text` for highlighted labels and `--ut-illumination-edge` for the leading rail. Test text at 4.5:1 and the rail at 3:1 after the spotlight, glide and row tint overlap. Recheck the theme solver when changing layer opacity.
@@ -276,6 +277,22 @@ Utsuri's transition architecture is grounded in HCI and perceptual psychology re
 ## 8. Catalog and component ownership
 
 The [catalog](apps/site/src/data/components.ts) owns component names, categories and routes. Search, navigation and browser audits consume the same entries. Keep changing catalog totals out of landing page copy and search titles.
+
+Lead with the component name and when to use it. Place optical behavior beside the preview title. Give each example one descriptive heading using `site-example-title`. Reserve badges for information within the example, such as a live status. Use [CatalogTrail](apps/site/src/components/CatalogTrail.astro) for category and detail pages so navigation inherits the same wrapping, focus and touch behavior as the public breadcrumb.
+
+### Quality review
+
+Review the smallest usable example in a real workflow. Record the failed interaction, its owner, and the check that prevents a repeat. A passing screenshot covers the captured state only.
+
+| Review | Acceptance | Evidence |
+| --- | --- | --- |
+| First paint | Visible labels name controls and indicators before JavaScript runs. Hydration preserves the names and values. | [Static Pages checks](apps/browser-tests/pages.mjs) and the [catalog accessibility tree](scripts/verify-site.ts) |
+| Color and input | Test the final foreground and fill at rest and on hover. Check focus and activation with a keyboard and a coarse pointer. | [Token tests](packages/utsuri/test/tokens.test.ts), [browser colors](apps/browser-tests/verify-colors.mjs) and [hit testing](scripts/verify-targets.ts) |
+| Composition | Keep separators with their destinations, avoid horizontal page scrolling at 320px and preserve full labels when text expands. Test both reading directions. | [Content stress tests](scripts/verify-content.ts) and [direction checks](scripts/verify-direction.ts) |
+| Motion and recovery | Keep focus, dimensions and user input stable during interrupted transitions, delayed responses, cancellation and retry. Check reduced motion. | [Lifecycle](scripts/verify-lifecycle.ts), [motion](scripts/verify-motion.ts) and [recovery](scripts/verify-recovery.ts) |
+| Adoption | Build a clean application from the archive. Verify server rendering, hydration, keyboard input, Shadow DOM isolation and the CSS fallback. | [Archive smoke test](scripts/pack.mjs), [embedded fixtures](apps/browser-tests/verify-embedded.mjs) and an independent consumer review |
+
+When a visual reference changes, compare the same viewport, fonts, theme and device scale. Inspect the target bounds and repeat at the same pixel origin to separate component changes from changes to the surrounding layout. Keep the original tolerance and review each changed image.
 
 Use the [Base UI component index](https://base-ui.com/react/overview/quick-start) as a functional reference. The installed package's component documents define the versioned coverage check. Utsuri provides styled React APIs and does not promise every upstream part or prop. Use `DropdownMenu` for Menu, `Divider` for Separator and `ToastViewport` for unsolicited external notifications. The editable text of `Autocomplete` may be a custom value. `Select` uses Base UI Select. `Combobox` uses Base UI Combobox and commits a listed value. `Form` supplies native submission and field validation. `useForm` provides TanStack form state.
 

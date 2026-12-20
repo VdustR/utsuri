@@ -44,13 +44,9 @@ export function IconShowcase() {
         </p>
       </section>
 
-      {/* Tier 1: Weight & Size Scale */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Size &amp; Weight Matrix
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             First-Party <code>utsuri</code> (Phosphor Core MIT)
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -72,11 +68,9 @@ export function IconShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 & 3: Searchable Explorer + Click-to-Copy */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div>
-          <span className="ut-badge">Tier 2 &amp; 3 · Interactive Explorer</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Filter {ICON_NAMES.length} Built-In Icons &amp; Switch Weight
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -145,15 +139,9 @@ export function IconShowcase() {
         </div>
       </section>
 
-      {/* Tier 4: Composition Snippet */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Multi-Target Usage
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Selected Icon Across React &amp; Buttons
-          </h3>
+          <h3 className="ut-display site-example-title">Selected Icon Across React &amp; Buttons</h3>
         </div>
 
         <div className="site-row" style={{ alignItems: "center" }}>

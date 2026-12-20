@@ -167,6 +167,12 @@ export interface DataTableProps<TData> {
   batchActions?: (selectedRows: TData[], clearSelection: () => void) => React.ReactNode;
 }
 
+function revealTableFocus(target: HTMLElement) {
+  if (target.matches(":focus-visible")) {
+    target.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+  }
+}
+
 export function DataTable<TData>({
   viewKey,
   data,
@@ -327,9 +333,10 @@ export function DataTable<TData>({
                 </span>
                 <SearchInput
                   ref={searchRef}
+                  onFocus={(event) => revealTableFocus(event.currentTarget)}
                   type="search"
                   className="ut-input"
-                  style={{ paddingInlineStart: 32 }}
+                  style={{ paddingInlineStart: 32, scrollMarginBlock: 8 }}
                   key={scope}
                   value={globalFilter}
                   placeholder={searchPlaceholder}
@@ -388,6 +395,20 @@ export function DataTable<TData>({
           key={scope}
           ref={scrollContainerRef}
           className={maxHeight || virtualized ? "ut-scroll-y" : "ut-scroll-x"}
+          onFocus={(event) => {
+            const frame = event.currentTarget;
+            const target = event.target;
+            if (target === frame) return revealTableFocus(frame);
+            if (!frame.contains(target) || !target.matches(":focus-visible")) return;
+            if (frame.scrollWidth <= frame.clientWidth) return;
+            const left = frame.getBoundingClientRect().left + frame.clientLeft;
+            const box = target.getBoundingClientRect();
+            const clearance = 4;
+            const start = box.left - left - clearance;
+            const end = box.right - left - frame.clientWidth + clearance;
+            if (start < 0 && end > 0) return;
+            if (start < 0 || end > 0) frame.scrollBy({ left: start < 0 ? start : end, behavior: "instant" });
+          }}
           style={maxHeight || virtualized ? { maxHeight: maxHeight ?? 320, overflow: "auto" } : undefined}
         >
           <table
@@ -483,7 +504,12 @@ export function DataTable<TData>({
                   {virtualRows.map((vRow) => {
                     const row = rows[vRow.index]!;
                     return (
-                      <tr key={row.id} data-selected={row.getIsSelected() ? "true" : undefined}>
+                      <tr
+                        key={row.id}
+                        data-index={vRow.index}
+                        ref={rowVirtualizer.measureElement}
+                        data-selected={row.getIsSelected() ? "true" : undefined}
+                      >
                         {row.getVisibleCells().map((cell) => (
                           <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
                         ))}

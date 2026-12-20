@@ -33,15 +33,9 @@ export function ProgressShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 440 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Determinate Progress
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Accessible Progress Meter
-          </h3>
+          <h3 className="ut-display site-example-title">Accessible Progress Meter</h3>
         </div>
 
         <Progress label="Package Build" value={progress} />
@@ -54,11 +48,9 @@ export function ProgressShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Semantic Callouts</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Inline Status Callouts (<code>Callout</code>)
           </h3>
         </div>
@@ -79,12 +71,10 @@ export function ProgressShowcase() {
         </div>
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 460 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 3 · Skeleton Placeholders</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Zero-Layout-Shift Loading Skeleton (<code>Skeleton</code>)
             </h3>
           </div>
@@ -118,15 +108,9 @@ export function ProgressShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Build Pipeline Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Progress Bar + Live Status Callout
-          </h3>
+          <h3 className="ut-display site-example-title">Progress Bar + Live Status Callout</h3>
         </div>
 
         <div

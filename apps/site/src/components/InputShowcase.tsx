@@ -16,13 +16,9 @@ export function InputShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Minimal Input & Textarea */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Standard Input (<code>--ut-control-h: 36px</code>) &amp; Textarea
           </h3>
         </div>
@@ -37,13 +33,9 @@ export function InputShowcase() {
         </div>
       </section>
 
-      {/* Tier 2: Adornments (Prefix Icon, Clear Button, Password Reveal) */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 420 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2 · Input Group Adornments
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Prefix Icon + Clearable Search &amp; Secret Reveal (<code>.ut-input-group</code>)
           </h3>
         </div>
@@ -105,14 +97,10 @@ export function InputShowcase() {
         </div>
       </section>
 
-      {/* Tier 3: Character Counter, Error State & Disabled Cascade */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 3 · Validation &amp; Disabled Context
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Live Character Counter + <code>aria-invalid</code> + <code>Fieldset</code>
             </h3>
           </div>
@@ -158,13 +146,9 @@ export function InputShowcase() {
         </Fieldset>
       </section>
 
-      {/* Tier 4: Search Bar + Select + Primary CTA Toolbar Composition */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Toolbar Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Search Input + Scoped Select + Submit Button (Unified <code>36px</code> Baseline)
           </h3>
         </div>

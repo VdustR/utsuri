@@ -42,18 +42,11 @@ export function ButtonShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Variants & Global State Contract */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal &amp; Variants
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Semantic Variants &amp; Global State Contract
-          </h3>
+          <h3 className="ut-display site-example-title">Button variants</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
-            Unified <code>--ut-control-h</code> (36px) height, fast enter (<code>110ms</code>) / soft leave (
-            <code>240ms</code>) asymmetric decay, press scale, and <code>:disabled</code> guard.
+            Try the buttons with a pointer or keyboard. The disabled button skips the tab order.
           </p>
         </div>
 
@@ -80,10 +73,7 @@ export function ButtonShowcase() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Micro-Interactions</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Label transitions and stable sizing
-          </h3>
+          <h3 className="ut-display site-example-title">Label transitions and stable sizing</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             <code>Swap</code> brings the new label into focus without leaving the old one underneath. Pass a{" "}
             <code>labels</code> map to reserve space for every state. Use <code>SizeMorph</code> for isolated
@@ -129,11 +119,9 @@ export function ButtonShowcase() {
         </div>
       </section>
 
-      {/* Tier 3: Joined ButtonGroup & Split Action */}
       <section id="button-group" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 3 · Joined Optical Surface</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             <code>ButtonGroup</code> &amp; Split Dropdown Action
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -209,10 +197,7 @@ export function ButtonShowcase() {
       <section id="availability" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 4 · Composition
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Cascading <code>Fieldset</code> Lock + Local Escape Hatch
             </h3>
             <p className="ut-muted" style={{ fontSize: "0.85rem" }}>

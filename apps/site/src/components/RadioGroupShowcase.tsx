@@ -22,15 +22,9 @@ export function RadioGroupShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Spring-Animated Radio Group
-          </h3>
+          <h3 className="ut-display site-example-title">Spring-Animated Radio Group</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Selection dot scales in with Utsuri&apos;s spring curve (<code>--ut-ease-spring</code>) and roving
             arrow-key navigation.
@@ -52,12 +46,10 @@ export function RadioGroupShowcase() {
         </output>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 440 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 · Disabled Context</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Cascading <code>Fieldset</code> Lock
             </h3>
           </div>
@@ -81,15 +73,9 @@ export function RadioGroupShowcase() {
         </Fieldset>
       </section>
 
-      {/* Tier 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 480 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Plan Selector Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Live Summary Panel + Confirmation Action
-          </h3>
+          <h3 className="ut-display site-example-title">Live Summary Panel + Confirmation Action</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Pairs <code>RadioGroup</code> with a live summary callout and inline feedback on submit.
           </p>

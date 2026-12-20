@@ -318,6 +318,31 @@ body {
   }
 }
 
+.site-preview-mode {
+  font-size: 0.86rem;
+}
+
+@container (width < 512px) {
+  [data-safe-triangle-stage] {
+    flex-direction: column;
+  }
+
+  [data-safe-triangle-stage] > [role="menu"] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-safe-triangle-svg] {
+    display: none;
+  }
+}
+
+.site-example-title {
+  font-size: 1.05rem;
+  line-height: 1.4;
+  margin-block-end: var(--ut-space-1);
+}
+
 .site-row {
   display: flex;
   align-items: center;

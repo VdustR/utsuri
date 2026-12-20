@@ -49,15 +49,9 @@ export function DialogShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Standard Modal Dialog
-          </h3>
+          <h3 className="ut-display site-example-title">Standard Modal Dialog</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Centered modal with translucent backdrop, scroll lock, <code>Escape</code> dismissal, and
             automatic focus restoration to the trigger.
@@ -114,13 +108,9 @@ export function DialogShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Destructive Safety</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Cancel-First Focus &amp; Inline Feedback
-          </h3>
+          <h3 className="ut-display site-example-title">Cancel-First Focus &amp; Inline Feedback</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             <code>initialFocus=&quot;[data-cancel]&quot;</code> puts keyboard focus on <strong>Cancel</strong>{" "}
             so pressing <code>Enter</code> never triggers accidental deletion.
@@ -146,13 +136,9 @@ export function DialogShowcase() {
         {deletion.feedback}
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 3 · Controlled Form</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            TanStack Form Inside Dialog
-          </h3>
+          <h3 className="ut-display site-example-title">TanStack Form Inside Dialog</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Combines <code>useForm</code> with <code>Input</code>, <code>Select</code>, and{" "}
             <code>Switch</code> inside a modal workflow.
@@ -232,15 +218,9 @@ export function DialogShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Nested Portal Overlays Inside Dialog
-          </h3>
+          <h3 className="ut-display site-example-title">Nested Portal Overlays Inside Dialog</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Open <code>Select</code> or <code>ColorPicker</code> inside this dialog — both render in portals
             above the modal without manual <code>z-index</code> hacks.

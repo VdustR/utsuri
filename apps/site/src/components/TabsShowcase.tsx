@@ -17,15 +17,9 @@ export function TabsShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Continuous Light Plane Tabs
-          </h3>
+          <h3 className="ut-display site-example-title">Continuous Light Plane Tabs</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Horizontal sibling of Utsuri's menu and sidebar navigation: shared pointer spotlight, vertical
             fade-to-edge seams on hover, and a gliding accent light wash with a 2px bottom horizon bar.
@@ -59,14 +53,10 @@ export function TabsShowcase() {
         />
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 · Controlled State</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Programmatic Sync &amp; Next/Previous Controls
-            </h3>
+            <h3 className="ut-display site-example-title">Programmatic Sync &amp; Next/Previous Controls</h3>
             <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
               External buttons drive the same controlled <code>value</code>, triggering the morph indicator
               smoothly.
@@ -117,13 +107,9 @@ export function TabsShowcase() {
         />
       </section>
 
-      {/* Tier 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Workspace Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Multi-Panel Inspector (Charts + Controls + ColorPicker)
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -235,15 +221,9 @@ export function TabsShowcase() {
         </div>
       </section>
 
-      {/* Tier 5 */}
       <section id="overflow-tabs" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 5 · Overflow &amp; Scrollable
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Scrollable Tabs with Glass Edges
-          </h3>
+          <h3 className="ut-display site-example-title">Scrollable Tabs with Glass Edges</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Scroll to see the labels soften at each edge. The arrows keep their space and the focused tab
             stays readable.

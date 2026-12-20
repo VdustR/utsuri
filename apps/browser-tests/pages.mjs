@@ -23,6 +23,19 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  const html = await browser.newPage({ javaScriptEnabled: false });
+  for (const [slug, role, labels] of [
+    ["progress", "progressbar", ["Package Build", "Release Pipeline"]],
+    ["meter", "meter", ["Disk usage"]],
+    ["checkbox-group", "checkbox", ["Email", "Push", "Digest"]],
+  ]) {
+    assert((await html.goto(url + "components/" + slug + "/")).ok());
+    for (const label of labels) {
+      const control = html.getByRole(role, { name: label, exact: true });
+      assert.equal(await control.count(), 1, slug + " needs a static accessible name for " + label);
+    }
+  }
+  await html.close();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));

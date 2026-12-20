@@ -94,6 +94,30 @@
     --shiki-token-link: var(--ut-link);
 
     /* Default Dark Theme: Gruvbox Dark */
+    --ut-n-1: #0d0d0d;
+    --ut-n-2: #161616;
+    --ut-n-3: #1f1f1f;
+    --ut-n-4: #2b2b2b;
+    --ut-n-5: #3a3a3a;
+    --ut-n-6: #4d4d4d;
+    --ut-n-7: #636363;
+    --ut-n-8: #7d7d7d;
+    --ut-n-9: #9b9b9b;
+    --ut-n-10: #bababa;
+    --ut-n-11: #d7d7d7;
+    --ut-n-12: #eeeeee;
+    --ut-a-1: #001316;
+    --ut-a-2: #001d1f;
+    --ut-a-3: #002729;
+    --ut-a-4: #003436;
+    --ut-a-5: #004447;
+    --ut-a-6: #15575a;
+    --ut-a-7: #2d6f72;
+    --ut-a-8: #49898c;
+    --ut-a-9: #6aa8ab;
+    --ut-a-10: #8dc7c9;
+    --ut-a-11: #ace3e6;
+    --ut-a-12: #c6fafc;
     --ut-canvas: #282828;
     --ut-surface: #323232;
     --ut-surface-raised: #3c3c3c;
@@ -105,16 +129,16 @@
     --ut-border-strong: rgba(235, 219, 178, 0.22);
     --ut-focus: #de9f2b;
     --ut-success-text: #b1b03d;
-    --ut-disabled-accent: #233a3b;
+    --ut-disabled-accent: #22393a;
     --ut-on-disabled-accent: #bfb59b;
     --ut-disabled-mark: #77a1a3;
     --ut-disabled-danger: #5a1e18;
     --ut-on-disabled-danger: #bfb59b;
     --ut-disabled-warning: #5c4616;
     --ut-on-disabled-warning: #c5bba2;
-    --ut-accent: #408184;
-    --ut-accent-hover: #519194;
-    --ut-accent-soft: rgba(64, 129, 132, 0.16);
+    --ut-accent: #3c7c7f;
+    --ut-accent-hover: #2a6c6f;
+    --ut-accent-soft: rgba(60, 124, 127, 0.16);
     --ut-on-accent: #ffffff;
     --ut-link: #de9f2b;
     --ut-illumination: #d79921;
@@ -122,6 +146,7 @@
     --ut-highlight-text: #ebdbb2;
     --ut-danger-text: #ffa490;
     --ut-success: #797700;
+    --ut-on-success: #ffffff;
     --ut-success-soft: rgba(121, 119, 0, 0.15);
     --ut-warning: #fabd2f;
     --ut-warning-soft: rgba(250, 189, 47, 0.15);
@@ -129,8 +154,9 @@
     --ut-danger: #cc241d;
     --ut-danger-soft: rgba(204, 36, 29, 0.15);
     --ut-on-danger: #ffffff;
-    --ut-info: #408184;
-    --ut-info-soft: rgba(64, 129, 132, 0.15);
+    --ut-info: #3c7c7f;
+    --ut-on-info: #ffffff;
+    --ut-info-soft: rgba(60, 124, 127, 0.15);
     --ut-chart-1: #458588;
     --ut-chart-2: #98971a;
     --ut-chart-3: #fabd2f;
@@ -153,6 +179,30 @@
   /* Explicit Light Polarity Override (works even when OS prefers-color-scheme: dark) */
   :root[data-ut-polarity="light"],
   :host([data-ut-polarity="light"]) {
+    --ut-n-1: #fdf7f0;
+    --ut-n-2: #f3ede6;
+    --ut-n-3: #e6e0d9;
+    --ut-n-4: #d6d0c9;
+    --ut-n-5: #c2bdb6;
+    --ut-n-6: #a9a49d;
+    --ut-n-7: #8e8882;
+    --ut-n-8: #736e68;
+    --ut-n-9: #59544f;
+    --ut-n-10: #443f39;
+    --ut-n-11: #2c2823;
+    --ut-n-12: #191510;
+    --ut-a-1: #cfffff;
+    --ut-a-2: #c4f8ff;
+    --ut-a-3: #b6eaff;
+    --ut-a-4: #a4daf3;
+    --ut-a-5: #8ec7e1;
+    --ut-a-6: #72aec9;
+    --ut-a-7: #5393ae;
+    --ut-a-8: #387792;
+    --ut-a-9: #1c5d76;
+    --ut-a-10: #01475d;
+    --ut-a-11: #002e42;
+    --ut-a-12: #001a2c;
     --ut-canvas: #faf4ed;
     --ut-surface: #f1ece6;
     --ut-surface-raised: #fffef8;
@@ -181,6 +231,7 @@
     --ut-highlight-text: #524c73;
     --ut-danger-text: #8d4058;
     --ut-success: #3f7d88;
+    --ut-on-success: #ffffff;
     --ut-success-soft: rgba(63, 125, 136, 0.15);
     --ut-warning: #f9ab45;
     --ut-warning-soft: rgba(249, 171, 69, 0.2);
@@ -189,6 +240,7 @@
     --ut-danger-soft: rgba(170, 90, 113, 0.15);
     --ut-on-danger: #ffffff;
     --ut-info: #286983;
+    --ut-on-info: #ffffff;
     --ut-info-soft: rgba(40, 105, 131, 0.15);
     --ut-chart-1: #286983;
     --ut-chart-2: #508e99;
@@ -211,6 +263,30 @@
   @media (prefers-color-scheme: light) {
     :root:not([data-ut-polarity="dark"]),
     :host(:not([data-ut-polarity="dark"])) {
+      --ut-n-1: #fdf7f0;
+      --ut-n-2: #f3ede6;
+      --ut-n-3: #e6e0d9;
+      --ut-n-4: #d6d0c9;
+      --ut-n-5: #c2bdb6;
+      --ut-n-6: #a9a49d;
+      --ut-n-7: #8e8882;
+      --ut-n-8: #736e68;
+      --ut-n-9: #59544f;
+      --ut-n-10: #443f39;
+      --ut-n-11: #2c2823;
+      --ut-n-12: #191510;
+      --ut-a-1: #cfffff;
+      --ut-a-2: #c4f8ff;
+      --ut-a-3: #b6eaff;
+      --ut-a-4: #a4daf3;
+      --ut-a-5: #8ec7e1;
+      --ut-a-6: #72aec9;
+      --ut-a-7: #5393ae;
+      --ut-a-8: #387792;
+      --ut-a-9: #1c5d76;
+      --ut-a-10: #01475d;
+      --ut-a-11: #002e42;
+      --ut-a-12: #001a2c;
       --ut-canvas: #faf4ed;
       --ut-surface: #f1ece6;
       --ut-surface-raised: #fffef8;
@@ -239,6 +315,7 @@
       --ut-highlight-text: #524c73;
       --ut-danger-text: #8d4058;
       --ut-success: #3f7d88;
+      --ut-on-success: #ffffff;
       --ut-success-soft: rgba(63, 125, 136, 0.15);
       --ut-warning: #f9ab45;
       --ut-warning-soft: rgba(249, 171, 69, 0.2);
@@ -247,6 +324,7 @@
       --ut-danger-soft: rgba(170, 90, 113, 0.15);
       --ut-on-danger: #ffffff;
       --ut-info: #286983;
+      --ut-on-info: #ffffff;
       --ut-info-soft: rgba(40, 105, 131, 0.15);
       --ut-chart-1: #286983;
       --ut-chart-2: #508e99;

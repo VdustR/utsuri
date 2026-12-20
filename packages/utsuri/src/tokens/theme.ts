@@ -44,7 +44,7 @@ export interface ResolvedTheme {
 function solveSolidFill(sourceRgb: RgbTuple, options: { preferDarkInk?: boolean; minRatio?: number } = {}) {
   const minRatio = options.minRatio ?? 4.5;
   const whiteInk: RgbTuple = [1, 1, 1];
-  const darkInk: RgbTuple = [0.09, 0.09, 0.08];
+  const darkInk = hexToRgb("#171714")!;
   const base = rgbToOklch(sourceRgb);
   const useDarkInk = options.preferDarkInk ?? base.L >= 0.74;
   const ink = useDarkInk ? darkInk : whiteInk;
@@ -59,25 +59,16 @@ function solveSolidFill(sourceRgb: RgbTuple, options: { preferDarkInk?: boolean;
   }
 
   const stepDir = useDarkInk ? 0.015 : -0.015;
-  for (let i = 0; i < 45; i++) {
+  for (;;) {
     const rgb = oklchToRgb({ L, C, H });
-    const ratio = contrastRatio(ink, rgb);
-    if (ratio >= minRatio) {
-      return { L, C, H, rgb, hex: rgbToHex(rgb), onRgb: ink, onHex: rgbToHex(ink), ratio };
+    const hex = rgbToHex(rgb);
+    const ratio = contrastRatio(ink, hexToRgb(hex)!);
+    const next = Math.max(0.18, Math.min(0.92, L + stepDir));
+    if (ratio >= minRatio || Object.is(next, L)) {
+      return { L, C, H, rgb, hex, useDarkInk, onHex: rgbToHex(ink), ratio };
     }
-    L = Math.max(0.18, Math.min(0.92, L + stepDir));
+    L = next;
   }
-  const rgb = oklchToRgb({ L, C, H });
-  return {
-    L,
-    C,
-    H,
-    rgb,
-    hex: rgbToHex(rgb),
-    onRgb: ink,
-    onHex: rgbToHex(ink),
-    ratio: contrastRatio(ink, rgb),
-  };
 }
 
 export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme {
@@ -123,7 +114,7 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
 
   const accentSolid = solveSolidFill(accent);
   const accentHoverRgb = oklchToRgb({
-    L: Math.max(0.14, Math.min(0.94, accentSolid.L + (isDark ? 0.055 : -0.055))),
+    L: Math.max(0.14, Math.min(0.94, accentSolid.L + (accentSolid.useDarkInk ? 0.055 : -0.055))),
     C: accentSolid.C,
     H: accentSolid.H,
   });

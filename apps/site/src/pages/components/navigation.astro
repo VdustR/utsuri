@@ -1,17 +1,11 @@
 ---
-import { sitePath } from "../../lib/sitePath";
+import CatalogTrail from "../../components/CatalogTrail.astro";
 import Layout from "../../layouts/Layout.astro";
 import { NavigationDemo } from "../../components/CategoryDemos";
 ---
 
 <Layout title="Navigation" current="components-navigation">
-  <nav aria-label="Breadcrumb">
-    <ol class="ut-breadcrumb">
-      <li><a href={sitePath("/")}>Overview</a></li>
-      <li><a href={sitePath("/components")}>Components</a></li>
-      <li><span aria-current="page">Navigation</span></li>
-    </ol>
-  </nav>
+  <CatalogTrail category="navigation" />
 
   <article class="ut-prose">
     <h1>Navigation</h1>

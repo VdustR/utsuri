@@ -1805,46 +1805,48 @@ export function Breadcrumb({ items, "aria-label": ariaLabel }: BreadcrumbProps) 
   ariaLabel ??= text("breadcrumb");
   const disabled = useDisabled();
   return (
-    <nav className="ut-breadcrumb" aria-label={ariaLabel}>
-      {items.map((item, idx) => {
-        const isLast = idx === items.length - 1;
-        return (
-          <React.Fragment key={`${item.label}-${idx}`}>
-            {idx > 0 && (
-              <span className="ut-breadcrumb-sep" aria-hidden="true">
-                /
-              </span>
-            )}
-            {isLast ? (
-              <span aria-current="page">{item.label}</span>
-            ) : item.href ? (
-              <Link
-                href={item.href}
-                disabled={item.disabled}
-                className="ut-breadcrumb-link"
-                onClick={item.onClick}
-              >
-                {item.label}
-              </Link>
-            ) : item.disabled && !item.onClick ? (
-              <span className="ut-breadcrumb-link" role="link" aria-disabled="true">
-                {item.label}
-              </span>
-            ) : item.onClick ? (
-              <button
-                type="button"
-                className="ut-breadcrumb-link"
-                disabled={item.disabled ?? disabled}
-                onClick={item.onClick}
-              >
-                {item.label}
-              </button>
-            ) : (
-              <span>{item.label}</span>
-            )}
-          </React.Fragment>
-        );
-      })}
+    <nav aria-label={ariaLabel}>
+      <ol className="ut-breadcrumb">
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li key={`${item.label}-${idx}`}>
+              {idx > 0 && (
+                <span className="ut-breadcrumb-sep" aria-hidden="true">
+                  /
+                </span>
+              )}
+              {isLast ? (
+                <span aria-current="page">{item.label}</span>
+              ) : item.href ? (
+                <Link
+                  href={item.href}
+                  disabled={item.disabled}
+                  className="ut-breadcrumb-link"
+                  onClick={item.onClick}
+                >
+                  {item.label}
+                </Link>
+              ) : item.disabled && !item.onClick ? (
+                <span className="ut-breadcrumb-link" role="link" aria-disabled="true">
+                  {item.label}
+                </span>
+              ) : item.onClick ? (
+                <button
+                  type="button"
+                  className="ut-breadcrumb-link"
+                  disabled={item.disabled ?? disabled}
+                  onClick={item.onClick}
+                >
+                  {item.label}
+                </button>
+              ) : (
+                <span>{item.label}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

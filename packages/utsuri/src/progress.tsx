@@ -12,6 +12,7 @@ export function Progress({ label, value, max = 100 }: ProgressProps) {
   const pct = `${Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100))}%`;
   return (
     <BaseProgress.Root
+      aria-label={label}
       locale={locale}
       className="ut-progress"
       value={value}

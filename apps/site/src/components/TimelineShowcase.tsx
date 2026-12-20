@@ -69,15 +69,9 @@ export function TimelineShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Semantic Vertical Timeline
-          </h3>
+          <h3 className="ut-display site-example-title">Semantic Vertical Timeline</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             <code>Timeline</code> with vertical rail and aligned markers.
           </p>
@@ -99,15 +93,9 @@ export function TimelineShowcase() {
         </Timeline>
       </section>
 
-      {/* Tier 2, 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2–4 · Filterable Live Activity Feed
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Category Filter + Live Event Logger
-          </h3>
+          <h3 className="ut-display site-example-title">Category Filter + Live Event Logger</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Combines <code>SegmentedControl</code> filtering with an inline <code>Input</code> composer that
             appends events live.

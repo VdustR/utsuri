@@ -238,6 +238,44 @@ async function verifyContrast(page) {
   }
 }
 
+async function verifyButtonContrast(page) {
+  const themes = Object.values(PRESETS).map(resolveTheme);
+  const button = await page.evaluateHandle(() => {
+    const el = document.createElement("button");
+    el.className = "ut-btn";
+    el.textContent = "Save";
+    el.style.cssText = "position:fixed;inset:12px auto auto 12px;z-index:2147483647;transition:none";
+    document.body.append(el);
+    return el;
+  });
+  try {
+    await button.hover();
+    const samples = await button.evaluate((el, presets) => {
+      const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      const rgb = (color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        return Array.from(ctx.getImageData(0, 0, 1, 1).data, (n) => n / 255);
+      };
+      return presets.flatMap(({ id, cssVars }) => {
+        for (const [key, value] of Object.entries(cssVars)) el.style.setProperty(key, value);
+        return ["primary", "danger", "warning"].map((variant) => {
+          el.dataset.variant = variant;
+          const style = getComputedStyle(el);
+          return { id, variant, ink: rgb(style.color), fill: rgb(style.backgroundColor) };
+        });
+      });
+    }, themes);
+    for (const { id, variant, ink, fill } of samples) {
+      const ratio = contrastRatio(ink, fill);
+      assert.ok(ratio >= 4.5, `${id} ${variant} hover contrast ${ratio}`);
+    }
+  } finally {
+    await button.evaluate((el) => el.remove());
+    await button.dispose();
+  }
+}
+
 async function verifyShader(page) {
   await page.locator("#fixture-theme-select").selectOption("gruvbox-light");
   const theme = resolveTheme("gruvbox-light");
@@ -289,6 +327,7 @@ async function verifyShader(page) {
 export async function verifyColors(page) {
   await verifyRules(page);
   await verifyContrast(page);
+  await verifyButtonContrast(page);
   await verifyShader(page);
   console.log("PASS [colors] CSS state roles, preset contrast, disabled highlights and WebGL uniforms");
 }

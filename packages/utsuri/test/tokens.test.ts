@@ -98,6 +98,18 @@ describe("utsuri/tokens", () => {
     }
   });
 
+  test("solid labels keep contrast after color serialization", () => {
+    for (const preset of Object.values(PRESETS)) {
+      const { cssVars, contrast } = resolveTheme(preset);
+      const rgb = (role: string) => hexToRgb(cssVars[`--ut-${role}`]!)!;
+      for (const role of ["accent", "warning", "danger", "info", "success"]) {
+        const ratio = contrastRatio(rgb("on-" + role), rgb(role));
+        expect(ratio, `${preset.id} ${role}`).toBeGreaterThanOrEqual(4.5);
+        if (role === "accent") expect(contrast.onAccent).toBeCloseTo(ratio, 6);
+      }
+    }
+  });
+
   test("selected reactions preserve label and icon contrast on standard surfaces", () => {
     for (const preset of Object.values(PRESETS)) {
       const { cssVars } = resolveTheme(preset);
@@ -153,21 +165,18 @@ describe("utsuri/tokens", () => {
 
   test("dark, forced and system light CSS match default presets before hydration", () => {
     const css = readFileSync(new URL("../src/css/tokens.css", import.meta.url), "utf8");
-    const dark = resolveTheme(THEME_PAIRS.default.dark).cssVars;
-    for (const [, key, value] of css
-      .split("/* Explicit Light")[0]!
-      .matchAll(/(--ut-[\w-]+): (#[a-f0-9]+|rgba\([^)]+\));/g)) {
-      expect(value).toBe(dark[key!]);
-    }
-    const light = resolveTheme(THEME_PAIRS.default.light).cssVars;
-    const blocks = css
-      .split(':host([data-ut-polarity="light"]) {')[1]!
-      .split("@media (prefers-color-scheme: light)");
+    const [shared, themes] = css.split("/* Default Dark Theme");
+    const [dark, light] = themes!.split("/* Explicit Light");
+    const blocks = light!.split("@media (prefers-color-scheme: light)");
     expect(blocks).toHaveLength(2);
-    for (const block of blocks) {
-      const colors = [...block.matchAll(/(--ut-[\w-]+): (#[a-f0-9]+|rgba\([^)]+\));/g)];
-      expect(colors.length).toBeGreaterThan(30);
-      for (const [, key, value] of colors) expect(value).toBe(light[key!]);
+    for (const [index, block] of [dark!, ...blocks].entries()) {
+      const theme = resolveTheme(index === 0 ? THEME_PAIRS.default.dark : THEME_PAIRS.default.light);
+      const colors = [...(shared + block).matchAll(/(--ut-[\w-]+): ([^;]+);/g)].filter(([, key]) =>
+        Object.hasOwn(theme.cssVars, key!),
+      );
+      const entries = colors.map(([, key, value]) => [key, value] as const);
+      expect(new Set(entries.map(([key]) => key)).size).toBe(entries.length);
+      expect(Object.fromEntries(entries)).toEqual(theme.cssVars);
     }
   });
 

@@ -56,13 +56,9 @@ export function FormShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 440 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal TanStack Form
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Inline Field Validation (<code>useForm</code>)
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -121,13 +117,9 @@ export function FormShowcase() {
         </form>
       </section>
 
-      {/* Tier 2, 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 480 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2–4 · Full Settings Form + Cascading Lock
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             <code>Fieldset</code> Read-Only Mode + Multi-Control Composition
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>

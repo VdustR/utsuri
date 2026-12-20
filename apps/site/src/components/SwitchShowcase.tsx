@@ -20,15 +20,9 @@ export function SwitchShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Spring Thumb Toggle Switch
-          </h3>
+          <h3 className="ut-display site-example-title">Spring Thumb Toggle Switch</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Use <code>Switch</code> for binary settings that take effect immediately without a separate submit
             step.
@@ -55,11 +49,9 @@ export function SwitchShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 460 }}>
         <div>
-          <span className="ut-badge">Tier 2 &amp; 3 · Dependent Sub-Controls</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Parent Switch Gating <code>Fieldset</code>
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -105,15 +97,9 @@ export function SwitchShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 460 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Notification Preferences Card
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Master Toggle + Granular Channels
-          </h3>
+          <h3 className="ut-display site-example-title">Master Toggle + Granular Channels</h3>
         </div>
 
         <div

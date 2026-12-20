@@ -84,13 +84,9 @@ export function CommandPaletteShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Global <code>⌘K</code> Command Palette
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -137,14 +133,10 @@ export function CommandPaletteShowcase() {
         />
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 &amp; 3 · Context-Aware Actions</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Dynamic Role Commands &amp; Execution Log
-            </h3>
+            <h3 className="ut-display site-example-title">Dynamic Role Commands &amp; Execution Log</h3>
             <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
               Toggle <strong>Admin Mode</strong> to dynamically inject privileged commands into the palette.
             </p>
@@ -208,13 +200,9 @@ export function CommandPaletteShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Modal Handoff Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Search Trigger Bar → Command Palette → Confirmation Dialog
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>

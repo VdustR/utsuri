@@ -1,5 +1,5 @@
 ---
-import { sitePath } from "../../lib/sitePath";
+import CatalogTrail from "../../components/CatalogTrail.astro";
 import Layout from "../../layouts/Layout.astro";
 import { renderIconSvg } from "utsuri";
 import { DisplayOverlaysDemo } from "../../components/CategoryDemos";
@@ -7,13 +7,7 @@ const gearIcon = renderIconSvg("gear-six", { size: "md" });
 ---
 
 <Layout title="General & Layout" current="components-general">
-  <nav aria-label="Breadcrumb">
-    <ol class="ut-breadcrumb">
-      <li><a href={sitePath("/")}>Overview</a></li>
-      <li><a href={sitePath("/components")}>Components</a></li>
-      <li><span aria-current="page">General &amp; Layout</span></li>
-    </ol>
-  </nav>
+  <CatalogTrail category="general" />
 
   <article class="ut-prose">
     <h1>General &amp; Layout</h1>

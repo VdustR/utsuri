@@ -56,16 +56,10 @@ export function VirtualListShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Fixed-Height Virtualized Feed + Imperative Jump */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 1 · Minimal Fixed-Height
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              10,000-Row Log Stream + Imperative Scroll Jump
-            </h3>
+            <h3 className="ut-display site-example-title">10,000-Row Log Stream + Imperative Scroll Jump</h3>
           </div>
           <div className="site-row" style={{ gap: 8 }}>
             <Button onClick={() => tier1Ref.current?.scrollToIndex(0, { align: "start" })}>Top</Button>
@@ -110,13 +104,9 @@ export function VirtualListShowcase() {
         </div>
       </section>
 
-      {/* Tier 2: Dynamic Variable-Height Measurement */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2 · Dynamic Height
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Variable-Height Feed (1,200 Multi-Line Items via <code>measureElement</code>)
           </h3>
         </div>
@@ -144,13 +134,9 @@ export function VirtualListShowcase() {
         </div>
       </section>
 
-      {/* Tier 3: Horizontal Virtual Strip */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 · Horizontal Orientation
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             2,000-Card Horizontal Strip with Scroll-Driven Fade
           </h3>
         </div>
@@ -195,13 +181,9 @@ export function VirtualListShowcase() {
         </div>
       </section>
 
-      {/* Tier 4: Cross-Component Composition — 10,000-Option Virtualized Select / Menu */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Cross-Component Virtualization
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Filter 10,000 options with <code>VirtualList</code>
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 4 }}>

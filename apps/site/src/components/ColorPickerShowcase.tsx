@@ -15,15 +15,9 @@ export function ColorPickerShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 340 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            OKLCH 3-Axis Color Picker
-          </h3>
+          <h3 className="ut-display site-example-title">OKLCH 3-Axis Color Picker</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Click the swatch to open the interactive Lightness / Chroma / Hue popover, or edit the hex value
             directly.
@@ -42,13 +36,9 @@ export function ColorPickerShowcase() {
         </output>
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
         <div>
-          <span className="ut-badge">Tier 2 &amp; 3 · Dual-Polarity Pair</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Dark &amp; Light Anchor Comparison
-          </h3>
+          <h3 className="ut-display site-example-title">Dark &amp; Light Anchor Comparison</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Utsuri pairs distinct dark and light anchors so both polarities maintain WCAG{" "}
             <code>&ge; 4.5:1</code> legibility.
@@ -148,15 +138,9 @@ export function ColorPickerShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 560 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Token Export Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Generated CSS Custom Properties + Copy Action
-          </h3>
+          <h3 className="ut-display site-example-title">Generated CSS Custom Properties + Copy Action</h3>
         </div>
 
         <pre className="ut-code-block" style={{ margin: 0 }}>

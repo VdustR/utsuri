@@ -28,15 +28,9 @@ export function CheckboxShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Single Boolean Checkbox
-          </h3>
+          <h3 className="ut-display site-example-title">Single Boolean Checkbox</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Crisp Phosphor check glyph, global hover/active/focus-visible timing, and accessible label
             wrapping.
@@ -61,14 +55,10 @@ export function CheckboxShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 &amp; 3 · Group Select-All</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Multi-Select Permission Matrix
-            </h3>
+            <h3 className="ut-display site-example-title">Multi-Select Permission Matrix</h3>
             <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
               Master toggle coordinates partial vs. full selection state across child checkboxes.
             </p>
@@ -124,14 +114,10 @@ export function CheckboxShowcase() {
         {save.feedback}
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 440 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 4 · Context Composition
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Cascading <code>Fieldset</code> Lock
             </h3>
           </div>

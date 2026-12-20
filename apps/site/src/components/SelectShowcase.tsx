@@ -25,15 +25,9 @@ export function SelectShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Select */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Select
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Choose a preset from the list
-          </h3>
+          <h3 className="ut-display site-example-title">Choose a preset from the list</h3>
         </div>
         <div style={{ maxWidth: 340 }}>
           <Select
@@ -51,14 +45,10 @@ export function SelectShowcase() {
         </div>
       </section>
 
-      {/* Tier 2: CJK IME Composition Safety & Disabled Cascade */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 2 · CJK IME Safe &amp; Disabled Context
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Use <code>Combobox</code> to filter by language
             </h3>
           </div>
@@ -83,13 +73,9 @@ export function SelectShowcase() {
         </Fieldset>
       </section>
 
-      {/* Tier 3 & 4: Cascading Dependent Selects + Inline Toolbar Alignment */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Dependent Selects &amp; Toolbar Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Region → Cluster Cascading Filter Bar (Exact <code>--ut-control-h</code> Baseline)
           </h3>
         </div>

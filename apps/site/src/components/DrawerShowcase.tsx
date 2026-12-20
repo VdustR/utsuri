@@ -44,15 +44,9 @@ export function DrawerShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Right-Edge Inspector Drawer
-          </h3>
+          <h3 className="ut-display site-example-title">Right-Edge Inspector Drawer</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Default <code>side=&quot;right&quot;</code> modal sheet with scroll lock, asymmetric slide timing,
             and <code>Escape</code> focus restoration.
@@ -85,13 +79,9 @@ export function DrawerShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Edge Placement</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Left, Right, and Bottom Sheets
-          </h3>
+          <h3 className="ut-display site-example-title">Left, Right, and Bottom Sheets</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             One component adapts to mobile navigation (<code>left</code>), desktop inspectors (
             <code>right</code>), and touch action sheets (<code>bottom</code>).
@@ -168,11 +158,9 @@ export function DrawerShowcase() {
         {destination.feedback}
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 3 · Scrollable Form + Context Lock</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Editor Drawer with Cascading <code>Fieldset</code>
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
@@ -256,15 +244,9 @@ export function DrawerShowcase() {
         {service.feedback}
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Layered Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Drawer + Portal Popovers + Nested Dialog
-          </h3>
+          <h3 className="ut-display site-example-title">Drawer + Portal Popovers + Nested Dialog</h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
             Demonstrates full multi-layer stacking: a Drawer hosting <code>Select</code>,{" "}
             <code>ColorPicker</code>, and a destructive <code>AlertDialog</code> confirmation.
@@ -332,13 +314,9 @@ export function DrawerShowcase() {
         {deployment.feedback}
       </section>
 
-      {/* Tier 5 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 5 · Container-Scoped Overlay
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Bounded App-Frame Drawer (<code>scope="container"</code>)
           </h3>
           <p className="ut-muted" style={{ fontSize: "0.85rem" }}>

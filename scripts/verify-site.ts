@@ -17,7 +17,7 @@ import { verifyVisual } from "./verify-visual";
 import { verifyDirection } from "./verify-direction";
 import { verifyMotion, auditReducedMotion } from "./verify-motion";
 import { verifyLifecycle } from "./verify-lifecycle";
-import { verifyControl, checkPersistentHover } from "./verify-controls";
+import { auditKeyboardPath, verifyControl, checkPersistentHover } from "./verify-controls";
 import path from "node:path";
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -1088,6 +1088,12 @@ try {
       await mobilePage.screenshot({ path: path.join(SNAPSHOT_DIR, `${slug}-mobile390.png`) });
       snapshotsSaved++;
     }
+    if (route.startsWith("/components/")) {
+      const trail = await auditTargets(mobilePage, "main nav[aria-label=Breadcrumb]");
+      if (!trail.count) errors.push(`[breadcrumb] ${route} has no destinations`);
+      targetCount += trail.count;
+      for (const failure of trail.failures) errors.push(`[breadcrumb] ${route} ${failure}`);
+    }
     if (catalog.includes(route) || route.startsWith("/templates/")) {
       const result = await auditTargets(mobilePage, route.startsWith("/templates/") ? "main" : undefined);
       targetCount += result.count;
@@ -1175,6 +1181,15 @@ try {
     }
   }
   console.log(`[reduced-motion] audited ${ROUTES.length} routes`);
+  await reducedPage.setViewportSize({ width: 390, height: 568 });
+  let stops = 0;
+  for (const route of catalog) {
+    await loadRoute(reducedPage, route);
+    const { counts, failures } = await auditKeyboardPath(reducedPage);
+    for (const count of counts) stops += count;
+    for (const failure of failures) errors.push(`[keyboard] ${route} ${failure}`);
+  }
+  console.log(`[keyboard] ${stops} forward and reverse stops across ${catalog.length} demos`);
   await reducedCtx.close();
 
   console.log(`[precision] checked ${icons} rendered icons and ${frames} nested frames`);
@@ -1476,6 +1491,8 @@ try {
     "textbox",
     "searchbox",
     "spinbutton",
+    "progressbar",
+    "meter",
     "menuitem",
   ]);
   const expectedPreview: Record<string, [string, string]> = {
