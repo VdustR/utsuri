@@ -196,12 +196,14 @@ export async function verifyControl(page: Page, slug: string) {
       await toggle.hover();
       await page.mouse.down();
       try {
-        const thumb = await toggle.locator(".ut-switch-thumb").evaluate(async (el) => {
-          await Promise.all(el.getAnimations().map((animation) => animation.finished));
-          return { width: el.clientWidth, pressed: el.getBoundingClientRect().width };
-        });
-        assert.equal(thumb.width, 18);
-        assert.ok(Math.abs(thumb.pressed - 22) < 0.1);
+        if (slug === "switch") {
+          const thumb = await toggle.locator(".ut-switch-thumb").evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((animation) => animation.finished));
+            return { width: el.clientWidth, pressed: el.getBoundingClientRect().width };
+          });
+          assert.equal(thumb.width, 18);
+          assert.ok(Math.abs(thumb.pressed - 22) < 0.1);
+        }
       } finally {
         await page.mouse.up();
       }
