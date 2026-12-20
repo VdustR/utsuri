@@ -28,9 +28,21 @@ export async function auditKeyboardPath(page: Page) {
         const owner = el.closest(".ut-slider-thumb, .ut-table-check") ?? el;
         const box = owner.getBoundingClientRect();
         if (box.width < 2 || box.height < 2) return "";
-        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        const center = () => {
+          const rect = owner.getBoundingClientRect();
+          return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        };
+        let hit = center();
+        if (hit?.closest(".ut-tooltip-content")) {
+          const deadline = performance.now() + 250;
+          do {
+            await new Promise(requestAnimationFrame);
+            if (document.activeElement !== el) return "Focus moved during tooltip dismissal";
+            hit = center();
+          } while (hit?.closest(".ut-tooltip-content") && performance.now() < deadline);
+        }
         if (owner.contains(hit)) return "";
-        return `${el.getAttribute("aria-label") || el.textContent?.trim().slice(0, 40) || el.className} behind ${hit?.localName ?? "viewport edge"}`;
+        return `${el.getAttribute("aria-label") || el.textContent?.trim().slice(0, 40) || el.className} behind ${hit ? hit.localName + "." + hit.getAttribute("class") : "viewport edge"}`;
       });
       if (issue === null) break;
       if (virtual) {
