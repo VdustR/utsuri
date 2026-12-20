@@ -43,7 +43,7 @@ jobs:
       - run: bun run site:visual
       - run: bun run site:verify
         if: success() || failure()
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: browser-failures
@@ -67,7 +67,7 @@ jobs:
         run: bunx playwright-core install --with-deps ${{ matrix.engine }}
       - run: bun run build:packages && bun run pages:build
       - run: bun apps/browser-tests/pages.mjs ${{ matrix.engine }}
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: pages-${{ matrix.engine }}
