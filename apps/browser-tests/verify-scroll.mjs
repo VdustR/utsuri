@@ -62,7 +62,22 @@ export async function verifyScroll(page) {
   );
   await scroll(list, 0);
   assert.equal(await edge("header"), false);
-  assert.equal(await edge("footer"), true);
+  if (!(await edge("footer"))) {
+    const detail = await host.locator("footer").evaluate((el) => {
+      const style = getComputedStyle(el, "::before");
+      return {
+        content: style.content,
+        opacity: style.opacity,
+        blur: style.backdropFilter,
+        timeline: style.animationTimeline,
+        range: style.animationRange,
+        depth: style.getPropertyValue("--ut-edge-depth"),
+        transparency: matchMedia("(prefers-reduced-transparency: reduce)").matches,
+        motion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    });
+    assert.fail("Missing footer edge " + JSON.stringify(detail));
+  }
   for (const bar of ["header", "footer"]) {
     await host.locator(bar).hover();
     await page.mouse.wheel(0, 90);

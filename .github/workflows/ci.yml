@@ -31,7 +31,16 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: bun run build:packages && bun run browser:build && bun --filter @utsuri/browser-tests verify
-      - run: bun run site:build && bun run site:verify
+  catalog:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run build:packages && bun run site:build
+      - run: bun run site:verify
       - run: bun run site:visual
         if: success() || failure()
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -71,7 +80,7 @@ jobs:
           path: apps/site/.pages
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [quality, browser, pages]
+    needs: [quality, browser, catalog, pages]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:

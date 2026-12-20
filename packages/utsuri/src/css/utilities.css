@@ -175,7 +175,9 @@
     .ut-textarea,
     .ut-composer-input,
     [data-scroll-fade="y"] {
-      animation: ut-fade-inset-start linear both, ut-fade-inset-end linear both;
+      animation-name: ut-fade-inset-start, ut-fade-inset-end;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-range: 0px 24px, calc(100% - 24px) 100%;
       animation-timeline: scroll(self block);
       mask-image: linear-gradient(
@@ -203,7 +205,9 @@
     .ut-tabs-list,
     pre:not(.ut-no-scroll-fade, :where(.ut-code-body, .ut-scroll-x, [data-scroll-fade="x"]) > pre),
     [data-scroll-fade="x"] {
-      animation: ut-fade-inset-start linear both, ut-fade-inset-end linear both;
+      animation-name: ut-fade-inset-start, ut-fade-inset-end;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-range: 0px 24px, calc(100% - 24px) 100%;
       animation-timeline: scroll(self inline);
       --_fade-direction: to right;
@@ -356,7 +360,9 @@
             pointer-events: none;
             backdrop-filter: blur(var(--ut-scroll-blur));
             background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface)) var(--ut-scroll-tint), transparent);
-            animation: ut-fade-inset-start linear both, ut-fade-inset-end linear both;
+            animation-name: ut-fade-inset-start, ut-fade-inset-end;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
             animation-range: 0px 24px, calc(100% - 24px) 100%;
             mask-image: linear-gradient(var(--_axis), black, transparent var(--_start, var(--ut-fade-start))),
               linear-gradient(var(--_reverse), black, transparent var(--_end, var(--ut-fade-end)));
@@ -419,7 +425,9 @@
             background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface)) var(--ut-scroll-tint), transparent);
             mask-image: linear-gradient(var(--_direction), black, transparent var(--ut-edge-depth));
             --ut-scroll-depth: calc(var(--ut-scroll-compact-depth) + var(--_edge-inset));
-            animation: ut-scroll-reach linear both;
+            animation-name: ut-scroll-reach;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
             animation-timeline: scroll(nearest block);
           }
           &:not(:has(> .ut-scroll-header)):has(> .ut-nav) {
@@ -479,7 +487,9 @@
             background: color-mix(in oklch, var(--_pin-color) var(--ut-scroll-tint), transparent);
             backdrop-filter: blur(var(--ut-scroll-blur));
             mask-image: linear-gradient(var(--_edge-direction), black calc(100% - var(--ut-edge-depth)), transparent);
-            animation: ut-scroll-reach linear both;
+            animation-name: ut-scroll-reach;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
             animation-range: 0px var(--ut-scroll-depth);
             animation-timeline: scroll(nearest inline);
           }
@@ -533,7 +543,9 @@
         @container ut-table-viewport (width >= 30rem) {
           .ut-table[data-sticky-header] tbody :is(.ut-sticky-left, .ut-sticky-right) {
             &::before { clip-path: inset(var(--ut-clip-start) 0 0); }
-            animation: ut-clip-start linear both;
+            animation-name: ut-clip-start;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
             animation-timeline: view(block var(--ut-header-size, 0px) 0px);
             animation-range: exit-crossing;
           }
@@ -541,7 +553,9 @@
           .ut-table[data-sticky-header] thead th:not(.ut-sticky-left, .ut-sticky-right) {
             &::after { clip-path: inset(0 var(--ut-clip-end) 0 var(--ut-clip-start)); }
             &:dir(rtl)::after { clip-path: inset(0 var(--ut-clip-start) 0 var(--ut-clip-end)); }
-            animation: ut-clip-start linear both, ut-clip-end linear both;
+            animation-name: ut-clip-start, ut-clip-end;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
             animation-timeline: view(inline var(--ut-start-size) var(--ut-end-size));
             animation-range: exit-crossing, entry-crossing;
           }
@@ -557,7 +571,9 @@
 
       .ut-page-header {
         &::before {
-          animation: ut-scroll-reach linear both;
+          animation-name: ut-scroll-reach;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: scroll(root block);
           animation-range: 0px var(--ut-scroll-depth);
           content: "";
@@ -590,7 +606,9 @@
             background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface-raised)) var(--ut-scroll-tint), transparent);
             backdrop-filter: blur(var(--ut-scroll-blur));
             mask-image: linear-gradient(var(--_direction, to bottom), black calc(100% - var(--ut-edge-depth)), transparent);
-            animation: ut-scroll-reach linear both;
+            animation-name: ut-scroll-reach;
+            animation-timing-function: linear;
+            animation-fill-mode: both;
             animation-timeline: scroll(nearest block);
             animation-range: 0px var(--ut-scroll-depth);
           }
@@ -639,7 +657,9 @@
           pointer-events: none;
           backdrop-filter: blur(var(--ut-scroll-blur));
           background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface-raised)) var(--ut-scroll-tint), transparent);
-          animation: ut-scroll-reach linear both;
+          animation-name: ut-scroll-reach;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: scroll(nearest block);
           animation-range: 0px var(--ut-scroll-depth);
           mask-image: linear-gradient(
