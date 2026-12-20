@@ -60,7 +60,7 @@
     "@tanstack/react-form": "^1.12.0",
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.14.32",
-    "p-queue": "8.1.1",
+    "p-queue": "10.0.0",
     "react-aria-components": "1.23.0"
   },
   "devDependencies": {
