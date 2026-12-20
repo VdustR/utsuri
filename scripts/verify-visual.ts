@@ -29,6 +29,15 @@ export async function verifyVisual(browser: Browser, base: string, directory: st
           await page.goto(base + route);
           const target = page.locator(`astro-island:not([ssr]) ${selector}`).first();
           await target.waitFor();
+          await page.addStyleTag({
+            content: `
+            :root {
+              --ut-font-sans: Arial, sans-serif !important;
+              --ut-font-display: Georgia, serif !important;
+              --ut-font-mono: Menlo, monospace !important;
+            }
+          `,
+          });
           await page.evaluate(() => document.fonts.ready);
           const image = await target.screenshot({ animations: "disabled" });
           const name = `${subject}-${width}-${colorScheme}.png`;

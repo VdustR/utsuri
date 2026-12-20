@@ -929,14 +929,22 @@ try {
       await mobilePage.setViewportSize({ width: 320, height: 740 });
       const fits = await mobilePage.evaluate(() => document.documentElement.scrollWidth <= 321);
       const density = mobilePage.getByRole("radiogroup", { name: "Table density" });
-      const readable = await density.evaluate((el) =>
-        [...el.querySelectorAll("button")].every(
-          (button) =>
-            button.scrollWidth <= button.clientWidth &&
-            button.getBoundingClientRect().right <= el.closest("section")!.getBoundingClientRect().right,
-        ),
-      );
-      if (!readable) errors.push("[mobile] Density options must fit without ellipsis at 320px");
+      const readable = await density.evaluate((el) => {
+        const buttons = el.querySelectorAll("button");
+        return (
+          buttons.length === 3 &&
+          [...buttons].every((button) => {
+            const label = document.createRange();
+            label.selectNodeContents(button);
+            return (
+              label.getBoundingClientRect().height <= parseFloat(getComputedStyle(button).lineHeight) + 1 &&
+              button.scrollWidth <= button.clientWidth &&
+              button.getBoundingClientRect().right <= el.closest("section")!.getBoundingClientRect().right
+            );
+          })
+        );
+      });
+      if (!readable) errors.push("[mobile] Density labels must fit on one line at 320px");
       if (!fits) errors.push("[mobile] Table cells and hidden statuses must stay inside the 320px viewport");
       const selector = "[data-tier2-frame] > .ut-scroll-y";
       await mobilePage.locator(selector).evaluate((el) => {

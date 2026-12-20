@@ -317,7 +317,7 @@ export function TableShowcase() {
             </h3>
           </div>
           <div className="site-row" style={{ gap: 12, minWidth: 0, maxWidth: "100%" }}>
-            <div style={{ width: "min(276px, 100%)" }}>
+            <div style={{ width: "min(276px, 100%)", fontSize: "0.875rem" }}>
               <SegmentedControl<TableDensity>
                 aria-label="Table density"
                 value={density}

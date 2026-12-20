@@ -40,8 +40,8 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: bun run build:packages && bun run site:build
-      - run: bun run site:verify
       - run: bun run site:visual
+      - run: bun run site:verify
         if: success() || failure()
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: failure()
