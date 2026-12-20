@@ -340,12 +340,22 @@ if (process.argv.includes("--visual") || process.argv.includes("--record-visual"
 }
 
 try {
-  const migration = await browser.newPage({ colorScheme: "light" });
-  await migration.addInitScript(() => {
-    localStorage.setItem("utsuri-preferences", JSON.stringify({ mode: "dark", opticsEnabled: false }));
+  const preferences = await browser.newPage({
+    colorScheme: "light",
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: baseUrl,
+          localStorage: [
+            { name: "utsuri-preferences", value: JSON.stringify({ mode: "dark", opticsEnabled: false }) },
+          ],
+        },
+      ],
+    },
   });
-  await migration.goto(baseUrl, { waitUntil: "networkidle" });
-  const migrated = await migration.evaluate(
+  await preferences.goto(baseUrl, { waitUntil: "networkidle" });
+  const restored = await preferences.evaluate(
     () =>
       document.documentElement.dataset.utPolarity === "dark" &&
       document.documentElement.dataset.utOptics === "off" &&
@@ -354,15 +364,15 @@ try {
       ) &&
       localStorage.getItem("utsuri-preferences") !== null,
   );
-  if (!migrated) errors.push("[preferences] old theme was not restored");
-  await migration.evaluate(() =>
+  if (!restored) errors.push("[preferences] saved theme was not restored");
+  await preferences.evaluate(() =>
     localStorage.setItem("utsuri-preferences", JSON.stringify({ mode: "light" })),
   );
-  await migration.reload({ waitUntil: "networkidle" });
-  if ((await migration.locator("html").getAttribute("data-ut-polarity")) !== "light") {
+  await preferences.reload({ waitUntil: "networkidle" });
+  if ((await preferences.locator("html").getAttribute("data-ut-polarity")) !== "light") {
     errors.push("[preferences] an existing preference was overwritten");
   }
-  await migration.close();
+  await preferences.close();
 
   for (const scheme of ["light", "dark"] as const) {
     const context = await browser.newContext({
