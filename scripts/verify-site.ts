@@ -1332,7 +1332,7 @@ try {
           role,
           el.dataset.variant ?? "",
           el.dataset.tone ?? "",
-          isCurrent ? "cur" : "",
+          isCurrent ? "cur" : el.getAttribute("aria-checked") === "mixed" ? "mixed" : "",
         ].join("|");
         if (seen.has(sig)) continue;
         seen.add(sig);

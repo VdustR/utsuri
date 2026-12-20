@@ -17,3 +17,5 @@ Use system colors for selected controls and visible loading placeholders in forc
 Set the optional Checkbox prop `indeterminate` to show a partial selection. Keep deriving `checked` from whether all items are selected. The change callback still receives a boolean.
 
 Let toolbar groups shrink to the available width before their controls wrap on narrow screens.
+
+Use the subtle text color for field placeholders at full opacity. Show hover feedback on partial and checked checkboxes.

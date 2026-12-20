@@ -2156,6 +2156,10 @@
       }
 
       @media (hover: hover) and (pointer: fine) {
+        &:is([aria-checked="true"], [aria-checked="mixed"]):hover {
+          background: var(--ut-accent-hover);
+        }
+
         &:not([data-state="checked"], [aria-checked="true"], [data-indeterminate]):hover {
           border-color: var(--ut-illumination-edge);
           transition-duration: var(--ut-dur-hover-in);
@@ -4206,8 +4210,9 @@
     outline-offset: 2px;
   }
 
-  .ut-composer-input::placeholder {
-    color: var(--ut-text-muted);
+  :is(.ut-input, .ut-textarea, .ut-input-group > input, .ut-select-input, .ut-command-input, .ut-composer-input, .ut-color-hex)::placeholder {
+    color: var(--ut-text-subtle);
+    opacity: 1;
   }
 
   .ut-composer-bar {
