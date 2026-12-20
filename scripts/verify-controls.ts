@@ -930,3 +930,41 @@ async function verifyFill(bar: Locator) {
     }, original);
   }
 }
+
+export async function auditForcedColors(page: Page) {
+  return page.locator('astro-island[component-export="ComponentLiveDemo"]').evaluate((demo) => {
+    if (!matchMedia("(forced-colors: active)").matches) return ["forced colors inactive"];
+    const failures = new Set<string>();
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;background:Highlight;color:HighlightText";
+    demo.append(probe);
+    const { backgroundColor, color } = getComputedStyle(probe);
+    probe.remove();
+    const visible = (selector: string) =>
+      [...demo.querySelectorAll(selector)].filter((el) => el.getClientRects().length);
+    const selected = visible(`
+      :is(.ut-btn, .ut-icon-btn, .ut-reaction)[aria-pressed=true],
+      .ut-tab[aria-selected=true], .ut-segmented-item[aria-checked=true], .ut-pagination-btn[aria-current=page],
+      :is(.ut-switch, .ut-checkbox):is([aria-checked=true], [aria-checked=mixed])
+    `);
+    for (const el of selected) {
+      const style = getComputedStyle(el);
+      if (el.matches(":disabled, [aria-disabled=true], [data-disabled]")) {
+        if (style.outlineStyle === "none")
+          failures.add("missing disabled selection outline: " + el.className);
+      } else if (style.backgroundColor !== backgroundColor || style.color !== color) {
+        failures.add("missing system selection colors: " + el.className);
+      }
+    }
+    for (const mark of visible(
+      ".ut-switch-thumb, .ut-radio-indicator, .ut-slider-indicator, .ut-progress-indicator",
+    )) {
+      if (getComputedStyle(mark).backgroundColor === getComputedStyle(mark.parentElement!).backgroundColor)
+        failures.add("invisible indicator: " + mark.className);
+    }
+    for (const el of visible(".ut-skeleton")) {
+      if (getComputedStyle(el).outlineStyle === "none") failures.add("invisible loading placeholder");
+    }
+    return [...failures];
+  });
+}

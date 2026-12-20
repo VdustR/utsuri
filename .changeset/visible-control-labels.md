@@ -11,3 +11,5 @@ Use shared text sizes for controls, labels and metrics. Keep nested monospace te
 Use a single border on elevated surfaces and a solid modal backdrop with reduced transparency or forced colors. If a custom panel relied on the perimeter in `--ut-shadow-sm`, `--ut-shadow-md` or `--ut-shadow-lg`, give it an explicit border.
 
 Keep the layout size of progress and meter fills and switch thumbs fixed during updates. Move the loading highlight in the reading direction and stop it under reduced motion or forced colors.
+
+Use system colors for selected controls and visible loading placeholders in forced colors.

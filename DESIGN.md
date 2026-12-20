@@ -178,6 +178,10 @@ Review every interactive control and its delegated targets. Check server output,
 
 Run the state contract, availability and token tests, the browser CSS audit and the embedded interaction checks through `bun run verify`. They reject blanket dimming, activation cues on locked controls, collapsed semantic colors, lost values and geometry changes. Compare the locked and unlocked controls in the Button composition example.
 
+### System colors
+
+In [forced colors](https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties), let the browser adapt control colors. Use Highlight and HighlightText together for selection. Keep focus separate from selection and use GrayText for disabled marks. Give empty loading placeholders an inset dashed outline. The catalog compares rendered state colors to the browser’s system palette in both polarities.
+
 ## 5. Color System (`.itermcolors` → OKLCH)
 
 - Accepts any `.itermcolors` plist XML (import & export) or 16 built-in presets across 9 curated dual-polarity pairs (defaults to `device`: `Gruvbox Medium Dark` + `Rosé Pine Dawn`).

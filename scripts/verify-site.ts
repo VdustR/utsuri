@@ -18,7 +18,7 @@ import { verifyVisual } from "./verify-visual";
 import { verifyDirection } from "./verify-direction";
 import { verifyMotion, auditMotion } from "./verify-motion";
 import { verifyLifecycle } from "./verify-lifecycle";
-import { auditKeyboardPath, verifyControl, checkPersistentHover } from "./verify-controls";
+import { auditForcedColors, auditKeyboardPath, verifyControl, checkPersistentHover } from "./verify-controls";
 import path from "node:path";
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -830,18 +830,19 @@ try {
     await context.close();
   }
 
-  // 2b. Windows High Contrast (forced-colors: active) Audit
   const hcCtx = await browser.newContext({
     viewport: { width: 1360, height: 920 },
     forcedColors: "active",
+    reducedMotion: "reduce",
   });
   const hcPage = await hcCtx.newPage();
   hcPage.on("pageerror", (err) => errors.push(`[forced-colors] [${hcPage.url()}] pageerror: ${err.message}`));
-  for (const route of ["/components/switch", "/components/slider", "/components/tabs"]) {
-    await hcPage.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
-    const matches = await hcPage.evaluate(() => window.matchMedia("(forced-colors: active)").matches);
-    if (!matches) {
-      errors.push(`[forced-colors] [${route}] matchMedia(forced-colors: active) returned false`);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await hcPage.emulateMedia({ colorScheme });
+    for (const route of catalog) {
+      await loadRoute(hcPage, route);
+      for (const failure of await auditForcedColors(hcPage))
+        errors.push(`[forced-colors] ${colorScheme} ${route} ${failure}`);
     }
   }
   await hcCtx.close();
