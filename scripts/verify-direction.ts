@@ -222,7 +222,7 @@ async function verifyAnchors(page: Page, base: string) {
     .getByRole("button", { name: "Open Popover", exact: true });
   await trigger.click();
   const popup = page.locator("[data-base-ui-portal] .ut-popover-content").first();
-  await popup.waitFor();
+  await popup.and(page.locator("[data-open]:not([data-starting-style])")).waitFor({ timeout: 1500 });
   assert.deepEqual(
     await popup.evaluate((el) => {
       const style = getComputedStyle(el);
