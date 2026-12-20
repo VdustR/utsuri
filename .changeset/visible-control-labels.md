@@ -21,3 +21,7 @@ Let toolbar groups shrink to the available width before their controls wrap on n
 Use the subtle text color for field placeholders at full opacity. Show hover feedback on partial and checked checkboxes.
 
 Include the first position in multi-cell verification code labels. Localize the number field role description alongside its step buttons.
+
+Keep tag and file errors in the current language when the locale changes. Enforce file count and size limits even when custom error messages are blank.
+
+When a focused upload action disappears on completion, move keyboard focus to Remove for that file. Leave focus alone if the user has moved on.

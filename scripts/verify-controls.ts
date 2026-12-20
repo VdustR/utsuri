@@ -450,9 +450,17 @@ export async function verifyControl(page: Page, slug: string) {
       await demo.getByRole("status").filter({ hasText: "Canceled" }).waitFor();
       await button("Retry Draft.txt").press("Enter");
       await demo.getByRole("status").filter({ hasText: "Complete" }).waitFor();
-      await button("Remove Draft.txt").click();
+      await focused(button("Remove Draft.txt"));
+      await button("Remove Draft.txt").press("Enter");
       assert.equal(await demo.locator("li").count(), 0);
       await focused(button("Browse files"));
+      await button("Simulate first attempt failure").click();
+      await demo.locator('input[type="file"]').setInputFiles(file);
+      await button("Cancel Draft.txt").focus();
+      await button("Browse files").focus();
+      await demo.getByRole("status").filter({ hasText: "Complete" }).waitFor();
+      await focused(button("Browse files"));
+      await button("Remove Draft.txt").click();
       await button("Try sample files").click();
       await demo.getByRole("status").filter({ hasText: "Queued" }).waitFor();
       await button("Cancel Typography.css").click();
