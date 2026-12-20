@@ -1,3 +1,4 @@
+import { openDestructiveDialog } from "./verify-dialog";
 import { setTransparency } from "./verify-media";
 import { verifyLocalization } from "./verify-localization";
 import { auditLinks, verifyLinks, verifyTouchLinks } from "./verify-links";
@@ -725,22 +726,8 @@ try {
       // Dialog: Cancel-first focus + Escape dismissal + trigger focus restore
       await page.goto(`${baseUrl}/components/dialog`, { waitUntil: "networkidle" });
       const delTrigger = page.getByRole("button", { name: /Delete Preset/i });
-      await delTrigger.click();
-      await page.waitForTimeout(180);
-      const cancelFocused = await page.evaluate(() =>
-        Boolean(document.activeElement?.hasAttribute("data-cancel")),
-      );
-      if (!cancelFocused) {
-        errors.push("[a11y] /components/dialog: destructive Dialog did not focus [data-cancel] initially");
-      }
-      await page.keyboard.press("Escape");
-      await page.waitForTimeout(220);
-      const restored = await page.evaluate(() =>
-        document.activeElement?.textContent?.includes("Delete Preset"),
-      );
-      if (!restored) {
-        errors.push("[a11y] /components/dialog: Escape did not restore focus to trigger");
-      }
+      const dismissDialog = await openDestructiveDialog(delTrigger);
+      await dismissDialog();
 
       await page.getByRole("button", { name: "Region & Accent Config" }).click();
       const region = page.locator(".ut-dialog-content:visible .ut-select-trigger");

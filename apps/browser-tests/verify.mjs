@@ -1,3 +1,4 @@
+import { openDestructiveDialog } from "../../scripts/verify-dialog.ts";
 import { verifyEmbedded } from "./verify-embedded.mjs";
 import { verifyDefaults } from "./verify-defaults.mjs";
 import { verifyAdoption } from "./verify-adoption.mjs";
@@ -123,8 +124,7 @@ try {
 
     // 2. Dialog: default focus Cancel, Escape closes & restores focus
     const delBtn = root.locator('button:has-text("Delete Preset")').first();
-    await delBtn.click();
-    await page.waitForTimeout(150);
+    const dismissDialog = await openDestructiveDialog(delBtn);
     const body = page.locator(
       ".ut-dialog-content:visible > .ut-scroll-header + .ut-scroll-body:has(+ .ut-scroll-footer)",
     );
@@ -141,13 +141,7 @@ try {
       "Delete the active preset",
     );
     await checkPanelEdges(body, `${target}: Dialog edges`);
-    const focusedCancel = await page.evaluate(() =>
-      Boolean(document.activeElement?.hasAttribute("data-cancel")),
-    );
-    assert.equal(focusedCancel, true, `${target}: Dialog must default focus to Cancel`);
-    await page.keyboard.press("Escape");
-    await body.waitFor({ state: "hidden", timeout: 1500 });
-    await delBtn.and(page.locator(":focus")).waitFor({ state: "visible", timeout: 1500 });
+    await dismissDialog();
 
     const command = page.locator(".ut-command-dialog .ut-command-input");
     await page.keyboard.press("Control+k");
