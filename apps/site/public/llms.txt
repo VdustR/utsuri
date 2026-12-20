@@ -1,0 +1,29 @@
+# Utsuri
+
+> Utsuri provides React 19 components built on Base UI and TanStack under the Apache-2.0 license.
+
+Use one component entry, `utsuri`. The default palettes are Rosé Pine Dawn and Gruvbox Medium Dark. Load `utsuri/styles.css` once, or use `utsuri/no-reset.css` in a host with its own reset.
+
+## Key Design Decisions
+
+- **Anti-AI-Slop & Affordance Honesty**: Static containers (`ambient`) never show click ripples; interactive buttons (`interactive`) show subtle press + single caustic wave; tabs/segments (`morph`) use SDF liquid morph.
+- **Asymmetric Optical Decay**: Fast enter (`~110ms`), soft leave (`~240ms`), spring settle (`cubic-bezier(0.34, 1.45, 0.64, 1)`), Origin-Biased FLIP for modal dialogs.
+- **Cascading Disabled Context**: Ant Design-style `<Fieldset disabled>` across React with local `disabled={false}` override support.
+
+## Writing React components
+
+- Import public components from `utsuri`. Load `utsuri/styles.css` once at the application boundary. Use the existing component props for appearance, keyboard behavior, and optics.
+- Use Select for a fixed list, Combobox for a filterable list, and Autocomplete for free text. Provide a label and unique option values. Start with defaultValue and control value only when needed.
+- Pass a labels map and stateKey to Swap. Pass the result of useLiveSeries directly to ChartStreamBar as stream.
+- For destructive actions use `Dialog`. Keep the default Cancel focus. Use unique values for command palette actions.
+- See /components/select, /components/dialog, and /components/charts for examples. Run `bun run verify` in this repository to check examples and browser behavior.
+
+## Key Routes
+
+- `/` — Landing Page & System Overview
+- `/why-utsuri` — Personal Taste Manifesto, Technical Architecture & FAQ
+- `/tokens` — Live `.itermcolors` & OKLCH Token Studio
+- `/foundations` — Typography, Concentric Geometry & Motion Grammar
+- `/resilience` — CJK IME, Shadow DOM, Touch & High Contrast Accessibility
+- `/components` — Component catalog (4-tier progressive showcases)
+- `/templates` — Live Interactive Templates (Marketing, E-Commerce Storefront, AI Chat, Discord/Slack Team Chat, Analytics Dashboard)

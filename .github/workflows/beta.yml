@@ -1,0 +1,25 @@
+name: Prepare beta
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: ./.github/actions/setup
+      - run: bun run beta
+      - name: Prepare version branch for review
+        run: |
+          version=$(node -p "require('./packages/utsuri/package.json').version")
+          branch="codex/version-$version"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add .changeset packages/utsuri/CHANGELOG.md packages/utsuri/package.json bun.lock
+          git commit -m "Prepare Utsuri $version"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "[Open the version pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"

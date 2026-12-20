@@ -1,0 +1,81 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import Layout from "../../layouts/Layout.astro";
+
+const TEMPLATES = [
+  {
+    href: sitePath("/templates/marketing"),
+    badge: "Marketing",
+    title: "Utsuri Studio — SaaS Landing & Pricing",
+    summary: "Editorial hero, Bento telemetry grid, Monthly/Annual SegmentedControl pricing toggle, flush FAQ Accordion, newsletter signup, and Origin-Biased FLIP checkout modal.",
+    tags: ["Card", "SegmentedControl", "Accordion", "Dialog", "Sparkline"],
+  },
+  {
+    href: sitePath("/templates/store"),
+    badge: "E-Commerce",
+    title: "Utsuri Objects — Studio Hardware Storefront",
+    summary: "Filterable desk hardware catalog with search, category tabs, sort Select, price Slider, quick-view Specs Dialog, and a live interactive Shopping Bag Drawer.",
+    tags: ["Drawer", "Dialog", "Slider", "Select", "EmptyState"],
+  },
+  {
+    href: sitePath("/templates/ai-chat"),
+    badge: "AI Workspace",
+    title: "Utsuri Assistant — Realistic AI Chat",
+    summary: "Collapsible Today/Yesterday history sidebar, editorial assistant prose, collapsible Thought reasoning blocks, tool-call chips, syntax code blocks with copy state, and live word-by-word streaming with Stop.",
+    tags: ["Composer", "Thinking", "Select", "Popover", "Streaming"],
+  },
+  {
+    href: sitePath("/templates/team-chat"),
+    badge: "Team Chat",
+    title: "Utsuri Studio — Discord / Slack Workspace",
+    summary: "Three-column team messaging with #channels, DMs, presence avatars, grouped messages, PR embed cards, interactive emoji reactions, pinned filter, typing indicator, and split-pane Threads.",
+    tags: ["Avatar", "Reaction", "Composer", "Threads", "Presence"],
+  },
+  {
+    href: sitePath("/templates/analytics"),
+    badge: "Analytics",
+    title: "Utsuri Telemetry — Reports & Charts",
+    summary: "KPI sparkline cards, 7D/30D/90D timeframe-synced OKLCH Line & Bar charts, keyboard-sortable TanStack Data Table, and row-action Inspector Drawer.",
+    tags: ["LineChart", "BarChart", "DataTable", "Sparkline", "Drawer"],
+  },
+];
+---
+
+<Layout
+  title="Live Templates"
+  current="templates"
+  description="Five interactive real-world web application templates built purely with Utsuri — Marketing Landing, E-Commerce Storefront, AI Chat, Discord/Slack Team Chat, and Analytics Dashboard — all live-synced to your .itermcolors theme."
+>
+  <section class="site-hero">
+    <div class="site-row" style="gap:8px;">
+      <span class="ut-badge" data-tone="accent">5 Interactive Playgrounds</span>
+      <span class="ut-tag">Shared .itermcolors Theme</span>
+    </div>
+    <h1>Live Templates</h1>
+    <p class="ut-muted" style="font-size:1.02rem;max-width:64ch;">
+      Real-world applications assembled exclusively from Utsuri primitives and realistic mock data. Every template shares the exact same live <code>.itermcolors</code> theme engine as this documentation site — open the palette drawer in the top-right corner to re-theme any template on the fly.
+    </p>
+  </section>
+
+  <section class="site-grid">
+    {TEMPLATES.map((tpl) => (
+      <article class="ut-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <span class="ut-badge" data-tone="accent" style="align-self:flex-start;">{tpl.badge}</span>
+          <h2 class="ut-display" style="font-size:1.15rem;margin:0;">{tpl.title}</h2>
+          <p class="ut-muted" style="font-size:0.88rem;margin:0;">{tpl.summary}</p>
+          <div class="site-row" style="gap:6px;flex-wrap:wrap;padding-top:4px;">
+            {tpl.tags.map((tag) => (
+              <span class="ut-tag">{tag}</span>
+            ))}
+          </div>
+        </div>
+        <div>
+          <a class="ut-btn" data-variant="primary" href={tpl.href}>
+            Open Live Template &rarr;
+          </a>
+        </div>
+      </article>
+    ))}
+  </section>
+</Layout>

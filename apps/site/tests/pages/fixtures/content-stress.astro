@@ -1,0 +1,55 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { ContentStress } from "../../components/ContentStress";
+---
+<Layout title="Content stress" current="resilience" fullWidth>
+  <ContentStress client:load />
+</Layout>
+
+<style is:global>
+  .content-stress {
+    inline-size: min(100%, 72rem);
+    margin-inline: auto;
+    padding-block: var(--ut-space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ut-space-5);
+    & :is(h1, h2, p) { margin: 0; }
+    & h1 { font-size: clamp(2rem, 5vw, 3rem); }
+    & header p { max-inline-size: 64ch; }
+    & .stress-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--ut-space-4);
+      @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+    }
+    & .ut-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--ut-space-4);
+    }
+    & .stress-stage {
+      background: var(--ut-surface-sunken);
+      border-radius: var(--ut-radius-lg);
+      padding: clamp(8px, 2vw, 28px);
+      min-inline-size: 0;
+    }
+    & .stress-jump { display: none; @media (max-width: 760px) { display: block; margin-block-end: 8px; } }
+    & .stress-summary { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+    & [data-specimen] {
+      margin-inline: auto;
+      overflow-wrap: anywhere;
+      & h2 { font-size: 1.45em; }
+      & .ut-kpi-value { font-size: 1.35em; }
+      & :is(.ut-tag, .ut-badge) { font-size: 0.8em; }
+      &[data-spacing="true"] * {
+        letter-spacing: 0.12em;
+        word-spacing: 0.16em;
+        line-height: 1.5;
+      }
+      &[data-spacing="true"] p { margin-block-end: 2em; }
+      &[data-fallback="true"] * { font-family: system-ui, sans-serif; }
+    }
+  }
+</style>

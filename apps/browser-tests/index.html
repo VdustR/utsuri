@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Utsuri — React browser checks</title>
+  </head>
+  <body>
+    <header class="fixture-topbar">
+      <div class="fixture-topbar-inner">
+        <div class="fixture-brand">
+          <div class="fixture-mark" aria-hidden="true">U</div>
+          <div>
+            <h1 class="ut-display" style="font-size: 1.05rem;">Utsuri</h1>
+            <p class="ut-muted" style="font-size: 0.78rem;">The Quiet Optical Frame · Studio Specular Built-in</p>
+          </div>
+        </div>
+
+        <div class="fixture-controls">
+          <label class="fixture-inline-control">
+            <span class="ut-muted" style="font-size: 0.78rem;">Theme</span>
+            <select id="fixture-theme-select" class="ut-input" style="width: auto; padding: 5px 8px;">
+              <option value="gruvbox-dark">Gruvbox Dark</option>
+              <option value="catppuccin-latte">Catppuccin Latte</option>
+              <option value="catppuccin-mocha">Catppuccin Mocha</option>
+              <option value="gruvbox-light">Gruvbox Light</option>
+              <option value="kanagawa-wave">Kanagawa Wave</option>
+              <option value="solarized-dark">Solarized Dark</option>
+              <option value="solarized-light">Solarized Light</option>
+              <option value="rose-pine-dawn">Rosé Pine Dawn</option>
+            </select>
+          </label>
+
+          <span class="ut-badge" id="fixture-telemetry">
+            <span class="fixture-dot" id="fixture-fps-dot"></span>
+            <span class="ut-mono" id="fixture-fps-text">WebGL2 Sleep · 0 FPS</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="fixture-shell">
+      <section class="ut-card">
+        <div class="fixture-section-head">
+          <h2 class="ut-display">utsuri/tokens (OKLCH 12-Step &amp; WCAG Contrast)</h2>
+          <span class="ut-mono ut-muted" id="fixture-contrast-readout"></span>
+        </div>
+        <div class="fixture-ramp" id="fixture-neutral-ramp" aria-label="12-step neutral OKLCH ramp"></div>
+      </section>
+
+      <section class="ut-card" aria-label="React 19 Showcase">
+        <div id="fixture-react"></div>
+      </section>
+
+      <section class="fixture-two-col" id="resilience-fixture">
+        <div id="fixture-shadow-host" aria-label="Shadow DOM Showcase"></div>
+
+        <div class="ut-card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="fixture-section-head" style="margin-bottom:0;">
+            <h3 class="ut-display" style="font-size:1.05rem;">Defensive CSS · Worst-Case Stress (320px)</h3>
+            <button type="button" class="ut-btn" id="fixture-stress-toggle">Toggle 320px Stress</button>
+          </div>
+          <div id="fixture-stress-box" class="fixture-stress-box">
+            <div class="ut-callout">
+              <strong lang="zh-Hant">極長無空格字串與中英混排防跑版驗證</strong>
+              <span class="ut-muted">https://superlongunbreakableidentifier.utsuri-design-system.example.com/packages/utsuri/src/css/defensive-overflow-verification-path</span>
+            </div>
+            <div class="fixture-row">
+              <span class="ut-badge" data-tone="accent">extremely-long-unbreakable-badge-identifier-that-must-truncate-cleanly</span>
+              <span class="ut-tag">another-super-long-tag-value-without-spaces-0123456789</span>
+            </div>
+            <button type="button" class="ut-select-trigger" aria-label="Stress Select">
+              <span lang="zh-Hant">超長選項文字測試：Gruvbox Dark · 暖灰暗色與超長無空格識別碼_superlongidentifier_2026</span>
+              <span aria-hidden="true">▾</span>
+            </button>
+            <div class="fixture-row">
+              <button lang="zh-Hant" type="button" class="ut-btn" data-variant="primary">這是一個在極窄容器下仍必須安全換行而不撐爆版面的按鈕文字</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

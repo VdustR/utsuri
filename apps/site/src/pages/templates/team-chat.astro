@@ -1,0 +1,15 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import TemplateSwitcher from "../../components/TemplateSwitcher.astro";
+import { TeamChatTemplate } from "../../components/templates/TeamChatTemplate";
+---
+
+<Layout
+  title="Team Chat Template (Discord / Slack)"
+  current="templates"
+  fullWidth
+  description="Interactive Discord / Slack-style team chat workspace built with Utsuri — channels, DMs, presence avatars, emoji reactions, pins, and split-pane threads."
+>
+  <TemplateSwitcher current="team-chat" />
+  <TeamChatTemplate client:load />
+</Layout>

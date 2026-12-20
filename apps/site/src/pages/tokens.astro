@@ -1,0 +1,167 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { ThemeEditorBody } from "../components/ThemeSettingsControls";
+---
+
+<Layout title="Tokens" current="tokens">
+  <article class="ut-prose">
+    <h1>Color &amp; Token System</h1>
+    <p>
+      Utsuri translates any terminal <code>.itermcolors</code> palette into a four-tier token architecture inside the perceptually uniform <strong>OKLCH</strong> color space — with zero DOM dependency at parse time.
+    </p>
+  </article>
+
+  <section class="site-grid">
+    <div class="ut-card">
+      <span class="ut-badge" data-tone="accent">Tier 1 · Source</span>
+      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">.itermcolors Anchors</h2>
+      <p class="ut-muted">Reads <code>Background</code>, <code>Foreground</code>, <code>Link Color</code>, and <code>Ansi 1–5</code>. Defaults to OS polarity: Gruvbox Medium Dark + Rosé Pine Dawn.</p>
+    </div>
+    <div class="ut-card">
+      <span class="ut-badge" data-tone="accent">Tier 2 · Reference</span>
+      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">OKLCH 12-Step Ramps</h2>
+      <p class="ut-muted">Generates perceptually even neutral (<code>--ut-n-1..12</code>) and accent (<code>--ut-a-1..12</code>) scales with chroma tapering at extremes.</p>
+    </div>
+    <div class="ut-card">
+      <span class="ut-badge" data-tone="accent">Tier 3 · Semantic</span>
+      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">Role-Bound Tokens</h2>
+      <p class="ut-muted">Primary controls use <code>Ansi 4</code>. Hover lighting uses the original <code>Link Color</code>. Link text and highlight edges each get a contrast check.</p>
+    </div>
+    <div class="ut-card">
+      <span class="ut-badge" data-tone="accent">Tier 4 · Solver</span>
+      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">Perceptual Contrast</h2>
+      <p class="ut-muted">Uses OKLCH lightness (<code>L &lt; 0.74</code> → white ink) while enforcing WCAG 2.1 <code>&ge; 4.5:1</code> — avoiding the mid-tone blue black-text trap and keeping Warning truly yellow.</p>
+    </div>
+  </section>
+
+  <section class="ut-card">
+    <div class="site-row" style="justify-content:space-between;margin-bottom:14px;">
+      <div>
+        <h2 class="ut-display" style="font-size:1.15rem;margin:0;">Interactive .itermcolors Theme Studio</h2>
+        <p class="ut-muted" style="font-size:0.86rem;margin:4px 0 0;">
+          Choose a curated pair, mix Dark and Light themes independently, edit individual .itermcolors slots with Utsuri ColorPicker, or import/export your own file.
+        </p>
+      </div>
+      <span class="ut-badge" data-tone="accent">ColorPicker · Combobox · SegmentedControl</span>
+    </div>
+    <ThemeEditorBody client:load />
+  </section>
+
+  <section class="ut-card">
+    <div class="site-row" style="justify-content:space-between;margin-bottom:12px;">
+      <h2 class="ut-display" style="font-size:1.1rem;">Live 12-Step OKLCH Ramps</h2>
+      <span id="site-contrast" class="ut-mono ut-muted"></span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <div class="ut-muted" style="font-size:0.78rem;margin-bottom:4px;">Neutral Ramp (<code>--ut-n-1..12</code>)</div>
+        <div id="site-ramp" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;"></div>
+      </div>
+      <div>
+        <div class="ut-muted" style="font-size:0.78rem;margin-bottom:4px;">Accent Ramp (<code>--ut-a-1..12</code>)</div>
+        <div id="site-accent-ramp" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ut-card">
+    <div class="site-row" style="justify-content:space-between;margin-bottom:12px;">
+      <h2 class="ut-display" style="font-size:1.1rem;">Semantic Fill &amp; Foreground Matrix</h2>
+      <span class="ut-muted" style="font-size:0.84rem;">Every swatch updates live as you edit colors above</span>
+    </div>
+    <div class="site-row" style="margin-bottom:14px;">
+      <button type="button" class="ut-btn" data-variant="primary">Primary (--ut-accent)</button>
+      <button type="button" class="ut-btn" data-variant="warning">Warning (--ut-warning)</button>
+      <button type="button" class="ut-btn" data-variant="danger">Danger (--ut-danger)</button>
+      <a href="#semantic-table">Theme Link (--ut-link)</a>
+    </div>
+    <div class="ut-scroll-frame" id="semantic-table">
+      <div class="ut-scroll-x">
+        <table class="ut-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Fill Token</th>
+              <th>Foreground Token</th>
+              <th>Rule</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Canvas / Surface</strong></td>
+              <td><code>--ut-canvas</code> / <code>--ut-surface</code></td>
+              <td><code>--ut-text</code> / <code>--ut-text-muted</code></td>
+              <td>Guaranteed &ge; 4.5:1 on both canvas and surface</td>
+            </tr>
+            <tr>
+              <td><strong>Primary Action</strong></td>
+              <td><code>--ut-accent</code></td>
+              <td><code>--ut-on-accent</code></td>
+              <td>Defaults to <code>Ansi 4</code> (blue/teal); never collides with yellow warning</td>
+            </tr>
+            <tr>
+              <td><strong>Hyperlink</strong></td>
+              <td>—</td>
+              <td><code>--ut-link</code></td>
+              <td>Preserves <code>.itermcolors</code> <code>Link Color</code>, solved to &ge; 4.5:1 on canvas</td>
+            </tr>
+            <tr>
+              <td><strong>Hover and keyboard highlight</strong></td>
+              <td><code>--ut-highlight</code> / <code>--ut-surface-hover</code></td>
+              <td><code>--ut-highlight-text</code></td>
+              <td>Both use <code>--ut-illumination</code> from Link Color, with Ansi 4 as the fallback. Sticky cells inherit the opaque row color.</td>
+            </tr>
+            <tr>
+              <td><strong>Warning</strong></td>
+              <td><code>--ut-warning</code> / <code>--ut-warning-soft</code></td>
+              <td><code>--ut-on-warning</code></td>
+              <td>Stays true amber-yellow with dark ink (never crushed to mud-brown)</td>
+            </tr>
+            <tr>
+              <td><strong>Danger</strong></td>
+              <td><code>--ut-danger</code> / <code>--ut-danger-soft</code></td>
+              <td><code>--ut-on-danger</code></td>
+              <td>Destructive irreversible actions; always paired with Cancel-first Dialog</td>
+            </tr>
+            <tr>
+              <td><strong>Success / Info</strong></td>
+              <td><code>--ut-success</code> / <code>--ut-info</code></td>
+              <td><code>--ut-on-success</code> / <code>--ut-on-info</code></td>
+              <td>Solved via <code>solveSolidFill</code> with dedicated foregrounds</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import type { ResolvedTheme } from "utsuri/tokens";
+    import { getCurrentState, initThemeStore } from "../lib/themeStore";
+
+    function renderRamp(el: HTMLElement | null, steps: ResolvedTheme["neutralRamp"]) {
+      if (!el) return;
+      el.innerHTML = steps
+        .map(
+          (s) =>
+            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:0.7rem;background:${s.hex};color:${s.L > 0.58 ? "#171714" : "#f5f5f5"}">${s.step}</div>`,
+        )
+        .join("");
+    }
+
+    function render(theme: ResolvedTheme) {
+      renderRamp(document.getElementById("site-ramp"), theme.neutralRamp);
+      renderRamp(document.getElementById("site-accent-ramp"), theme.accentRamp);
+      const readout = document.getElementById("site-contrast");
+      if (readout) {
+        readout.textContent = `text ${theme.contrast.textOnCanvas.toFixed(1)}:1 · link ${theme.contrast.linkOnCanvas.toFixed(1)}:1 · primary ${theme.contrast.onAccent.toFixed(1)}:1 · warning ${theme.contrast.onWarning.toFixed(1)}:1`;
+      }
+    }
+
+    initThemeStore();
+    render(getCurrentState().theme);
+    window.addEventListener("utsuri:theme", (e) => {
+      render((e as CustomEvent<ResolvedTheme>).detail);
+    });
+  </script>
+</Layout>

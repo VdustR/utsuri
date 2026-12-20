@@ -1,0 +1,43 @@
+---
+import { sitePath } from "../lib/sitePath";
+interface Props {
+  current: "marketing" | "store" | "ai-chat" | "team-chat" | "analytics";
+}
+
+const { current } = Astro.props;
+
+const TEMPLATES = [
+  { id: "marketing", label: "Marketing", href: sitePath("/templates/marketing") },
+  { id: "store", label: "Store", href: sitePath("/templates/store") },
+  { id: "ai-chat", label: "AI Chat", href: sitePath("/templates/ai-chat") },
+  { id: "team-chat", label: "Team Chat", href: sitePath("/templates/team-chat") },
+  { id: "analytics", label: "Analytics", href: sitePath("/templates/analytics") },
+] as const;
+---
+
+<nav
+  class="site-row"
+  aria-label="Template switcher"
+  style="justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--ut-border);"
+>
+  <a class="ut-btn" data-variant="ghost" href={sitePath("/templates")}>
+    &larr; All Templates
+  </a>
+  <div class="site-row" style="gap:6px;">
+    {
+      TEMPLATES.map((t) => {
+        const isCurrent = t.id === current;
+        return (
+          <a
+            class="ut-tag"
+            href={t.href}
+            data-tone={isCurrent ? "accent" : undefined}
+            aria-current={isCurrent ? "page" : undefined}
+          >
+            {t.label}
+          </a>
+        );
+      })
+    }
+  </div>
+</nav>

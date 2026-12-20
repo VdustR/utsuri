@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import TemplateSwitcher from "../../components/TemplateSwitcher.astro";
+import { StoreTemplate } from "../../components/templates/StoreTemplate";
+---
+
+<Layout title="Storefront Template" current="templates" fullWidth>
+  <TemplateSwitcher current="store" />
+  <StoreTemplate client:load />
+</Layout>

@@ -1,0 +1,247 @@
+---
+import { sitePath } from "../lib/sitePath";
+import "../styles/site.css";
+import {version} from "../../../../packages/utsuri/package.json";
+import { preferencesScript } from "utsuri/tokens";
+import { renderIconSvg } from "utsuri";
+import { HeaderThemeControls } from "../components/ThemeSettingsControls";
+import { MobileNavDrawer } from "../components/MobileNavDrawer";
+import { SiteSearch } from "../components/SiteSearch";
+import {
+  CATEGORY_LABELS,
+  getComponentsByCategory,
+  type ComponentCategory,
+} from "../data/components";
+
+interface Props {
+  title: string;
+  description?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  fullWidth?: boolean;
+  current?:
+    | "home"
+    | "why-utsuri"
+    | "templates"
+    | "foundations"
+    | "tokens"
+    | "resilience"
+    | "components"
+    | "components-general"
+    | "components-navigation"
+    | "components-data-entry"
+    | "components-data-display"
+    | "components-feedback";
+  currentSlug?: string;
+}
+
+const {
+  title,
+  description = "Utsuri — The Quiet Optical Frame. A personal-taste, Apache-2.0 CSS-first design system powered by .itermcolors OKLCH color science, pure CSS @layer, and WebGL2 Studio Specular optics.",
+  jsonLd,
+  fullWidth = false,
+  current,
+  currentSlug,
+} = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+const initScript = preferencesScript();
+const defaultJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Utsuri",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Web",
+  license: "https://www.apache.org/licenses/LICENSE-2.0",
+  description,
+  keywords: [
+    "Utsuri",
+    "OKLCH",
+    "itermcolors",
+    "WebGL2",
+    "CSS @layer",
+    "React 19",
+    "Base UI",
+    "TanStack",
+    "WCAG AA",
+  ],
+};
+const structuredData = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [defaultJsonLd, ...jsonLd]
+    : [defaultJsonLd, jsonLd]
+  : [defaultJsonLd];
+const categories: ComponentCategory[] = [
+  "general",
+  "navigation",
+  "data-entry",
+  "data-display",
+  "feedback",
+];
+
+const iconBook = renderIconSvg("book-open", { size: "sm", selected: current === "home" });
+const iconSparkle = renderIconSvg("sparkle", { size: "sm", selected: current === "why-utsuri" });
+const iconGrid = renderIconSvg("squares-four", { size: "sm", selected: current === "components" });
+const iconPalette = renderIconSvg("palette", { size: "sm", selected: current === "templates" });
+const iconSliders = renderIconSvg("sliders-horizontal", { size: "sm", selected: current === "foundations" });
+const iconSwatches = renderIconSvg("swatches", { size: "sm", selected: current === "tokens" });
+const iconShield = renderIconSvg("shield-check", { size: "sm", selected: current === "resilience" });
+const iconCaret = renderIconSvg("caret-right", { size: "sm" });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} — Utsuri`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href={sitePath("/utsuri.svg")} />
+    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    <title>{title} — Utsuri</title>
+    {structuredData.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+    <script is:inline set:html={initScript} />
+  </head>
+  <body>
+    <a class="ut-skip-link" href="#main-content">Skip to main content</a>
+    <header class="site-header ut-page-header">
+      <div class="site-header-inner">
+        <div class="site-row" style="gap:10px;">
+          <MobileNavDrawer client:load current={current} currentSlug={currentSlug} />
+          <a class="site-brand" href={sitePath("/")} aria-label="Utsuri">
+            <svg class="site-mark" aria-hidden="true" viewBox="0 0 32 32" fill="currentColor">
+              <path fill-rule="evenodd" d="M1 15a15 15 0 0 1 30 0H1Zm18-9a4 4 0 1 0 0 8 4 4 0 1 0 0-8ZM1 17h30l-.6 2.8H1.6Zm1.4 5h27.2l-1.9 3H4.3Zm4 5h19.2A15 15 0 0 1 6.4 27Z" />
+            </svg>
+            <span class="site-signature" aria-hidden="true">
+              <span lang="ja">うつり</span>
+              <small>UTSURI</small>
+            </span>
+          </a>
+        </div>
+
+        <div class="site-row" style="gap:10px;">
+          <SiteSearch client:load />
+          <HeaderThemeControls client:load />
+        </div>
+      </div>
+    </header>
+
+    <div class="site-shell" data-full-width={fullWidth ? "" : undefined}>
+      {!fullWidth && (
+      <aside class="site-sidebar" aria-label="Documentation navigation">
+        <div class="site-sidebar-inner ut-scroll-y" data-scroll-boundary="contain" data-scroll-fade="y">
+        <nav class="ut-nav">
+          <div class="ut-nav-group">
+            <span class="ut-nav-heading">Getting Started</span>
+            <a class="ut-nav-link" href={sitePath("/")} aria-current={current === "home" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconBook} /> Overview</span>
+            </a>
+            <a class="ut-nav-link" href={sitePath("/why-utsuri")} aria-current={current === "why-utsuri" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconSparkle} /> Why Utsuri</span>
+            </a>
+            <a class="ut-nav-link" href={sitePath("/templates")} aria-current={current === "templates" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconPalette} /> Live Templates</span>
+            </a>
+            <a class="ut-nav-link" href={sitePath("/components")} aria-current={current === "components" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconGrid} /> All Components</span>
+            </a>
+          </div>
+
+          <div class="ut-nav-group">
+            <span class="ut-nav-heading">Foundations</span>
+            <a class="ut-nav-link" href={sitePath("/foundations")} aria-current={current === "foundations" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconSliders} /> Typography &amp; Geometry</span>
+            </a>
+            <a class="ut-nav-link" href={sitePath("/tokens")} aria-current={current === "tokens" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconSwatches} /> Color &amp; Tokens</span>
+            </a>
+            <a class="ut-nav-link" href={sitePath("/resilience")} aria-current={current === "resilience" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconShield} /> Resilience &amp; A11y</span>
+            </a>
+          </div>
+
+          {categories.map((cat) => {
+            const items = getComponentsByCategory(cat);
+            const isOpen =
+              current === `components-${cat}` ||
+              items.some((doc) => doc.slug === currentSlug);
+            return (
+              <details class="ut-nav-details" open={isOpen}>
+                <summary class="ut-nav-summary">
+                  <span class="ut-nav-chevron" aria-hidden="true"><Fragment set:html={iconCaret} /></span>
+                  <span>{CATEGORY_LABELS[cat]}</span>
+                  <span class="ut-nav-count">{items.length}</span>
+                </summary>
+                <div class="ut-nav-list">
+                  <a
+                    class="ut-nav-link"
+                    href={sitePath(`/components/${cat}`)}
+                    aria-current={current === `components-${cat}` ? "page" : undefined}
+                  >
+                    Category Overview
+                  </a>
+                  {items.map((doc) => (
+                    <a
+                      class="ut-nav-link"
+                      href={sitePath(`/components/${doc.slug}`)}
+                      aria-current={currentSlug === doc.slug ? "page" : undefined}
+                    >
+                      {doc.name}
+                    </a>
+                  ))}
+                </div>
+              </details>
+            );
+          })}
+        </nav>
+        </div>
+      </aside>
+      )}
+
+      <main id="main-content" tabindex="-1" class="site-main">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="ut-display" style="font-weight:700;color:var(--ut-text);">Utsuri</span>
+          <span aria-hidden="true">·</span>
+          <span>The Quiet Optical Frame · Apache-2.0</span>
+        </div>
+        <nav class="site-footer-links" aria-label="Footer navigation">
+          {[
+            ["/", "Overview"], ["/why-utsuri", "Why Utsuri"], ["/components", "Components"],
+            ["/templates", "Templates"], ["/tokens", "Tokens"], ["/llms.txt", "llms.txt"],
+          ].map(([href, label]) => (
+            <a href={sitePath(href)} aria-current={pathname === (sitePath(href).replace(/\/$/, "") || "/") ? "page" : undefined}>{label}</a>
+          ))}
+          <a href="https://github.com/VdustR/utsuri">GitHub · v{version}</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script>
+      import { fitSidebar, revealCurrent } from "../lib/navigationPosition";
+      import { initThemeStore } from "../lib/themeStore";
+      import { enableOptics } from "utsuri/optics";
+
+      const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      if (navigation?.type === "navigate") {
+        void document.fonts.ready.then(() => revealCurrent(document.querySelector(".site-sidebar-inner nav")));
+      }
+      fitSidebar();
+      initThemeStore();
+      enableOptics(document.body);
+    </script>
+  </body>
+</html>

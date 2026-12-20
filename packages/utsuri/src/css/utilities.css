@@ -1,0 +1,808 @@
+@property --ut-edge-depth {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ut-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ut-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ut-clip-start {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --ut-clip-end {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@keyframes ut-clip-start {
+  from { --ut-clip-start: 0%; }
+  to { --ut-clip-start: 100%; }
+}
+
+@keyframes ut-clip-end {
+  from { --ut-clip-end: 100%; }
+  to { --ut-clip-end: 0%; }
+}
+
+@keyframes ut-fade-inset-start {
+  from { --ut-fade-start: 0px; }
+  to { --ut-fade-start: 24px; }
+}
+
+@keyframes ut-fade-inset-end {
+  from { --ut-fade-end: 24px; }
+  to { --ut-fade-end: 0px; }
+}
+
+@layer utsuri.utilities {
+  [hidden] {
+    display: none !important;
+  }
+
+  .ut-num {
+    text-wrap-style: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ut-mono {
+    text-wrap-style: auto;
+    font-family: var(--ut-font-mono);
+    font-size: 0.84em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ut-display {
+    text-wrap-style: balance;
+    overflow-wrap: anywhere;
+    font-family: var(--ut-font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :where(.ut-wrap-balance, .ut-wrap-pretty, .ut-wrap-auto) {
+    overflow-wrap: anywhere;
+  }
+
+  .ut-wrap-balance {
+    text-wrap-style: balance;
+  }
+
+  .ut-wrap-pretty {
+    text-wrap-style: pretty;
+  }
+
+  .ut-wrap-auto {
+    text-wrap-style: auto;
+  }
+
+  .ut-muted {
+    color: var(--ut-text-muted);
+  }
+
+  .ut-subtle {
+    color: var(--ut-text-subtle);
+  }
+
+  .ut-concentric {
+    --ut-inner-radius: var(--ut-radius-sm);
+    --ut-pad: var(--ut-space-1);
+    --ut-frame-border: 0px;
+    padding: var(--ut-pad);
+    border-radius: calc(var(--ut-inner-radius) + var(--ut-pad) + var(--ut-frame-border));
+
+    &[data-bordered] {
+      --ut-frame-border: var(--ut-hairline);
+      border: var(--ut-frame-border) solid var(--ut-border-strong);
+    }
+  }
+
+  .ut-scroll-frame {
+    --ut-scroll-color: var(--ut-canvas);
+    border: var(--ut-hairline) solid var(--ut-border);
+    border-radius: var(--ut-radius-md);
+    background: var(--ut-canvas);
+    &:not(:has(> .ut-scroll-body)) { overflow: hidden; }
+  }
+
+  .ut-scroll-y {
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .ut-scroll-x {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  :where(dialog.ut-native-dialog, .ut-dialog-content, .ut-drawer-content, .ut-menu-content,
+    .ut-popover-content, .ut-select-content, .ut-command, .ut-sidebar-pane,
+    [data-scroll-boundary="contain"]) {
+    overscroll-behavior: contain;
+  }
+
+  /* Fractional sticky header heights can consume the first wheel step at the bottom. */
+  .ut-scroll-y > .ut-table[data-sticky-header] thead th {
+    line-height: round(nearest, 1.6em, 1px);
+  }
+
+  :is(.ut-scroll-x, .ut-scroll-y, .ut-table-wrap):has(> .ut-table[data-sticky-header]) {
+    scroll-padding-block-start: calc(var(--ut-header-size, 3rem) + var(--ut-scroll-compact-depth));
+  }
+
+  .ut-scroll-x:has(> :is(.ut-sticky-left, .ut-sticky-right)),
+  :is(.ut-scroll-x, .ut-scroll-y, .ut-table-wrap):has(> .ut-table :is(.ut-sticky-left, .ut-sticky-right)) {
+    --ut-start-size: 0px;
+    --ut-end-size: 0px;
+    --_pin-limit: 100%;
+    --_clearance: calc(var(--ut-scroll-compact-depth) / 2);
+    scroll-padding-inline: min(var(--_pin-limit), var(--ut-start-size) + var(--_clearance))
+      min(var(--_pin-limit), var(--ut-end-size) + var(--_clearance));
+  }
+
+  :is(.ut-scroll-x, .ut-scroll-y, .ut-table-wrap):has(> .ut-table :is(.ut-sticky-left, .ut-sticky-right)) {
+    container: ut-table-viewport / inline-size;
+    /* Clear scroll padding when the columns unpin. Container queries cannot style their own container. */
+    --_pin-limit: round(down, 100%, 30rem);
+  }
+
+  @container ut-table-viewport (width < 30rem) {
+    .ut-table :is(.ut-sticky-left, .ut-sticky-right) {
+      inset-inline: auto;
+      box-shadow: none;
+    }
+  }
+
+  /* Unified Upstream Scroll-Driven Overflow Fade (vertical & horizontal) */
+  @supports (animation-timeline: scroll()) {
+    .ut-scroll-y,
+    /* Base UI waits for popup animations to finish. Scroll timelines may never finish. */
+    .ut-menu-content:not([data-ending-style]),
+    .ut-dialog-content:not([data-ending-style], :has(> .ut-scroll-body)),
+    .ut-popover-content:has(> .ut-popover-title):not([data-ending-style], :has(> .ut-scroll-body)),
+    .ut-textarea,
+    .ut-composer-input,
+    [data-scroll-fade="y"] {
+      animation: ut-fade-inset-start linear both, ut-fade-inset-end linear both;
+      animation-range: 0px 24px, calc(100% - 24px) 100%;
+      animation-timeline: scroll(self block);
+      mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--ut-fade-start),
+        #000 calc(100% - var(--ut-fade-end)),
+        transparent 100%
+      );
+    }
+
+    /* Sticky table headers stay crisp at top: 0 instead of fading under the top mask */
+    .ut-scroll-y:has(> :where(.ut-table[data-sticky-header])) {
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0,
+        #000 calc(100% - var(--ut-fade-end)),
+        transparent 100%
+      );
+    }
+
+    .ut-scroll-x,
+    .ut-table-wrap,
+    .ut-code-body,
+    .ut-tabs-list,
+    pre:not(.ut-no-scroll-fade, :where(.ut-code-body, .ut-scroll-x, [data-scroll-fade="x"]) > pre),
+    [data-scroll-fade="x"] {
+      animation: ut-fade-inset-start linear both, ut-fade-inset-end linear both;
+      animation-range: 0px 24px, calc(100% - 24px) 100%;
+      animation-timeline: scroll(self inline);
+      --_fade-direction: to right;
+      &:dir(rtl) { --_fade-direction: to left; }
+      mask-image: linear-gradient(
+        var(--_fade-direction),
+        transparent 0,
+        #000 var(--ut-fade-start),
+        #000 calc(100% - var(--ut-fade-end)),
+        transparent 100%
+      );
+    }
+  }
+
+  :is(.ut-scroll-x, .ut-table-wrap):has(> .ut-table :is(.ut-sticky-left, .ut-sticky-right)),
+  .ut-scroll-x:has(> :is(.ut-sticky-left, .ut-sticky-right)) {
+    mask-image: none;
+    animation: none;
+  }
+
+  .ut-scroll-frame > .ut-scroll-header {
+    padding: 8px 12px;
+  }
+
+  .ut-composer > .ut-composer-input {
+    margin-inline: calc(-1 * var(--ut-panel-inset));
+    padding-inline: var(--ut-panel-inset);
+    inline-size: auto;
+    min-inline-size: 0;
+    align-self: stretch;
+  }
+
+  .ut-page-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--ut-z-sticky);
+    background: var(--ut-canvas);
+  }
+
+  :is(.ut-scroll-y, .ut-sidebar-pane, .ut-drawer-body, .ut-scroll-body) .ut-nav {
+    --_nav-surface: var(--ut-scroll-color, var(--ut-surface-raised));
+
+    & :is(.ut-nav-link, .ut-nav-summary)::before,
+    & :is(.ut-nav-link, .ut-nav-summary)::after {
+      content: none;
+    }
+
+    & :is(.ut-nav-group, .ut-nav-details, .ut-nav-list) {
+      overflow: clip;
+    }
+
+    & > :is(.ut-nav-group, .ut-nav-details) {
+      --_nav-fade: calc(var(--ut-scroll-compact-depth) / 2);
+      --_nav-clearance: calc(var(--ut-nav-root-size, 2rem) + var(--_nav-fade));
+
+      & > :is(.ut-nav-heading, .ut-nav-summary) {
+        position: sticky;
+        inset-block-start: var(--ut-header-size, 0px);
+        z-index: 2;
+        background-color: var(--_nav-surface);
+        box-shadow: 0 calc(-1 * var(--_nav-guard, 0px)) 0 var(--_nav-surface);
+        border-radius: 0;
+        scroll-margin-block-start: 0;
+        container-type: scroll-state;
+
+        @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+          @container scroll-state(stuck: top) {
+            &::after {
+              content: "";
+              position: absolute;
+              inset: 100% 0 auto;
+              height: var(--_nav-fade);
+              pointer-events: none;
+              opacity: 1;
+              background: linear-gradient(var(--_nav-surface), transparent);
+            }
+          }
+        }
+      }
+    }
+
+    & :is(.ut-nav-link, .ut-nav-summary) {
+      scroll-margin-block-start: var(--_nav-clearance, 0px);
+    }
+  }
+
+  @keyframes ut-scroll-reach {
+    from { --ut-edge-depth: 0px; opacity: 0; }
+    4%, 100% { opacity: 1; }
+    to { --ut-edge-depth: var(--ut-scroll-depth); }
+  }
+
+  /* Keep the glass outside the scrolling compositing layer. Both edges share the list track. */
+  @supports (backdrop-filter: blur(1px)) and (mask-image: linear-gradient(black, transparent)) {
+    @media (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+      .ut-tabs-bar[data-overflow] {
+        & > .ut-tabs-list { animation: none; mask-image: none; }
+        & > .ut-icon-btn { z-index: 4; }
+        &::before, &::after {
+          content: "";
+          grid-area: 1 / 2;
+          --_depth: min(var(--ut-scroll-compact-depth), 25%);
+          inline-size: var(--_depth);
+          pointer-events: none;
+          z-index: 3;
+          opacity: 0;
+          backdrop-filter: blur(var(--ut-scroll-blur));
+          background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-canvas)) var(--ut-scroll-tint), transparent);
+          mask-image: linear-gradient(var(--_direction), black, transparent);
+          transition: opacity var(--ut-dur-hover-in) var(--ut-ease-out);
+        }
+        &::before { justify-self: start; --_direction: to right; }
+        &::after { justify-self: end; --_direction: to left; }
+        &:dir(rtl)::before { --_direction: to left; }
+        &:dir(rtl)::after { --_direction: to right; }
+        &[data-more-start]::before, &[data-more-end]::after { opacity: 1; }
+      }
+    }
+  }
+
+  @supports (animation-timeline: scroll()) and (animation-range: 0px 24px) and (backdrop-filter: blur(1px)) and (mask-image: linear-gradient(black, transparent)) {
+    @media (forced-colors: none) and (prefers-reduced-motion: no-preference) and (not (prefers-reduced-transparency: reduce)) {
+      @supports (container-type: scroll-state) {
+        /* A shared grid cell keeps the overlay inside the native tracks, even on a two-axis scrollport. */
+        .ut-scroll-viewport:has(> .ut-scroll-content),
+        :is(.ut-scroll-x, .ut-scroll-y, .ut-table-wrap):has(> .ut-table),
+        .ut-scroll-frame > :is(.ut-scroll-x, .ut-scroll-y):has(> div:only-child) {
+          display: grid;
+          grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+          isolation: isolate;
+          animation: none;
+          mask-image: none;
+          container-type: scroll-state;
+
+          & > :is(.ut-table, .ut-scroll-content, div:only-child) {
+            grid-area: 1 / 1;
+            align-self: start;
+          }
+
+          &:not(:has(> .ut-table[data-sticky-header])) { scroll-padding-block: var(--ut-scroll-compact-depth); }
+          &:not(:has(> .ut-table :is(.ut-sticky-left, .ut-sticky-right))) { scroll-padding-inline: var(--ut-scroll-compact-depth); }
+
+          &::before, &::after {
+            grid-area: 1 / 1;
+            position: sticky;
+            inset: 0;
+            place-self: stretch;
+            border-radius: inherit;
+            z-index: 1;
+            pointer-events: none;
+            backdrop-filter: blur(var(--ut-scroll-blur));
+            background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface)) var(--ut-scroll-tint), transparent);
+            animation: ut-fade-inset-start linear both, ut-fade-inset-end linear both;
+            animation-range: 0px 24px, calc(100% - 24px) 100%;
+            mask-image: linear-gradient(var(--_axis), black, transparent var(--_start, var(--ut-fade-start))),
+              linear-gradient(var(--_reverse), black, transparent var(--_end, var(--ut-fade-end)));
+          }
+
+          @container scroll-state(scrollable: top) or scroll-state(scrollable: bottom) {
+            &::before {
+              content: "";
+              --_axis: to bottom;
+              --_reverse: to top;
+              animation-timeline: scroll(nearest block);
+            }
+          }
+
+          @container scroll-state(scrollable: left) or scroll-state(scrollable: right) {
+            &::after {
+              content: "";
+              --_axis: to right;
+              --_reverse: to left;
+              animation-timeline: scroll(nearest inline);
+            }
+            &:dir(rtl)::after { --_axis: to left; --_reverse: to right; }
+          }
+
+          &:has(> .ut-table[data-sticky-header])::before { --_start: 0px; }
+          &:has(> .ut-table :is(.ut-sticky-left, .ut-sticky-right)) {
+            container-type: inline-size scroll-state;
+            @container ut-table-viewport (width >= 30rem) {
+              &:has(> .ut-table .ut-sticky-left)::after { --_start: 0px; }
+              &:has(> .ut-table .ut-sticky-right)::after { --_end: 0px; }
+            }
+          }
+        }
+
+        /* An unoccupied edge needs no placeholder bar. */
+        :has(> :is(.ut-scroll-body, .ut-drawer-body, .ut-command-list, .ut-select-list)),
+        .ut-sidebar-pane:has(> .ut-nav),
+        .ut-scroll-y:not(:has(> .ut-table), .ut-scroll-frame > :has(> div:only-child), .ut-scroll-header + *) {
+          container-type: scroll-state;
+          &:is(.ut-scroll-y):not(:has(> .ut-scroll-body)) {
+            --_bar-pad: 0px;
+            --_bar-gap: 0px;
+          }
+          &:not(.ut-drawer-content) { --_drawer-safe: 0px; }
+          &:is(.ut-scroll-y) {
+            animation: none;
+            mask-image: none;
+            scroll-padding-block: var(--ut-scroll-compact-depth);
+          }
+          &:not(:has(> .ut-scroll-header))::before,
+          &:not(:has(> .ut-scroll-footer))::after {
+            display: block;
+            position: sticky;
+            flex: none;
+            z-index: 2;
+            pointer-events: none;
+            margin-inline: calc(-1 * var(--_bar-pad, 0px));
+            block-size: var(--ut-scroll-depth);
+            backdrop-filter: blur(var(--ut-scroll-blur));
+            background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface)) var(--ut-scroll-tint), transparent);
+            mask-image: linear-gradient(var(--_direction), black, transparent var(--ut-edge-depth));
+            --ut-scroll-depth: calc(var(--ut-scroll-compact-depth) + var(--_edge-inset));
+            animation: ut-scroll-reach linear both;
+            animation-timeline: scroll(nearest block);
+          }
+          &:not(:has(> .ut-scroll-header)):has(> .ut-nav) {
+            --ut-header-size: var(--ut-scroll-compact-depth);
+
+            & > .ut-nav {
+              --_nav-guard: var(--ut-header-size);
+              padding-block-start: var(--ut-header-size);
+            }
+
+            &::before {
+              z-index: 3;
+              --_surface: var(--ut-scroll-color, var(--ut-surface-raised));
+              background: linear-gradient(var(--_surface), color-mix(in oklch, var(--_surface) var(--ut-scroll-tint), transparent));
+              mask-image: linear-gradient(black var(--ut-scroll-join), transparent var(--ut-edge-depth));
+            }
+          }
+
+          @container scroll-state(scrollable: top) {
+            &:not(:has(> .ut-scroll-header))::before {
+              content: "";
+              --_edge-inset: var(--_bar-pad, 0px);
+              top: calc(-1 * var(--_edge-inset));
+              --_direction: to bottom;
+              margin-bottom: calc(-1 * (var(--ut-scroll-depth) + var(--_bar-gap, 0px)));
+              animation-range: 0px var(--ut-scroll-depth);
+            }
+          }
+          @container scroll-state(scrollable: bottom) {
+            &:not(:has(> .ut-scroll-footer))::after {
+              content: "";
+              --_edge-inset: calc(var(--_bar-pad, 0px) + var(--_drawer-safe, 0px));
+              bottom: calc(-1 * var(--_edge-inset));
+              --_direction: to top;
+              margin-top: calc(-1 * (var(--ut-scroll-depth) + var(--_bar-gap, 0px)));
+              animation-direction: reverse;
+              animation-range: calc(100% - var(--ut-scroll-depth)) 100%;
+            }
+          }
+        }
+
+        .ut-table[data-sticky-header] thead,
+        .ut-table:has(.ut-sticky-left, .ut-sticky-right) thead {
+          background: var(--ut-surface-sunken);
+        }
+
+        :where(.ut-table[data-sticky-header] thead th, .ut-table :is(.ut-sticky-left, .ut-sticky-right),
+          .ut-scroll-x > :is(.ut-sticky-left, .ut-sticky-right)) {
+          container-type: scroll-state;
+          box-shadow: none;
+          --_pin-color: var(--_row-color, var(--ut-scroll-color, var(--ut-surface)));
+          &::before, &::after {
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            inset: 0;
+            background: color-mix(in oklch, var(--_pin-color) var(--ut-scroll-tint), transparent);
+            backdrop-filter: blur(var(--ut-scroll-blur));
+            mask-image: linear-gradient(var(--_edge-direction), black calc(100% - var(--ut-edge-depth)), transparent);
+            animation: ut-scroll-reach linear both;
+            animation-range: 0px var(--ut-scroll-depth);
+            animation-timeline: scroll(nearest inline);
+          }
+        }
+
+        .ut-table thead th {
+          --_pin-color: var(--ut-surface-sunken);
+        }
+
+        .ut-table[data-sticky-header] thead th {
+          border-bottom-color: transparent;
+          --ut-scroll-depth: var(--ut-scroll-compact-depth);
+        }
+
+        .ut-table :is(.ut-sticky-left, .ut-sticky-right) {
+          --ut-scroll-depth: var(--ut-scroll-compact-depth);
+        }
+
+        @container scroll-state(stuck: top) {
+          .ut-table[data-sticky-header] thead th::after {
+            content: "";
+            --_edge-direction: to bottom;
+            top: 100%;
+            animation-timeline: scroll(nearest block);
+            bottom: calc(-1 * var(--ut-edge-depth));
+          }
+        }
+
+        @container scroll-state(stuck: inline-start) {
+          :is(.ut-table .ut-sticky-left, .ut-scroll-x > .ut-sticky-left)::before {
+            content: "";
+            --_edge-direction: to right;
+            inset-inline-start: 100%;
+            inset-inline-end: calc(-1 * var(--ut-edge-depth));
+          }
+        }
+
+        @container scroll-state(stuck: inline-end) {
+          :is(.ut-table .ut-sticky-right, .ut-scroll-x > .ut-sticky-right)::before {
+            content: "";
+            --_edge-direction: to left;
+            inset-inline-end: 100%;
+            inset-inline-start: calc(-1 * var(--ut-edge-depth));
+            animation-direction: reverse;
+            animation-range: calc(100% - var(--ut-scroll-depth)) 100%;
+          }
+        }
+
+        /* Exclude the two moving strips behind a pinned corner. Wide cells can
+           cross both column boundaries at once, so each side needs its own inset. */
+        @container ut-table-viewport (width >= 30rem) {
+          .ut-table[data-sticky-header] tbody :is(.ut-sticky-left, .ut-sticky-right) {
+            &::before { clip-path: inset(var(--ut-clip-start) 0 0); }
+            animation: ut-clip-start linear both;
+            animation-timeline: view(block var(--ut-header-size, 0px) 0px);
+            animation-range: exit-crossing;
+          }
+
+          .ut-table[data-sticky-header] thead th:not(.ut-sticky-left, .ut-sticky-right) {
+            &::after { clip-path: inset(0 var(--ut-clip-end) 0 var(--ut-clip-start)); }
+            &:dir(rtl)::after { clip-path: inset(0 var(--ut-clip-start) 0 var(--ut-clip-end)); }
+            animation: ut-clip-start linear both, ut-clip-end linear both;
+            animation-timeline: view(inline var(--ut-start-size) var(--ut-end-size));
+            animation-range: exit-crossing, entry-crossing;
+          }
+        }
+
+        :is(.ut-table, .ut-scroll-x) .ut-sticky-left:dir(rtl)::before { --_edge-direction: to left; }
+        :is(.ut-table, .ut-scroll-x) .ut-sticky-right:dir(rtl)::before { --_edge-direction: to right; }
+      }
+
+      :root:has(body > .ut-page-header) {
+        scroll-padding-top: calc(4.5rem + var(--ut-scroll-depth));
+      }
+
+      .ut-page-header {
+        &::before {
+          animation: ut-scroll-reach linear both;
+          animation-timeline: scroll(root block);
+          animation-range: 0px var(--ut-scroll-depth);
+          content: "";
+          position: absolute;
+          pointer-events: none;
+          z-index: -1;
+          inset: 100% 0 calc(-1 * var(--ut-edge-depth));
+          background: color-mix(in oklch, var(--ut-canvas) var(--ut-scroll-tint), transparent);
+          backdrop-filter: blur(var(--ut-scroll-blur));
+          mask-image: linear-gradient(black calc(100% - var(--ut-edge-depth)), transparent);
+        }
+      }
+
+      :is(.ut-select-content, .ut-menu-content, .ut-scroll-frame:has(> .ut-scroll-header)) {
+        --ut-panel-gap: 0px;
+        --ut-scroll-depth: var(--ut-scroll-compact-depth);
+      }
+
+      :has(> :is(.ut-scroll-body, .ut-drawer-body, .ut-command-list, .ut-select-list)),
+      .ut-sidebar-pane:has(> .ut-nav) {
+        container-type: scroll-state;
+        & > :is(.ut-scroll-header, .ut-scroll-footer) {
+          &::before {
+            position: absolute;
+            pointer-events: none;
+            z-index: -1;
+            inset-inline: calc(-1 * var(--_bar-pad));
+            inset-block: 100% calc(-1 * var(--ut-edge-depth));
+            opacity: 0;
+            background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface-raised)) var(--ut-scroll-tint), transparent);
+            backdrop-filter: blur(var(--ut-scroll-blur));
+            mask-image: linear-gradient(var(--_direction, to bottom), black calc(100% - var(--ut-edge-depth)), transparent);
+            animation: ut-scroll-reach linear both;
+            animation-timeline: scroll(nearest block);
+            animation-range: 0px var(--ut-scroll-depth);
+          }
+        }
+
+        @supports not (container-type: scroll-state) {
+          & > :is(.ut-scroll-header, .ut-scroll-footer)::before { content: ""; }
+        }
+
+        @container scroll-state(scrollable: top) {
+          & > .ut-scroll-header::before { content: ""; }
+        }
+
+        @container scroll-state(scrollable: bottom) {
+          & > .ut-scroll-footer::before { content: ""; }
+        }
+
+        &:has(> :is(.ut-drawer-body, .ut-scroll-body) > .ut-nav, > .ut-nav) > .ut-scroll-header::before {
+          content: none;
+          backdrop-filter: none;
+        }
+
+        & > .ut-scroll-footer::before {
+          --_direction: to top;
+          inset-block: calc(-1 * var(--ut-edge-depth)) 100%;
+          animation-direction: reverse;
+          animation-range: calc(100% - var(--ut-scroll-depth)) 100%;
+        }
+      }
+
+      :is(.ut-menu-content, .ut-scroll-header + .ut-scroll-y:not(:has(> .ut-table))) {
+        container-type: scroll-state;
+        --_inset: 0px;
+        mask-image: none;
+        animation: none;
+        scroll-padding-block: var(--ut-scroll-depth);
+
+        &.ut-menu-content { --_inset: var(--_pad); }
+
+        &::before, &::after {
+          position: sticky;
+          display: block;
+          flex: none;
+          height: var(--ut-scroll-depth);
+          z-index: 2;
+          pointer-events: none;
+          backdrop-filter: blur(var(--ut-scroll-blur));
+          background: color-mix(in oklch, var(--ut-scroll-color, var(--ut-surface-raised)) var(--ut-scroll-tint), transparent);
+          animation: ut-scroll-reach linear both;
+          animation-timeline: scroll(nearest block);
+          animation-range: 0px var(--ut-scroll-depth);
+          mask-image: linear-gradient(
+            var(--_direction),
+            black,
+            #0006 calc(var(--ut-edge-depth) * .42),
+            transparent var(--ut-edge-depth)
+          );
+        }
+
+        &::before {
+          --_direction: to bottom;
+          top: calc(-1 * var(--_inset));
+          margin-block: 0 calc(-1 * var(--ut-scroll-depth));
+        }
+
+        &::after {
+          animation-direction: reverse;
+          animation-range: calc(100% - var(--ut-scroll-depth)) 100%;
+          --_direction: to top;
+          bottom: calc(-1 * var(--_inset));
+          margin-block: calc(-1 * var(--ut-scroll-depth)) 0;
+        }
+
+        @supports not (container-type: scroll-state) {
+          &::before, &::after {
+            content: "";
+            opacity: 0;
+          }
+        }
+
+        @container scroll-state(scrollable: top) {
+          &::before { content: ""; }
+        }
+
+        @container scroll-state(scrollable: bottom) {
+          &::after { content: ""; }
+        }
+      }
+    }
+  }
+
+  .ut-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ut-optics-slot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    border-radius: inherit;
+    z-index: 1;
+  }
+
+  :has(> :is(.ut-scroll-header, .ut-scroll-footer, .ut-scroll-body, .ut-drawer-body)) > .ut-optics-slot {
+    z-index: 4;
+  }
+
+  [data-ut-optics="off"] .ut-optics-slot {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .ut-swap {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    display: inline-grid;
+    place-items: center;
+    position: relative;
+    vertical-align: middle;
+  }
+
+  .ut-swap:has(> .ut-swap-item > .ut-icon:only-child) { flex-shrink: 0; }
+
+  .ut-swap-item {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .ut-swap-ghost::before { content: attr(data-sample); }
+
+  .ut-swap-ghost {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (not (prefers-reduced-transparency: reduce)) {
+    .ut-swap-enter {
+      --_blur: var(--ut-label-blur);
+      animation: ut-replace var(--ut-dur-label) ease-out;
+    }
+
+    .ut-icon > g[data-replaced] {
+      --_blur: var(--ut-glyph-blur);
+      animation: ut-replace var(--ut-dur-enter) ease-out;
+    }
+  }
+
+  @keyframes ut-replace {
+    from { opacity: 0.72; filter: blur(var(--_blur)); }
+    to { opacity: 1; filter: none; }
+  }
+
+  /* Dynamic Size Morph container (paired with attachAutoSize / ResizeObserver for isolated pills) */
+  .ut-size-morph {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .ut-size-morph[data-ut-size-ready="true"] {
+    transition:
+      width var(--ut-dur-enter) var(--ut-ease-out),
+      height var(--ut-dur-enter) var(--ut-ease-out);
+  }
+
+  .ut-size-morph-inner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ut-space-2);
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Built-in Radial Theme Transition (View Transitions API — outside @layer for pseudo-element specificity) */
+:root[data-ut-theme-transition="radial"]::view-transition-old(root),
+:root[data-ut-theme-transition="radial"]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root[data-ut-theme-transition="radial"]::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root[data-ut-theme-transition="radial"]::view-transition-new(root) {
+  z-index: 9999;
+}

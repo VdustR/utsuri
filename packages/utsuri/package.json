@@ -1,0 +1,75 @@
+{
+  "name": "utsuri",
+  "version": "0.0.1-beta.0",
+  "description": "Utsuri React components built on Base UI and TanStack.",
+  "homepage": "https://vdustr.github.io/utsuri/",
+  "bugs": "https://github.com/VdustR/utsuri/issues",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VdustR/utsuri.git",
+    "directory": "packages/utsuri"
+  },
+  "files": [
+    "src",
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "TRADEMARKS.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "utsuri-source": "./src/index.tsx",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens": {
+      "utsuri-source": "./src/tokens/index.ts",
+      "types": "./dist/tokens/index.d.ts",
+      "default": "./dist/tokens/index.js"
+    },
+    "./optics": {
+      "utsuri-source": "./src/optics/index.ts",
+      "types": "./dist/optics/index.d.ts",
+      "default": "./dist/optics/index.js"
+    },
+    "./shadow": {
+      "utsuri-source": "./src/css/shadow.ts",
+      "types": "./dist/css/shadow.d.ts",
+      "default": "./dist/css/shadow.js"
+    },
+    "./styles.css": "./src/css/index.css",
+    "./no-reset.css": "./src/css/no-reset.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepack": "bun ../../scripts/build-packages.ts"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@internationalized/date": "3.12.4",
+    "@react-stately/flags": "3.2.1",
+    "@tanstack/charts": "^1.5.0",
+    "@tanstack/react-form": "^1.12.0",
+    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-virtual": "^3.14.32",
+    "p-queue": "8.1.1",
+    "react-aria-components": "1.23.0"
+  },
+  "devDependencies": {
+    "@phosphor-icons/core": "^2.1.1",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

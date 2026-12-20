@@ -1,0 +1,40 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { SpatialContinuity } from "../../components/SpatialContinuity";
+---
+<Layout title="Spatial continuity" current="components" fullWidth>
+  <SpatialContinuity client:load />
+</Layout>
+
+<style is:global>
+  .continuity-fixture {
+    inline-size: min(100%, 62rem);
+    margin-inline: auto;
+    padding-block: var(--ut-space-6);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ut-space-5);
+    align-items: start;
+    @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+    & :is(header, #return) { grid-column: 1 / -1; }
+    & > a { grid-column: 1 / -1; }
+    & h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+    & h2 { font-size: 1.32rem; }
+    & :is(h1, h2, p, ul) { margin: 0; }
+    & :is(p, output, .ut-mono) { color: var(--ut-text-muted); }
+    & header, & .ut-card { display: grid; gap: var(--ut-space-3); min-inline-size: 0; }
+    & .ut-card { padding: clamp(1rem, 3vw, 1.6rem); }
+    & ul { list-style: none; padding: 0; min-block-size: calc(3 * max(3rem, var(--ut-control-h))); }
+    & :is(li, .continuity-actions, .continuity-entry) {
+      display: flex;
+      align-items: center;
+      gap: var(--ut-space-3);
+      min-block-size: 3rem;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    & .continuity-entry { justify-content: start; min-block-size: 44px; }
+    & :is(li, .ut-scroll-content .continuity-entry) { border-block-end: var(--ut-hairline) solid var(--ut-border); }
+  }
+</style>

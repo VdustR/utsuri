@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import TemplateSwitcher from "../../components/TemplateSwitcher.astro";
+import { MarketingTemplate } from "../../components/templates/MarketingTemplate";
+---
+
+<Layout title="Marketing Template" current="templates" fullWidth>
+  <TemplateSwitcher current="marketing" />
+  <MarketingTemplate client:load />
+</Layout>

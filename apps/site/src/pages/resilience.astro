@@ -1,0 +1,140 @@
+---
+import { sitePath } from "../lib/sitePath";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Resilience & A11y" current="resilience">
+  <article class="ut-prose">
+    <h1>Defensive CSS, Shadow DOM &amp; Accessibility</h1>
+    <p>
+      A design system must survive hostile real-world conditions: unbreakable 80-character URLs, 320px viewports, legacy host stylesheets, isolated Shadow DOM widgets, CJK IME composition, touch screens, and Windows High Contrast mode.
+    </p>
+    <a href={sitePath("/foundations#text-wrapping")}>Try different line widths and text wrapping rules</a>
+  </article>
+
+  <!-- 1. Defensive CSS -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:10px;">1. Defensive CSS（防跑版與極端內容規則）</h2>
+    <div class="ut-table-wrap" style="margin-bottom:16px;">
+      <table class="ut-table">
+        <thead>
+          <tr>
+            <th>Failure Mode</th>
+            <th>Utsuri Defensive Rule</th>
+            <th>Applied To</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Flex / Grid child refuses to shrink</td>
+            <td><code>min-inline-size: 0</code> on text containers + <code>flex-shrink: 0</code> on icons</td>
+            <td>Card, Callout, SelectTrigger, AccordionTrigger</td>
+          </tr>
+          <tr>
+            <td>Long unbreakable URL / Email overflow</td>
+            <td><code>overflow-wrap: anywhere</code> lets text grow vertically. Keep tab strips and data tables scrollable inside their own frames.</td>
+            <td>Headings, Callouts, Dialogs, Select, Badges and Tags</td>
+          </tr>
+          <tr>
+            <td>Layout shift when scrollbar appears</td>
+            <td><code>scrollbar-gutter: stable</code></td>
+            <td>Root document, SelectList, CommandList</td>
+          </tr>
+          <tr>
+            <td>Scroll chaining inside popups/modals</td>
+            <td><code>overscroll-behavior: contain</code> + <code>max-block-size: ...dvh</code></td>
+            <td>DialogContent, SelectList, CommandList</td>
+          </tr>
+          <tr>
+            <td>Sticky hover on iOS / Android</td>
+            <td>All <code>:hover</code> rules guarded by <code>@media (hover: hover) and (pointer: fine)</code> + <code>touch-action: manipulation</code></td>
+            <td>All interactive controls</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ut-callout" style="margin-bottom:14px;">
+      <strong>Live Overflow Guard Check（嘗試縮窄視窗觀察自動斷行）</strong>
+      <span class="ut-muted">https://superlongunbreakableidentifier.utsuri-design-system.example.com/packages/utsuri/src/css/defensive-overflow-verification-path</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <strong style="font-size:0.9rem;">Scroll edge blur</strong>
+      <div class="ut-scroll-frame">
+        <div class="ut-scroll-y" style="max-height:130px;padding:10px 12px;">
+          <p class="ut-muted">01 · At the start, the first line stays sharp.</p>
+          <p class="ut-muted">02 · Scroll down to see the text soften near the top.</p>
+          <p class="ut-muted">03 · The center stays clear as you read.</p>
+          <p class="ut-muted">04 · The scrollbar stays outside the blur.</p>
+          <p class="ut-muted">05 · Reverse direction to see the transition follow the content.</p>
+          <p class="ut-muted">06 · At the end, the last line stays sharp.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Optional Reset & Shadow DOM -->
+  <section class="site-grid">
+    <div class="ut-card">
+      <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:8px;">2. Optional Reset &amp; Host Coexistence</h2>
+      <p class="ut-muted" style="margin-bottom:10px;">
+        Standalone apps import <code>utsuri/styles.css</code>. When embedding inside Tailwind, Starlight, or legacy pages, import <code>utsuri/no-reset.css</code> — every <code>.ut-*</code> component carries self-sufficient <code>box-sizing</code> and <code>font: inherit</code>, while base element rules use zero-specificity <code>:where(...)</code>.
+      </p>
+      <pre class="ut-code"><code>/* Standalone app */
+@import "utsuri/styles.css";
+
+/* Embedded inside Tailwind / legacy host */
+@import "utsuri/no-reset.css";</code></pre>
+    </div>
+
+    <div class="ut-card">
+      <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:8px;">3. First-Class Shadow DOM</h2>
+      <p class="ut-muted" style="margin-bottom:10px;">
+        <code>adoptStyles(root)</code> attaches the shared stylesheet. Wrap React widgets once in <code>Localization</code> with that root to scope portals, optics, language and keyboard shortcuts.
+        <a href={sitePath("/foundations#localization")}>Mount an embedded widget</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. Accessibility & WCAG 2.2 -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:10px;">4. Accessibility &amp; WCAG 2.2 Commitments</h2>
+    <div class="ut-table-wrap">
+      <table class="ut-table">
+        <thead>
+          <tr>
+            <th>Requirement</th>
+            <th>Implementation in Utsuri</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Text &amp; Button Contrast (&ge; 4.5:1)</strong></td>
+            <td>Automated OKLCH + WCAG 2.1 unit tests across all 8 presets (<code>textOnCanvas</code>, <code>textOnSurface</code>, <code>linkOnCanvas</code>, <code>onAccent</code>, <code>onWarning</code>, <code>onDanger</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Keyboard &amp; Focus Restoration</strong></td>
+            <td>Full roving tabindex, Escape dismissal, scroll lock, and automatic trigger focus restoration via <code>@base-ui/react</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Destructive Action Safety</strong></td>
+            <td>Delete confirmation dialogs default focus to <code>[data-cancel]</code>, preventing accidental Enter confirmation.</td>
+          </tr>
+          <tr>
+            <td><strong>Traditional Chinese / CJK IME</strong></td>
+            <td>Verified via Chromium CDP <code>Input.imeSetComposition</code>: pressing Enter during composition never prematurely selects or closes Combobox or CommandPalette popups.</td>
+          </tr>
+          <tr>
+            <td><strong>Forced Colors &amp; Reduced Motion</strong></td>
+            <td>Borderless controls keep <code>1px solid transparent</code>; <code>:focus-visible</code> switches to <code>2px solid Highlight</code> under <code>forced-colors: active</code>; WebGL2 &amp; CSS transitions respect <code>prefers-reduced-motion: reduce</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Touch Target Sizing</strong></td>
+            <td>Primary controls maintain <code>min-height: 36px</code> (exceeding WCAG 2.2 AA 24×24px minimum).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Layout>

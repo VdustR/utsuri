@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["react", "react-dom"],
+    "customConditions": ["utsuri-source"]
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "tests/components/**/*.tsx",
+    "../../packages/utsuri/src/css/css-inline.d.ts"
+  ]
+}

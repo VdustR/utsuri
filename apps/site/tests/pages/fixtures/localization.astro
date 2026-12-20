@@ -1,0 +1,32 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { LocalizationFixture } from "../../components/LocalizationFixture";
+---
+<Layout title="Localization" current="components" fullWidth>
+  <LocalizationFixture client:load />
+</Layout>
+<style is:global>
+  .localization-fixture {
+    inline-size: min(100%, 68rem);
+    margin-inline: auto;
+    padding-block: var(--ut-space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ut-space-5);
+    & header { max-inline-size: 72ch; }
+    & h1 { margin: 0; font-size: clamp(2rem, 4vw, 3.4rem); }
+    & p { margin-block: 0.5rem; color: var(--ut-text-muted); }
+    & .localization-pair, & .localization-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      gap: var(--ut-space-5);
+    }
+    & .localization-options {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: var(--ut-space-3);
+      margin-block-end: var(--ut-space-4);
+    }
+    & [data-widget] { min-block-size: 40rem; }
+    & [data-widget] button { color: magenta; border: 8px solid magenta; }
+  }
+</style>

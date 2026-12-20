@@ -1,0 +1,47 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import { Skeleton } from "utsuri";
+import Layout from "../../layouts/Layout.astro";
+import { FeedbackDemo } from "../../components/CategoryDemos";
+---
+
+<Layout title="Feedback & Overlays" current="components-feedback">
+  <nav aria-label="Breadcrumb">
+    <ol class="ut-breadcrumb">
+      <li><a href={sitePath("/")}>Overview</a></li>
+      <li><a href={sitePath("/components")}>Components</a></li>
+      <li><span aria-current="page">Feedback &amp; Overlays</span></li>
+    </ol>
+  </nav>
+
+  <article class="ut-prose">
+    <h1>Feedback &amp; Overlays</h1>
+    <p>Callouts, Cancel-first destructive Dialogs, Edge Drawers, inline feedback and incoming notifications, Progress bars, and reduced-motion-safe Skeletons.</p>
+  </article>
+
+  <section class="ut-card" style="display:flex;flex-direction:column;gap:14px;">
+    <h2 class="ut-display" style="font-size:1.15rem;">Callouts &amp; Skeleton</h2>
+    <div class="ut-callout">
+      <strong>Info Callout</strong>
+      <span class="ut-muted">Uses --ut-accent left accent border and sunken surface tone.</span>
+    </div>
+    <div class="ut-callout" data-tone="success">
+      <strong>Success Callout</strong>
+      <span class="ut-muted">All 8 .itermcolors presets verified at WCAG &ge; 4.5:1.</span>
+    </div>
+    <div class="ut-callout" data-tone="danger">
+      <strong>Danger Callout</strong>
+      <span class="ut-muted">Destructive operations always default modal focus to Cancel.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:340px;">
+      <Skeleton style={{ height: "16px", width: "70%" }} />
+      <Skeleton style={{ height: "12px", width: "100%" }} />
+      <Skeleton style={{ height: "12px", width: "85%" }} />
+    </div>
+  </section>
+
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:12px;">Dialog, Drawer, Inline Feedback &amp; Progress</h2>
+    <FeedbackDemo client:load />
+  </section>
+</Layout>

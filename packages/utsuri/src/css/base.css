@@ -1,0 +1,153 @@
+@layer utsuri.base {
+  :where(html) {
+    background: var(--ut-canvas);
+    color: var(--ut-text);
+    font-family: var(--ut-font-sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: dark light;
+    scrollbar-gutter: stable;
+    interpolate-size: allow-keywords;
+  }
+
+  :where(html[data-ut-polarity="dark"]) {
+    color-scheme: dark;
+  }
+
+  :where(html[data-ut-polarity="light"]) {
+    color-scheme: light;
+  }
+
+  ::selection {
+    background: var(--ut-accent-soft);
+    color: var(--ut-text);
+  }
+
+  :where(input, textarea) {
+    caret-color: var(--ut-accent);
+  }
+
+  :where(a[href]) {
+    color: var(--ut-link);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    overflow-wrap: anywhere;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:where(:hover) { text-decoration-thickness: 2px; }
+    }
+
+    &:where(:active) {
+      text-decoration-style: double;
+      text-decoration-thickness: 1px;
+      color: var(--ut-text);
+    }
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+    text-wrap-style: balance;
+    overflow-wrap: anywhere;
+  }
+
+  :where(p, blockquote, figcaption, dd) {
+    text-wrap-style: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  :where(:focus-visible) {
+    outline: 2px solid var(--ut-focus);
+    outline-offset: 2px;
+  }
+
+  /* Global Interactive State Contract (Baseline for raw/unclassed HTML controls;
+   * .ut-* components own their own mutually-exclusive enabled/disabled branches in utsuri.components):
+   * - Native :disabled / [data-disabled]: quiet inert surface (Apple HIG × Linear), cursor: default
+   * - Soft [aria-disabled="true"]: stays Tab-focusable for reason tooltips, cursor: not-allowed */
+  :where(button, input, select, textarea, [role="button"], [role="radio"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="option"]):where(:disabled, [data-disabled]) {
+    cursor: default;
+  }
+
+  :where(button, input, select, textarea, [role="button"], [role="radio"], [role="checkbox"], [role="switch"], [role="menuitem"], [role="option"])[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  .ut-fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  @media (forced-colors: active) {
+    :where(:focus-visible) {
+      outline: 2px solid Highlight;
+      box-shadow: none;
+    }
+  }
+
+  :where(*) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ut-border-strong) transparent;
+  }
+
+  /* Native <dialog> enter/exit transition with @starting-style + allow-discrete */
+  dialog.ut-native-dialog {
+    padding: 0;
+    border: var(--ut-hairline) solid var(--ut-border-strong);
+    border-radius: var(--ut-radius-lg);
+    background: var(--ut-surface-raised);
+    color: var(--ut-text);
+    box-shadow: var(--ut-shadow-lg);
+    max-width: min(460px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    width: 100%;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    transition:
+      opacity var(--ut-dur-exit) var(--ut-ease-out),
+      transform var(--ut-dur-exit) var(--ut-ease-out),
+      overlay var(--ut-dur-exit) var(--ut-ease-out) allow-discrete,
+      display var(--ut-dur-exit) var(--ut-ease-out) allow-discrete;
+  }
+
+  dialog.ut-native-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-duration: var(--ut-dur-enter);
+  }
+
+  @starting-style {
+    dialog.ut-native-dialog[open] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
+  }
+
+  dialog.ut-native-dialog::backdrop {
+    background: var(--ut-scrim-color);
+    backdrop-filter: blur(var(--ut-scrim-blur));
+    opacity: 0;
+    transition:
+      opacity var(--ut-dur-exit) var(--ut-ease-out),
+      overlay var(--ut-dur-exit) var(--ut-ease-out) allow-discrete,
+      display var(--ut-dur-exit) var(--ut-ease-out) allow-discrete;
+  }
+
+  dialog.ut-native-dialog[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--ut-dur-enter);
+  }
+
+  @starting-style {
+    dialog.ut-native-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

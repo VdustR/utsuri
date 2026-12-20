@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "playwright-core": ["../apps/browser-tests/node_modules/playwright-core"]
+    }
+  },
+  "include": ["verify-*.ts"]
+}

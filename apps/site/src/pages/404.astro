@@ -1,0 +1,8 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { sitePath } from "../lib/sitePath";
+---
+<Layout title="Page not found">
+  <h1 class="ut-display">Page not found</h1>
+  <p>Check the address or <a href={sitePath("/components")}>browse the component catalog</a>.</p>
+</Layout>

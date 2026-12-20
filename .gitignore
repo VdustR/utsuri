@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.tsbuildinfo
+.utsuri-snapshots/
+.env
+.env.*
+*.tgz
+packages/utsuri/LICENSE
+packages/utsuri/NOTICE
+packages/utsuri/TRADEMARKS.md
+packages/utsuri/THIRD_PARTY_NOTICES.md
+apps/site/.pages/

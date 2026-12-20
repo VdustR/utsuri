@@ -1,0 +1,219 @@
+---
+import { sitePath } from "../lib/sitePath";
+import Layout from "../layouts/Layout.astro";
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "What is Utsuri?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Utsuri is a React component library with OKLCH themes, Base UI interactions, and optional WebGL2 optics.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How does Utsuri handle .itermcolors themes and color contrast?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Utsuri parses standard .itermcolors plist XML without any DOM dependency, preserves the palette's natural warm or cool color cast in perceptually uniform OKLCH color space, generates 12-step neutral and accent ramps, and mathematically solves every text/surface pairing to guarantee WCAG AA >= 4.5:1 contrast across both dark and light polarities.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How does Utsuri avoid z-index conflicts?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Utsuri follows stacking discipline: interactive surfaces establish local isolation: isolate, modal dialogs and anchored popovers render through Base UI portals, and only five semantic z-index tokens exist (--ut-z-sticky, --ut-z-overlay, --ut-z-modal, --ut-z-toast, --ut-z-tooltip).",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Does Utsuri require JavaScript or WebGL2?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Interactive controls require React. WebGL2 is optional. Utsuri falls back to CSS when it is unavailable.",
+      },
+    },
+  ],
+};
+---
+
+<Layout
+  title="Why Utsuri"
+  current="why-utsuri"
+  description="Why Utsuri exists: a personal-taste, anti-AI-slop design system combining .itermcolors color-cast harmony, OKLCH WCAG >= 4.5:1 color science, portal stacking, and TanStack/Base UI headless primitives."
+  jsonLd={faqJsonLd}
+>
+  <section class="site-hero">
+    <div class="site-row" style="gap:8px;">
+      <span class="ut-badge" data-tone="accent">Manifesto &amp; Architecture</span>
+      <span class="ut-tag">GEO Verified</span>
+      <a class="ut-tag" href={sitePath("/llms.txt")}>/llms.txt</a>
+    </div>
+    <h1>Why Utsuri?</h1>
+    <p class="ut-muted" style="font-size:1.05rem;max-width:68ch;">
+      Most component libraries aim to be either a blank unstyled skeleton or a generic enterprise kit drenched in neon gradients. <strong>Utsuri</strong> is intentionally different: it is an opinionated, <strong>personal-taste design system</strong> — codified into verifiable math, CSS layers, and optical physics.
+    </p>
+  </section>
+
+  <!-- Direct Answer Summary Block (GEO) -->
+  <section class="ut-callout" data-tone="accent">
+    <strong>TL;DR — What makes Utsuri distinct?</strong>
+    <span class="ut-muted">
+      Utsuri translates your favorite <code>.itermcolors</code> terminal palettes (Gruvbox, Everforest, Catppuccin, Kanagawa, Tokyo Night) into WCAG &ge; 4.5:1 OKLCH web themes, enforces zero-AI-slop <em>Affordance Honesty</em> with a 0-FPS WebGL2 specular shader, eliminates z-index wars with portals, and embraces proven headless engines (<code>@base-ui/react</code>, TanStack Table/Virtual/Form) instead of reinventing fragile primitives.
+    </span>
+  </section>
+
+  <!-- 6 Core Taste & Engineering Pillars -->
+  <section style="display:flex;flex-direction:column;gap:14px;">
+    <h2 class="ut-display" style="font-size:1.3rem;margin:0;">Six Engineering &amp; Aesthetic Convictions</h2>
+
+    <div class="site-three-col">
+      <article class="ut-card">
+        <span class="ut-mono ut-muted" style="font-size:0.74rem;">01 · COLOR CAST HARMONY</span>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Native <code>.itermcolors</code> Compatibility</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Engineers spend hours tuning terminal color schemes because they are restful for 10-hour sessions. Utsuri imports any <code>.itermcolors</code> file directly and preserves its subtle color cast — warm paper for Rosé Pine Dawn, toasted charcoal for Gruvbox Dark — across every surface, border, and chart.
+        </p>
+      </article>
+
+      <article class="ut-card">
+        <span class="ut-mono ut-muted" style="font-size:0.74rem;">02 · PERCEPTUAL MATH</span>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">OKLCH 12-Step &amp; WCAG &ge; 4.5:1 Solver</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          HSL lies about perceived brightness. Every Utsuri neutral ramp, semantic tone, hover surface (<code>--ut-surface-hover</code>), and chart series is derived in <strong>OKLCH</strong> with automated luminance solving so text contrast never drops below WCAG AA 4.5:1.
+        </p>
+      </article>
+
+      <article class="ut-card">
+        <span class="ut-mono ut-muted" style="font-size:0.74rem;">03 · STACKING DISCIPLINE</span>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Semantic Z-Index &amp; Portals</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Dialogs, Drawers, Selects, and Popovers render through Base UI portals — so a Select inside a Dialog inside a Drawer never clips behind a sticky table header. Document chrome shares just 5 semantic tokens: <code>sticky (20)</code>, <code>overlay (40)</code>, <code>modal (60)</code>, <code>toast (80)</code>, <code>tooltip (90)</code>.
+        </p>
+      </article>
+
+      <article class="ut-card">
+        <span class="ut-mono ut-muted" style="font-size:0.74rem;">04 · STATE ARCHITECTURE</span>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Ant Design-Style Cascading <code>Fieldset</code></h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Lock an entire form, inspector drawer, or toolbar with one <code>&lt;Fieldset disabled&gt;</code> — while any child can still opt out via explicit <code>disabled=&#123;false&#125;</code> (such as an "Unlock" button), implemented identically in React 19.
+        </p>
+      </article>
+
+      <article class="ut-card">
+        <span class="ut-mono ut-muted" style="font-size:0.74rem;">05 · OPTICAL &amp; MOTION GRAMMAR</span>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Asymmetric Decay, FLIP &amp; Safe Triangle</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Hover enters briskly (<code>110ms</code>) and decays softly (<code>240ms</code>). Dialogs emerge via <strong>Origin-Biased FLIP</strong> from their trigger without distorting typography. Nested submenus use a geometric <strong>Safe Triangle</strong> corridor so diagonal pointer travel never slams menus shut.
+        </p>
+      </article>
+
+      <article class="ut-card">
+        <span class="ut-mono ut-muted" style="font-size:0.74rem;">06 · ANTI-NIH PRAGMATISM</span>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Stand on Headless Giants (Apache-2.0 / MIT)</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Instead of claiming "zero dependencies" and shipping buggy tables or broken IME dropdowns, Utsuri builds thin, cohesive surfaces over <code>@base-ui/react</code>, <code>@tanstack/react-table</code>, <code>@tanstack/react-virtual</code>, <code>@tanstack/react-form</code>, and official <code>@phosphor-icons/core</code>.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section id="action-feedback" class="ut-card" style="display:grid;gap:12px;">
+    <h2 class="ut-display">Keep feedback where you act</h2>
+    <p>
+      <a href="https://primer.style/product/ui-patterns/notification-messaging/">GitHub Primer</a> distinguishes feedback about an action from news that needs your attention.
+      Utsuri takes that distinction further. Only events that originate outside the current client can trigger a <a href={sitePath("/components/toast")}>Toast</a>.
+    </p>
+    <ul>
+      <li><strong>Copy a link.</strong> Confirm the copy beside the trigger, as in <a href="https://primer.style/product/scenario-patterns/copy/">Primer’s copy pattern</a>.</li>
+      <li><strong>Save changes.</strong> Show progress at Save. If the request fails, keep the edits and offer Retry there. A server response still belongs to the original action.</li>
+      <li><strong>Receive an assignment.</strong> A teammate can assign you a task while you work elsewhere. A toast can announce it and link to the task.</li>
+    </ul>
+  </section>
+
+  <!-- Structured Comparison Table (GEO) -->
+  <section style="display:flex;flex-direction:column;gap:10px;">
+    <h2 class="ut-display" style="font-size:1.3rem;margin:0;">How Utsuri Compares</h2>
+    <div class="ut-scroll-frame">
+      <div class="ut-scroll-x" style="overflow-x:auto;">
+        <table class="ut-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Utsuri</th>
+              <th>Copy-Paste Utility Kits</th>
+              <th>Legacy Monolithic UI Suites</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Theming Source</strong></td>
+              <td><code>.itermcolors</code> &rarr; OKLCH 12-step + WCAG &ge; 4.5:1 solver</td>
+              <td>Manual HSL/CSS variable hand-tuning</td>
+              <td>Proprietary JS theme objects</td>
+            </tr>
+            <tr>
+              <td><strong>Stacking / Z-Index</strong></td>
+              <td>Portals + <code>isolation: isolate</code> + 5 tokens</td>
+              <td>Ad-hoc <code>z-50</code> classes</td>
+              <td>Deep <code>z-index: 1000–9999</code> ladders</td>
+            </tr>
+            <tr>
+              <td><strong>Rendering options</strong></td>
+              <td>React 19 with Base UI</td>
+              <td>Usually single-framework (React only)</td>
+              <td>Tightly coupled to one runtime</td>
+            </tr>
+            <tr>
+              <td><strong>CJK IME &amp; Touch</strong></td>
+              <td>Chromium CDP IME verified + 44px coarse targets + forced-colors</td>
+              <td>Varies per copied snippet</td>
+              <td>Often desktop-Latin centric</td>
+            </tr>
+            <tr>
+              <td><strong>Micro-Optics</strong></td>
+              <td>Single WebGL2 canvas, 0-FPS idle sleep, auto CSS fallback</td>
+              <td>Static borders or heavy CSS blur</td>
+              <td>JS ripple DOM nodes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Frequently Asked Questions (GEO) -->
+  <section style="display:flex;flex-direction:column;gap:12px;">
+    <h2 class="ut-display" style="font-size:1.3rem;margin:0;">Frequently Asked Questions</h2>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <details class="ut-card" open>
+        <summary class="ut-display" style="cursor:pointer;font-weight:600;">Can I render components on the server?</summary>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.9rem;">
+          Yes. Load <code>utsuri/styles.css</code> once, render React on the server, and hydrate interactive components in the browser.
+        </p>
+      </details>
+      <details class="ut-card">
+        <summary class="ut-display" style="cursor:pointer;font-weight:600;">How do I import my own .itermcolors palette?</summary>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.9rem;">
+          Open the <a href={sitePath("/tokens")}>Color &amp; Tokens Studio</a> (or click the palette icon in the top-right header) to switch between 16 built-in presets, upload any <code>.itermcolors</code> file, edit individual swatches in OKLCH, and export back to <code>.itermcolors</code> or CSS variables.
+        </p>
+      </details>
+      <details class="ut-card">
+        <summary class="ut-display" style="cursor:pointer;font-weight:600;">Is every dependency Apache-2.0 / MIT compatible?</summary>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.9rem;">
+          Yes. Utsuri enforces Apache-2.0 license purity: every runtime dependency is Apache-2.0, MIT, BSD, ISC, OFL-1.1, or CC0-1.0.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <section class="site-row" style="padding-top:8px;">
+    <a class="ut-btn" data-variant="primary" href={sitePath("/templates")}>Explore Live Templates</a>
+    <a class="ut-btn" href={sitePath("/tokens")}>Open .itermcolors Studio</a>
+  </section>
+</Layout>

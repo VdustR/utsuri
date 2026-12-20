@@ -1,0 +1,24 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import Layout from "../../layouts/Layout.astro";
+import { NavigationDemo } from "../../components/CategoryDemos";
+---
+
+<Layout title="Navigation" current="components-navigation">
+  <nav aria-label="Breadcrumb">
+    <ol class="ut-breadcrumb">
+      <li><a href={sitePath("/")}>Overview</a></li>
+      <li><a href={sitePath("/components")}>Components</a></li>
+      <li><span aria-current="page">Navigation</span></li>
+    </ol>
+  </nav>
+
+  <article class="ut-prose">
+    <h1>Navigation</h1>
+    <p>Breadcrumbs, Segmented Controls, Tabs (with WebGL2 liquid-morph + CSS fallback), Dropdown Menus, Pagination, and Command Palette (<code>⌘K</code>).</p>
+  </article>
+
+  <section class="ut-card">
+    <NavigationDemo client:load />
+  </section>
+</Layout>

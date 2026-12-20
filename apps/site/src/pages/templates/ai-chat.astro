@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import TemplateSwitcher from "../../components/TemplateSwitcher.astro";
+import { AiChatTemplate } from "../../components/templates/AiChatTemplate";
+---
+
+<Layout title="AI Chat Template" current="templates" fullWidth>
+  <TemplateSwitcher current="ai-chat" />
+  <AiChatTemplate client:load />
+</Layout>

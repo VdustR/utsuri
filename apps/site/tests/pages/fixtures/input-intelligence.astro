@@ -1,0 +1,52 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { InputIntelligenceFixture } from "../../components/InputIntelligenceFixture";
+---
+<Layout title="Input intelligence" current="components" fullWidth>
+  <InputIntelligenceFixture client:load />
+</Layout>
+<style is:global>
+  .input-fixture {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ut-space-5);
+    inline-size: min(100%, 65rem);
+    margin-inline: auto;
+    padding-block: var(--ut-space-6);
+    & :is(h1, h2, p, pre, ul) { margin: 0; }
+    & h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+    & h2 { font-size: 1.35rem; }
+    & :is(p, li span, .input-readout) { color: var(--ut-text-muted); }
+    & .input-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--ut-space-5);
+    }
+    & .ut-card, & .input-source, & .input-delivery {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--ut-space-3);
+    }
+    & .ut-card { padding: clamp(1rem, 2vw, 1.5rem); }
+    & .ut-composer-input { min-block-size: 5em; }
+    & .ut-composer .site-row { gap: var(--ut-space-1); }
+    & .ut-composer button[data-variant="ghost"] { padding-inline: var(--ut-space-1); }
+    & .ut-composer button[type="submit"] { margin-inline-start: auto; }
+    & .input-readout, & li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--ut-space-2);
+      flex-wrap: wrap;
+    }
+    & .input-readout { font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+    & ul { padding: 0; list-style: none; }
+    & li, & .input-delivery { border-block-start: var(--ut-hairline) solid var(--ut-border); padding-block: var(--ut-space-2); }
+    & output { white-space: pre-wrap; overflow-wrap: anywhere; }
+    & pre { font: 0.9rem/1.6 var(--ut-font-mono); tab-size: 10; overflow-x: auto; }
+    @media (width < 46rem) {
+      & .input-columns { grid-template-columns: minmax(0, 1fr); }
+    }
+  }
+</style>

@@ -1,0 +1,221 @@
+import { useI18n } from "./localization.js";
+import { reorderRef } from "./optics/flip.js";
+import { Swap } from "./swap.js";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Toast as BaseToast } from "@base-ui/react/toast";
+import { Icon } from "./icons/react.js";
+
+export interface InlineFeedbackProps {
+  children?: ReactNode;
+  error?: boolean;
+  reserve?: readonly string[];
+}
+
+export function InlineFeedback({ children, error, reserve }: InlineFeedbackProps) {
+  return (
+    <span
+      role="status"
+      aria-atomic="true"
+      className={error ? "ut-feedback ut-field-error" : "ut-feedback ut-field-hint"}
+    >
+      {reserve ? <Swap reserve={reserve}>{children}</Swap> : children}
+    </span>
+  );
+}
+
+type Messages<T> = {
+  pending: string;
+  slow?: string;
+  success: string | ((result: T) => string);
+  error: string | ((reason: unknown) => string);
+};
+type Wait = "quiet" | "waiting" | "slow";
+
+export const UTSURI_PENDING = Object.freeze({ revealMs: 200, slowMs: 3000 });
+
+export function usePendingIndicator(pending: boolean, key: string | number = 0) {
+  const [stage, setStage] = useState<{ key: string | number; wait: Wait }>();
+  useEffect(() => {
+    if (!pending) {
+      setStage(undefined);
+      return;
+    }
+    const reveal = setTimeout(() => setStage({ key, wait: "waiting" }), UTSURI_PENDING.revealMs);
+    const slow = setTimeout(() => setStage({ key, wait: "slow" }), UTSURI_PENDING.slowMs);
+    return () => {
+      clearTimeout(reveal);
+      clearTimeout(slow);
+    };
+  }, [pending, key]);
+  return !pending ? "idle" : stage?.key === key ? stage.wait : "quiet";
+}
+
+type ActionState =
+  | { phase: "idle" | "success" | "error"; message: string }
+  | { phase: "pending"; messages: Pick<Messages<unknown>, "pending" | "slow">; id: number };
+
+export function useActionFeedback(reserve?: readonly string[]) {
+  const { copyLabels } = useI18n();
+  const revision = useRef(0);
+  const active = useRef<AbortController | null>(null);
+  const [state, setState] = useState<ActionState>({ phase: "idle", message: "" });
+  const invalidate = useCallback(() => {
+    const previous = active.current;
+    active.current = null;
+    previous?.abort();
+  }, []);
+  useEffect(() => invalidate, [invalidate]);
+
+  const clear = useCallback(() => {
+    invalidate();
+    setState({ phase: "idle", message: "" });
+  }, [invalidate]);
+  const report = useCallback(
+    (message: string, error = false) => {
+      invalidate();
+      setState({ phase: error ? "error" : "success", message });
+    },
+    [invalidate],
+  );
+  const run = useCallback(
+    async <T,>(action: (signal: AbortSignal) => Promise<T>, messages: Messages<T>) => {
+      invalidate();
+      const controller = new AbortController();
+      active.current = controller;
+      setState({ phase: "pending", messages, id: ++revision.current });
+      let result: T;
+      try {
+        result = await action(controller.signal);
+      } catch (reason) {
+        if (controller.signal.aborted) return false;
+        active.current = null;
+        setState({
+          phase: "error",
+          message: typeof messages.error === "string" ? messages.error : messages.error(reason),
+        });
+        return false;
+      }
+      if (controller.signal.aborted) return false;
+      active.current = null;
+      setState({
+        phase: "success",
+        message: typeof messages.success === "string" ? messages.success : messages.success(result),
+      });
+      return true;
+    },
+    [invalidate],
+  );
+  const pending = state.phase === "pending";
+  const wait = usePendingIndicator(pending, pending ? state.id : 0);
+  const message = !pending
+    ? state.message
+    : wait === "quiet"
+      ? ""
+      : wait === "slow"
+        ? (state.messages.slow ?? state.messages.pending)
+        : state.messages.pending;
+  const copy = useCallback(
+    (value: string, success = copyLabels.success) =>
+      run(() => navigator.clipboard.writeText(value), {
+        ...copyLabels,
+        success,
+      }),
+    [run, copyLabels],
+  );
+  return {
+    phase: state.phase,
+    message,
+    pending,
+    wait,
+    report,
+    clear,
+    run,
+    copy,
+    feedback: (
+      <InlineFeedback reserve={reserve} error={state.phase === "error"}>
+        {message}
+      </InlineFeedback>
+    ),
+  };
+}
+
+export interface IncomingNotification {
+  kind: "notification";
+  origin: "external";
+  id: string;
+  sourceId: string;
+  title: string;
+  description?: string;
+  requestId?: never;
+}
+
+export interface ToastViewportProps {
+  clientId: string;
+  subscribe: (receive: (event: IncomingNotification) => void) => () => void;
+}
+
+function nonempty(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+export function acceptsNotification(event: unknown, clientId: string): event is IncomingNotification {
+  if (!event || typeof event !== "object" || !nonempty(clientId)) return false;
+  const e = event as Record<string, unknown>;
+  return (
+    e.kind === "notification" &&
+    e.origin === "external" &&
+    e.requestId === undefined &&
+    nonempty(e.sourceId) &&
+    e.sourceId.trim() !== clientId.trim() &&
+    nonempty(e.id) &&
+    nonempty(e.title) &&
+    (e.description === undefined || typeof e.description === "string")
+  );
+}
+
+function Notifications({ clientId, subscribe }: ToastViewportProps) {
+  const { text, portal } = useI18n();
+  const { toasts, add } = BaseToast.useToastManager();
+  const seen = useRef(new Set<string>());
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = subscribe((event) => {
+      if (!active || !acceptsNotification(event, clientId)) return;
+      const key = JSON.stringify([event.sourceId.trim(), event.id.trim()]);
+      const recent = seen.current;
+      if (recent.has(key)) return;
+      recent.add(key);
+      if (recent.size > 256) recent.delete(recent.values().next().value!);
+      add({ type: "info", title: event.title, description: event.description, priority: "low" });
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [add, clientId, subscribe]);
+  return (
+    <BaseToast.Portal {...portal}>
+      <BaseToast.Viewport ref={reorderRef} className="ut-toast-viewport" aria-label={text("notifications")}>
+        {toasts.map((t) => (
+          <BaseToast.Root key={t.id} toast={t} className="ut-toast" data-type={t.type}>
+            <div className="ut-toast-body">
+              <BaseToast.Title className="ut-toast-title" />
+              <BaseToast.Description className="ut-toast-desc" />
+            </div>
+            <BaseToast.Close className="ut-btn" data-variant="ghost" aria-label={text("dismiss")}>
+              <Icon name="x" size="sm" />
+            </BaseToast.Close>
+          </BaseToast.Root>
+        ))}
+      </BaseToast.Viewport>
+    </BaseToast.Portal>
+  );
+}
+
+export function ToastViewport(props: ToastViewportProps) {
+  return (
+    <BaseToast.Provider key={props.clientId}>
+      <Notifications {...props} />
+    </BaseToast.Provider>
+  );
+}

@@ -1,0 +1,70 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import { Timeline, TimelineItem, Badge, Tag } from "utsuri";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Data Display" current="components-data-display">
+  <nav aria-label="Breadcrumb">
+    <ol class="ut-breadcrumb">
+      <li><a href={sitePath("/")}>Overview</a></li>
+      <li><a href={sitePath("/components")}>Components</a></li>
+      <li><span aria-current="page">Data Display</span></li>
+    </ol>
+  </nav>
+
+  <article class="ut-prose">
+    <h1>Data Display</h1>
+    <p>badges, tags, avatars, timelines, scroll-fade tables, and code blocks.</p>
+  </article>
+
+  <section class="ut-card" style="display:flex;flex-direction:column;gap:14px;">
+    <h2 class="ut-display" style="font-size:1.15rem;">Avatars, Badges &amp; Tags</h2>
+    <div class="site-row">
+      <span class="ut-avatar">UT</span>
+      <span class="ut-avatar">VD</span>
+      <Badge>Default</Badge>
+      <Badge tone="accent">Accent</Badge>
+      <Badge tone="success">Success</Badge>
+      <Badge tone="danger">Danger</Badge>
+      <Tag>Tag</Tag>
+      <Tag tone="accent">OKLCH</Tag>
+    </div>
+  </section>
+
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:12px;">Timeline</h2>
+    <Timeline>
+      <TimelineItem>
+        <strong>utsuri/tokens</strong>
+        <p class="ut-muted">Parsed .itermcolors into 12-step OKLCH ramps with WCAG &ge; 4.5:1 solver.</p>
+      </TimelineItem>
+      <TimelineItem>
+        <strong>utsuri/styles.css</strong>
+        <p class="ut-muted">Pure CSS @layer with defensive overflow rules, scroll-driven fades, and Shadow DOM support.</p>
+      </TimelineItem>
+      <TimelineItem>
+        <strong>Optics &amp; Base UI</strong>
+        <p class="ut-muted">Single-engine WebGL2 Studio Specular + React 19 with Base UI.</p>
+      </TimelineItem>
+    </Timeline>
+  </section>
+
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:12px;">Scroll-Fade Table</h2>
+    <div class="ut-scroll-frame">
+      <div class="ut-scroll-x">
+        <table class="ut-table">
+          <thead>
+            <tr><th>Import</th><th>Purpose</th><th>Dependencies</th><th>Shadow DOM</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="ut-mono">utsuri/tokens</td><td>Themes</td><td>Zero</td><td>Yes (CSS vars)</td><td><Badge tone="success">Verified</Badge></td></tr>
+            <tr><td class="ut-mono">utsuri/styles.css</td><td>Styles</td><td>Zero</td><td>Yes (adoptedStyleSheets)</td><td><Badge tone="success">Verified</Badge></td></tr>
+            <tr><td class="ut-mono">utsuri/optics</td><td>Optics</td><td>Zero</td><td>Yes (ShadowRoot observer)</td><td><Badge tone="success">Verified</Badge></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Layout>

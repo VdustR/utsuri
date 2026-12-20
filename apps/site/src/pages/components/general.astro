@@ -1,0 +1,42 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import Layout from "../../layouts/Layout.astro";
+import { renderIconSvg } from "utsuri";
+import { DisplayOverlaysDemo } from "../../components/CategoryDemos";
+const gearIcon = renderIconSvg("gear-six", { size: "md" });
+---
+
+<Layout title="General & Layout" current="components-general">
+  <nav aria-label="Breadcrumb">
+    <ol class="ut-breadcrumb">
+      <li><a href={sitePath("/")}>Overview</a></li>
+      <li><a href={sitePath("/components")}>Components</a></li>
+      <li><span aria-current="page">General &amp; Layout</span></li>
+    </ol>
+  </nav>
+
+  <article class="ut-prose">
+    <h1>General &amp; Layout</h1>
+    <p>Core interactive buttons, ambient surfaces, typography containers, and disclosure panels.</p>
+  </article>
+
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:12px;">Buttons, IconButton &amp; Kbd</h2>
+    <div class="site-row">
+      <button type="button" class="ut-btn" data-variant="primary">Primary</button>
+      <button type="button" class="ut-btn">Secondary</button>
+      <button type="button" class="ut-btn" data-variant="ghost">Ghost</button>
+      <button type="button" class="ut-btn" data-variant="warning">Warning</button>
+      <button type="button" class="ut-btn" data-variant="danger">Danger</button>
+      <button type="button" class="ut-icon-btn" aria-label="Settings"><Fragment set:html={gearIcon} /></button>
+      <kbd class="ut-kbd">⌘K</kbd>
+    </div>
+    <hr class="ut-divider" />
+    <p class="ut-muted">Buttons automatically receive Studio Specular interactive optics (press + single caustic wave); cards receive ambient specular light only.</p>
+  </section>
+
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:12px;">Accordion &amp; Disclosure</h2>
+    <DisplayOverlaysDemo client:load />
+  </section>
+</Layout>

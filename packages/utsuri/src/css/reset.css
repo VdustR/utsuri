@@ -1,0 +1,25 @@
+@layer utsuri.reset {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+  }
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+  h1, h2, h3, h4, p, ul, ol, pre, figure, blockquote {
+    margin: 0;
+  }
+  [popover] {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+  }
+}

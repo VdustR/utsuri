@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import TemplateSwitcher from "../../components/TemplateSwitcher.astro";
+import { AnalyticsTemplate } from "../../components/templates/AnalyticsTemplate";
+---
+
+<Layout title="Analytics Template" current="templates" fullWidth>
+  <TemplateSwitcher current="analytics" />
+  <AnalyticsTemplate client:load />
+</Layout>

@@ -1,0 +1,42 @@
+{
+  "name": "utsuri-design-system",
+  "private": true,
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit && bunx tsc -p apps/site && bunx tsc -p scripts",
+    "build:packages": "bun scripts/build-packages.ts",
+    "browser:build": "bun --filter @utsuri/browser-tests build",
+    "site:dev": "bun --filter @utsuri/site dev",
+    "site:build": "bun --filter @utsuri/site build",
+    "site:verify": "bun scripts/verify-site.ts",
+    "site:visual": "bun scripts/verify-site.ts --visual",
+    "site:visual:record": "bun scripts/verify-site.ts --record-visual",
+    "site:snapshots": "bun scripts/verify-site.ts --snapshots",
+    "verify": "bun run quality && bun run build:packages && bun test && bun run typecheck && bunx tsc -p apps/site --customConditions production && bun run browser:build && bun --filter @utsuri/browser-tests verify && bun run site:build && bun run site:verify",
+    "dev": "bun run site:dev",
+    "prepare": "husky",
+    "lint": "vp lint --deny-warnings",
+    "format": "vp fmt",
+    "quality": "vp check --deny-warnings && bun scripts/licenses.mjs && bun check --no-script -p . && bun check --no-script -p apps/site && bun check --no-script -p scripts",
+    "changeset": "changeset",
+    "beta": "bun scripts/beta.mjs",
+    "pack:check": "bun scripts/pack.mjs && bun scripts/api.mjs",
+    "pages:build": "bun scripts/pages.mjs",
+    "pages:check": "bun run pages:build && bun apps/browser-tests/pages.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.2.0",
+    "@types/bun": "^1.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "typescript": "^5.9.0",
+    "vite-plus": "1.11.1"
+  },
+  "packageManager": "bun@1.5.0"
+}

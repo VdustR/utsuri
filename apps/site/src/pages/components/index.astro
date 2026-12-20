@@ -1,0 +1,52 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import Layout from "../../layouts/Layout.astro";
+import {
+  CATEGORY_LABELS,
+  getComponentsByCategory,
+  type ComponentCategory,
+} from "../../data/components";
+
+const categories: ComponentCategory[] = [
+  "general",
+  "navigation",
+  "data-entry",
+  "data-display",
+  "feedback",
+];
+---
+
+<Layout title="Components" current="components">
+  <article class="ut-prose">
+    <h1>Components</h1>
+    <p>
+      Start with a React example, then explore variants, keyboard behavior, and composition.
+    </p>
+  </article>
+
+  <section class="site-grid">
+    {categories.map((cat) => {
+      const docs = getComponentsByCategory(cat);
+      return (
+        <div class="ut-card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="site-row" style="justify-content:space-between;">
+            <h2 class="ut-display" style="font-size:1.1rem;margin:0;">
+              <a href={sitePath(`/components/${cat}`)}>{CATEGORY_LABELS[cat]}</a>
+            </h2>
+            <span class="ut-badge" data-tone="accent">{docs.length} pages</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            {docs.map((doc) => (
+              <a
+                href={sitePath(`/components/${doc.slug}`)}
+                class="ut-tag"
+              >
+                {doc.name}
+              </a>
+            ))}
+          </div>
+        </div>
+      );
+    })}
+  </section>
+</Layout>

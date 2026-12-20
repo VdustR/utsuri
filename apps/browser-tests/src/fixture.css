@@ -1,0 +1,148 @@
+.fixture-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in oklch, var(--ut-canvas) var(--ut-scroll-tint), transparent);
+  backdrop-filter: blur(var(--ut-scroll-blur));
+  border-bottom: 1px solid var(--ut-border);
+}
+
+.fixture-topbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fixture-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fixture-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ut-radius-sm);
+  border: 1px solid var(--ut-border-strong);
+  background: var(--ut-surface);
+  display: grid;
+  place-items: center;
+  font-family: var(--ut-font-display);
+  font-weight: 700;
+}
+
+.fixture-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fixture-inline-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fixture-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ut-text-subtle);
+}
+
+.fixture-dot.is-active {
+  background: var(--ut-success);
+}
+
+.fixture-shell {
+  max-width: 1320px;
+  margin: 24px auto 64px;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fixture-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.fixture-ramp {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fixture-swatch {
+  height: 44px;
+  border-radius: var(--ut-radius-sm);
+  border: 1px solid var(--ut-border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 4px;
+  font-family: var(--ut-font-mono);
+  font-size: 0.68rem;
+}
+
+.fixture-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.fixture-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1040px) {
+  .fixture-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fixture-stress-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-inline-size: 0;
+  transition: max-width 200ms var(--ut-ease-out);
+}
+
+.fixture-stress-box.is-narrow {
+  max-width: 320px;
+  padding: 12px;
+  border: 1px dashed var(--ut-accent);
+  border-radius: var(--ut-radius-md);
+}
+
+.fixture-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fixture-output {
+  display: block;
+  padding: 8px 10px;
+  border-radius: var(--ut-radius-sm);
+  background: var(--ut-canvas);
+  border: 1px solid var(--ut-border);
+  font-family: var(--ut-font-mono);
+  font-size: 0.76rem;
+}

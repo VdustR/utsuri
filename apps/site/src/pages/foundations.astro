@@ -1,0 +1,350 @@
+---
+import { sitePath } from "../lib/sitePath";
+import { Link } from "utsuri";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Foundations" current="foundations">
+  <article class="ut-prose">
+    <h1>Design Foundations</h1>
+    <p>
+      Visual craft in Utsuri comes from strict, repeatable geometric and optical rules — typography, concentric radii, elevation and blur layers, and asymmetric motion curves — rather than decorative effects.
+    </p>
+  </article>
+
+  <section id="correct-by-default" class="ut-card ut-prose">
+    <h2 class="ut-display">Correct by default</h2>
+    <p>Start with the content and the action. A checkbox needs a label. Give it a name to submit it with a form and use <code>defaultChecked</code> to start checked.</p>
+    <p><code>{'<Checkbox label="Email updates" name="updates" defaultChecked />'}</code></p>
+    <p>To observe changes, add <code>onCheckedChange</code>. Pass <code>checked</code> as well when another control needs to change it. A <a href={sitePath("/components/dialog")}>dialog</a> with its own trigger can open and close on its own.</p>
+    <p>Write each changing label once. <code>{'<Swap stateKey={saved} labels={{ true: "Saved", false: "Save" }} />'}</code> reserves both widths before the first click.</p>
+    <p>Start a <a href={sitePath("/components/table")}>table</a> with rows and columns or a <a href={sitePath("/components/charts")}>chart</a> with a data series. Add virtualization or live updates when the data calls for them.</p>
+  </section>
+
+  <section id="link-affordance" class="ut-card ut-prose">
+    <h2 class="ut-display">Links and navigation</h2>
+    <p>Use <code>&lt;a href&gt;</code> to go somewhere and a button to perform an action. Try the <a href="#input-intelligence">input guidance</a> with a mouse or keyboard. The underline thickens on hover, doubles on press and stays visible after a visit.</p>
+    <p>Navigation marks the current page separately from keyboard focus. <a href={sitePath("/components/breadcrumb")}>Breadcrumbs</a> mark the last item automatically.</p>
+    <p>For a destination that can become unavailable, use <code>&lt;Link href={sitePath("/templates")} disabled&gt;</code>. A disabled <Link href={sitePath("/templates")} disabled>template library</Link> has no URL or tab stop.</p>
+  </section>
+
+  <section id="interaction" class="ut-card ut-prose">
+    <h2 class="ut-display">Selection and replacement</h2>
+    <p>Keep a symbol sharp when its state changes. In a <a href={sitePath("/components/button#button-group")}>button group</a>,
+      selection moves the fill between icons. The outline and fill identify the same action.</p>
+    <p>When the action itself changes, keep the button mounted and replace its icon and short label in place.
+      Try sending a message in <a href={sitePath("/templates/ai-chat")}>AI Chat</a>. Send changes to Stop while a reply is streaming.
+      Use <code>Swap</code> with a label map to reserve space for both values.</p>
+    <p>For reordered items, give each record a stable key. A <a href={sitePath("/components/table")}>table</a> can then move
+      surviving rows without losing selection. A <a href={sitePath("/components/virtual-list")}>virtual list</a> owns row positioning.</p>
+    <p>For a small confirmation after a deliberate action, call <code>useSensoryFeedback()</code> from <code>utsuri</code>.
+      Bind separate switches to <code>sound</code> and <code>vibration</code> using <code>setSound</code> and <code>setVibration</code>.
+      Check <code>support</code> before enabling either switch. Call <code>play()</code> alongside a visible result. Both channels start off.</p>
+  </section>
+
+  <section id="availability" class="ut-card ut-prose">
+    <h2 class="ut-display">Disabled controls</h2>
+    <p>Keep the action and its current value recognizable. A paused release still looks like a warning. A locked switch still shows whether notifications are on.</p>
+    <p>Set <code>disabled</code> on a control or a <code>Fieldset</code>. Use <code>disabled=&#123;false&#125;</code> on an exception such as Unlock. Add <code>focusableWhenDisabled</code> to a disabled Button when keyboard users need to find an explanation.</p>
+    <p>Use <code>pending</code> while an action runs. Use <code>readOnly</code> on supported fields when people should be able to copy and submit a value. Disabled native inputs are omitted from form submissions.</p>
+    <a href={sitePath("/components/button#availability")}>Try locking the release controls</a>
+  </section>
+
+  <section id="localization" class="ut-card ut-prose">
+    <h2 class="ut-display">Localization and embedding</h2>
+    <p>Set the document language for client rendering. For server rendering, pass the same locale on the server and client. Utsuri falls back to English and UTC when no language or time zone is available.</p>
+    <pre class="ut-code"><code>&lt;Localization locale="zh-TW" timeZone="Asia/Taipei"&gt;
+  &lt;App /&gt;
+&lt;/Localization&gt;</code></pre>
+    <p>Built-in messages cover English, Traditional Chinese, Japanese, German and Arabic. Other languages use English messages with local number and date formats. You own product copy and can override labels. Direction follows the language unless you set <code>dir</code>.</p>
+    <p>For a widget, put <code>lang</code> on its host. Use one boundary for the entire open shadow root. It manages optics, shortcuts and local overlays. Call <code>app.unmount()</code> when removing the widget.</p>
+    <pre class="ut-code"><code>import &#123; createRoot &#125; from "react-dom/client";
+import &#123; Localization &#125; from "utsuri";
+import &#123; adoptStyles &#125; from "utsuri/shadow";
+
+const root = host.attachShadow(&#123; mode: "open" &#125;);
+adoptStyles(root);
+const app = createRoot(root);
+app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localization&gt;);</code></pre>
+    <p>Mounting an embedded boundary enables Shadow DOM event handling in the shared React Stately module. It stays enabled after unmount. Keep a single copy of React Stately in the bundle. A closed shadow root is outside the tested contract.</p>
+    <p>Use <code>useLocalization()</code> for <code>formatNumber</code>, <code>formatDate</code> and <code>formatInstant</code>. Pass an ISO calendar date or ISO <code>Temporal.PlainDate</code> to Calendar and DateRangeField. Form values and change callbacks remain ISO strings. For instants use a timestamp with an offset, <code>Temporal.Instant</code>, <code>Date</code> or epoch milliseconds. Native Temporal is optional. Different Intl data versions may vary in punctuation.</p>
+    <p><a href={sitePath("/components/calendar")}>Calendar</a> and <a href={sitePath("/components/date-range-field")}>date ranges</a></p>
+  </section>
+
+  <section id="input-intelligence" class="ut-card ut-prose">
+    <h2 class="ut-display">Input intelligence</h2>
+    <p>Use <code>Input onCommit</code> for an explicit Enter action. Use <code>SearchInput</code> with
+      <code>value</code> and <code>onValueChange</code> to wait for composition before filtering.
+      Inside a form, <code>ComposerInput</code> sends on Enter and keeps Shift+Enter for line breaks.</p>
+    <p>Call <code>insertComposerText(ref.current, text, setDraft)</code> to replace a selection.
+      Use <code>countGraphemes</code> for visible character counts. TagInput accepts spreadsheet cells and lines
+      when empty and can undo an entire paste.</p>
+    <p><a href={sitePath("/components/tag-input")}>Paste a list of tags</a> or <a href={sitePath("/components/input")}>edit a text field</a></p>
+  </section>
+
+  <section id="recovery" class="ut-card ut-prose">
+    <h2 class="ut-display">Error recovery and reversibility</h2>
+    <p>Stage reversible changes with <code>useRemovalHistory</code>. Keep the original records, filter by
+      <code>removed.has(id)</code> and call <code>undo()</code> for the latest group. Clear the history on checkout or reset.
+      Confirm irreversible loss with <code>AlertDialog</code> and start on Cancel.</p>
+    <p>For independent, retry-safe jobs, initialize <code>const batch = useRetryableBatch()</code> during render. Call <code>batch.run(ids, work)</code> from the action.
+      The worker receives an ID and an AbortSignal. Reject on failure. Retry uses the original worker and only failed IDs.
+      Cancel stops scheduling. Check uncertain outcomes with the server before resubmitting.</p>
+    <p><a href={sitePath("/components/alert-dialog")}>Confirm deletion</a> or <a href={sitePath("/components/upload-queue")}>retry an upload</a></p>
+  </section>
+
+  <section id="state-continuity" class="ut-card ut-prose">
+    <h2 class="ut-display">State continuity</h2>
+    <p>Keep unfinished work with its owner. Use <code>useScopedState(projectId, "")</code> for a draft and
+      <code>DataTable viewKey</code> for independent views. Clear the submitted draft on success.
+      Forget deleted items and reset the owner when the account changes.</p>
+    <p>For a small panel that needs local state, opt into <code>keepMounted</code> on Tabs, Accordion or Collapsible.
+      Hidden form controls can still submit. Keep sensitive data out of persistent storage.</p>
+    <p><a href={sitePath("/components/tabs")}>Switch tabs</a> or <a href={sitePath("/components/table")}>change a table view</a></p>
+  </section>
+
+  <section id="perceived-performance" class="ut-card ut-prose">
+    <h2 class="ut-display">Perceived performance</h2>
+    <p>Respond to input immediately. Bind <code>Button pending</code> to <code>action.pending</code> and mount
+      <code>action.feedback</code> next to it. Short operations skip the waiting message. Results appear as soon as they arrive.</p>
+    <p>Use a skeleton for missing content. During refresh, keep valid data visible and mark the region busy.
+      Show actual progress, streaming content and cancellation controls immediately.</p>
+    <p><a href={sitePath("/components/button")}>Pending actions</a> and <a href={sitePath("/components/progress")}>loading states</a></p>
+  </section>
+
+  <section id="scrolling" class="ut-card ut-prose">
+    <h2 class="ut-display">Scrolling</h2>
+    <p>Let readers continue past an embedded list. Keep conversations, navigation and temporary tasks independent.
+      A sticky header alone should never change where scrolling stops.</p>
+    <p>Start with one scrolling region. For an independent pane, use <code>&lt;ScrollArea boundary="contain" label="History"&gt;</code>.
+      A list inside it can still scroll the pane at either end. Modal background locking stays with the dialog.</p>
+    <p>Keep fixed headers, composers and pinned cells opaque. Only the moving edge softens.
+      A floating dialog can still dim and blur the page behind it.</p>
+    <p>Each pane softens its own scrolling edges. Keep an external toolbar outside the list or let a sticky toolbar own the top edge.
+      One solid group heading can pin below it. Deeper headings scroll with their links.</p>
+    <p><a href={sitePath("/components/scroll-area")}>Scroll areas</a>, <a href={sitePath("/components/table")}>pinned cells</a> and <a href={sitePath("/components/drawer")}>drawers</a></p>
+  </section>
+
+  <!-- 1. Typography -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:12px;">1. Typography（中英混排排印）</h2>
+    <div class="site-grid">
+      <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
+        <span class="ut-badge" data-tone="accent">Display / Editorial</span>
+        <p class="ut-display" style="font-size:1.55rem;margin:8px 0 4px;">安靜的光學畫框</p>
+        <p class="ut-mono ut-muted">--ut-font-display · Shippori Mincho · -0.02em · text-wrap-style: balance</p>
+      </div>
+      <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
+        <span class="ut-badge">UI &amp; Body</span>
+        <p style="font-size:1rem;margin:8px 0 4px;">克制且實用的跨框架介面文字排印</p>
+        <p class="ut-mono ut-muted">--ut-font-sans · ChillDINGothic · 15px / 1.6 · text-wrap-style: pretty</p>
+      </div>
+      <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
+        <span class="ut-badge">Code &amp; Numeric</span>
+        <p class="ut-mono ut-num" style="font-size:1.1rem;margin:8px 0 4px;">0123.45 · 4.50:1 · 0 FPS</p>
+        <p class="ut-mono ut-muted">--ut-font-mono · Victor Mono · tabular-nums（僅用於數據與程式碼）</p>
+      </div>
+    </div>
+    <div id="text-wrapping">
+      <h3 class="ut-display">Line wrapping</h3>
+      <p>Utsuri automatically applies <code>balance</code> to short headings and <code>pretty</code> to reading text. Drag the slider to compare the same words at different widths.</p>
+      <label>
+        Width limit
+        <input type="range" min="180" max="380" step="5" value="320" />
+        <output class="ut-mono">320px</output>
+      </label>
+      <div class="wrap-pair">
+        {["Browser default", "Utsuri defaults"].map((label, index) => (
+          <div>
+            <strong class="ut-muted">{label}</strong>
+            <div class="wrap-sample">
+              <h4 class:list={["ut-display", { "ut-wrap-auto": index === 0 }]}>How to make narrow layouts easier to read</h4>
+              <p class:list={[{ "ut-wrap-auto": index === 0 }]}>An extra word on the last line can make a paragraph feel more natural to read on a small screen.</p>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p class="ut-muted">Line breaks vary by language, font and browser. Data, controls and streaming messages use <code>auto</code>. Completed messages switch to <code>pretty</code>.</p>
+    </div>
+  </section>
+
+  <!-- 2. Spacing & Concentric Radii -->
+  <section class="ut-card" id="optical-precision">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:8px;">2. Optical Precision</h2>
+    <p class="ut-muted" style="margin-bottom:14px;">
+      Inline icons align with the capital letters in the current font. A button centers its icon in the space inside its border.
+      Dividers share a single CSS pixel stroke. A nested frame adds its padding and border to the inner radius.
+    </p>
+    <div class="ut-concentric" data-bordered style="--ut-inner-radius:11px;background:var(--ut-surface-sunken);max-width:460px;">
+      <div class="ut-concentric" data-bordered style="background:var(--ut-canvas);">
+        <div style="padding:10px 14px;border-radius:var(--ut-radius-sm);background:var(--ut-surface-raised);border:var(--ut-hairline) solid var(--ut-border);">
+          <span class="ut-mono">6px → 11px → 16px</span>
+          <p>Each frame adds 4px of padding and a 1px border.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Elevation, Shadows, Blur & System Layers -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:8px;">3. Elevation, Shadows, Blur &amp; Z-Index Architecture</h2>
+    <p class="ut-muted" style="margin-bottom:14px;">
+      <strong>Light mode</strong> communicates depth with crisp multi-layer elevation shadows. <strong>Dark mode</strong> replaces muddy drop shadows with <strong>OKLCH tonal surface steps</strong> (<code>canvas → surface → surface-raised</code>) + a <strong>1px top-edge specular rim</strong> (<code>inset 0 1px 0 rgba(255,255,255,0.06–0.12)</code>) + hairline perimeter rings — inspired by Material Design 3 &amp; Apple HIG.
+    </p>
+
+    <div class="site-grid" style="margin-bottom:16px;">
+      <div style="padding:16px;border-radius:var(--ut-radius-md);background:var(--ut-surface-raised);box-shadow:var(--ut-shadow-sm);">
+        <strong>--ut-shadow-sm</strong>
+        <p class="ut-muted" style="font-size:0.84rem;">Tooltips, subtle raised controls</p>
+      </div>
+      <div style="padding:16px;border-radius:var(--ut-radius-md);background:var(--ut-surface-raised);box-shadow:var(--ut-shadow-md);">
+        <strong>--ut-shadow-md</strong>
+        <p class="ut-muted" style="font-size:0.84rem;">Select menus, Popovers, Dropdown Menus, Toasts</p>
+      </div>
+      <div style="padding:16px;border-radius:var(--ut-radius-md);background:var(--ut-surface-raised);box-shadow:var(--ut-shadow-lg);">
+        <strong>--ut-shadow-lg</strong>
+        <p class="ut-muted" style="font-size:0.84rem;">Dialogs, Command Palette (⌘K)</p>
+      </div>
+    </div>
+
+    <div class="ut-table-wrap">
+      <table class="ut-table">
+        <thead>
+          <tr>
+            <th>Layer / Surface</th>
+            <th>Z-Index</th>
+            <th>Blur / Backdrop</th>
+            <th>CSS Cascade Layer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Sticky Navigation</td><td class="ut-mono">--ut-z-sticky (20)</td><td class="ut-mono">Opaque surface, soft scroll edge</td><td class="ut-mono">Document chrome</td></tr>
+          <tr><td>Anchored Overlays (Select, Popover, Menu)</td><td class="ut-mono">--ut-z-overlay (40)</td><td>Base UI positioners</td><td class="ut-mono">@layer utsuri.components</td></tr>
+          <tr><td>Modal Backdrop, Dialog, Drawer, ⌘K</td><td class="ut-mono">--ut-z-modal (60)</td><td class="ut-mono">rgba(0,0,0,0.56) + blur(4px)</td><td class="ut-mono">@layer utsuri.components</td></tr>
+          <tr><td>Toast Queue Viewport</td><td class="ut-mono">--ut-z-toast (80)</td><td>Non-blocking pointer-events</td><td class="ut-mono">@layer utsuri.components</td></tr>
+          <tr><td>Tooltip</td><td class="ut-mono">--ut-z-tooltip (90)</td><td>Highest ephemeral hint</td><td class="ut-mono">@layer utsuri.components</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. Motion & Optical Grammar -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:8px;">4. Evidence-Based Motion &amp; Optical Grammar</h2>
+    <p class="ut-muted" style="margin-bottom:14px;">
+      Utsuri treats motion as spatial communication rather than decoration — grounded in HCI research on causality, change blindness, and object tracking.
+    </p>
+
+    <div class="site-grid" style="margin-bottom:16px;">
+      <div class="ut-card" style="background:var(--ut-canvas);">
+        <span class="ut-badge" data-tone="accent">1 · Causal Origin</span>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+          <em>Chang &amp; Ungar (1993, UIST)</em> &amp; <em>Apple Fluid Interfaces (2018)</em>: transitions originate from the exact trigger (<code>--transform-origin</code>, <code>[data-side]</code>, and radial View Transitions from the clicked mode button).
+        </p>
+      </div>
+      <div class="ut-card" style="background:var(--ut-canvas);">
+        <span class="ut-badge" data-tone="accent">2 · Spatial Continuity</span>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+          <em>Rensink et al. (1997)</em> &amp; <em>Heer &amp; Robertson (2007, IEEE TVCG)</em>: FLIP layout reflows (Toast queues) and sliding highlight pills (Menu/Select/Nav) preserve object identity across state changes.
+        </p>
+      </div>
+      <div class="ut-card" style="background:var(--ut-canvas);">
+        <span class="ut-badge" data-tone="accent">3 · Asymmetric Decay</span>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+          Fast enter (<code>110–200ms</code>), soft leave (<code>240ms</code>), brief exit (<code>150ms</code>). Keep motion interruptible. Prefer (<code>transform</code> / <code>opacity</code> / <code>clip-path</code>) and avoid layout shifts.
+        </p>
+      </div>
+      <div class="ut-card" style="background:var(--ut-canvas);">
+        <span class="ut-badge" data-tone="accent">4 · Respectful Restraint</span>
+        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+          <em>WCAG 2.3.3</em>: <code>prefers-reduced-motion: reduce</code> degrades radial theme wipes, FLIP glides, and local replacements to instant updates automatically.
+        </p>
+      </div>
+    </div>
+
+    <div class="ut-scroll-frame">
+      <div class="ut-scroll-x">
+        <table class="ut-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Components</th>
+              <th>Enter</th>
+              <th>Exit / Leave</th>
+              <th>Contract</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ambient Surface</strong></td><td>Card, Slide Frame, Table Row</td><td class="ut-mono">110ms ease-out</td><td class="ut-mono">240ms ease-out</td><td>Light specular only; never click ripples</td></tr>
+            <tr><td><strong>Direct Control</strong></td><td>Button (Top Horizon), ButtonGroup, Select</td><td class="ut-mono">110ms / scale(0.975)</td><td class="ut-mono">240ms</td><td>Flat matte + 1px horizon thread + caustic click</td></tr>
+            <tr><td><strong>Switch</strong></td><td>Switch thumb</td><td class="ut-mono">200ms spring</td><td class="ut-mono">200ms spring</td><td>Keep a physical response on direct input.</td></tr>
+            <tr><td><strong>In-Place Swap</strong></td><td><code>Icon</code> and <code>Swap</code></td><td class="ut-mono">200ms glyph, 120ms label</td><td>Immediate</td><td>Changed icons and short button labels sharpen automatically. Use one <code>labels</code> map for the visible text and its width.</td></tr>
+            <tr><td><strong>Isolated Size Morph</strong></td><td><code>SizeMorph</code></td><td class="ut-mono">200ms</td><td class="ut-mono">200ms</td><td>Use only when neighboring controls will stay in place.</td></tr>
+            <tr><td><strong>Anchored Overlay</strong></td><td>Select, Popover, Menu, Tooltip</td><td class="ut-mono">140ms fade, 240ms travel</td><td class="ut-mono">130ms</td><td>Travel 4px from the anchor without scaling text. <a href={sitePath("/components/popover")}>Open a popover</a></td></tr>
+            <tr><td><strong>Modal / Portal</strong></td><td>Dialog, Drawer, ⌘K Palette</td><td class="ut-mono">200ms (⌘K: 110ms)</td><td class="ut-mono">150ms (⌘K: 120ms)</td><td><code>@starting-style</code> + <code>allow-discrete</code></td></tr>
+            <tr><td><strong>FLIP &amp; Theme Wipe</strong></td><td>Toast Queue, Nav/Menu Pill, Theme</td><td class="ut-mono">170–360ms</td><td class="ut-mono">150–200ms</td><td>Composite-only FLIP &amp; View Transitions API</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  #text-wrapping {
+    margin-block-start: 24px;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #text-wrapping label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+  }
+
+  #text-wrapping input {
+    min-inline-size: 0;
+    flex: 1;
+    accent-color: var(--ut-accent);
+  }
+
+  .wrap-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 16px;
+  }
+
+  .wrap-pair > div {
+    min-inline-size: 0;
+    padding: 14px;
+    border-radius: var(--ut-radius-md);
+    background: var(--ut-canvas);
+  }
+
+  .wrap-sample {
+    max-inline-size: var(--sample-width, 320px);
+  }
+
+  .wrap-sample h4 {
+    font-size: 1.4rem;
+    line-height: 1.3;
+    margin-block: 10px;
+  }
+</style>
+
+<script>
+  const sample = document.getElementById("text-wrapping");
+  const width = sample?.querySelector("input");
+  const output = sample?.querySelector("output");
+  if (sample && width && output) {
+    const update = () => {
+      output.value = `${width.value}px`;
+      sample.style.setProperty("--sample-width", output.value);
+    };
+    update();
+    width.addEventListener("input", update);
+  }
+</script>

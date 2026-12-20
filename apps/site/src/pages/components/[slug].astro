@@ -1,0 +1,131 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import { CodeBlock } from "../../components/CodeBlock";
+import Layout from "../../layouts/Layout.astro";
+import { renderIconSvg } from "utsuri";
+import { CATEGORY_LABELS, COMPONENT_DOCS, type ComponentDoc } from "../../data/components";
+import { ComponentLiveDemo as UploadQueueDemo } from "../../components/UploadQueueShowcase";
+import { ComponentLiveDemo as CalendarDemo } from "../../components/CalendarShowcase";
+import { ComponentLiveDemo as TreeViewDemo } from "../../components/TreeViewShowcase";
+import { ComponentLiveDemo } from "../../components/ComponentShowcase";
+
+export function getStaticPaths() {
+  return COMPONENT_DOCS.map((doc, index) => ({
+    params: { slug: doc.slug },
+    props: {
+      doc,
+      prev: index > 0 ? COMPONENT_DOCS[index - 1] : null,
+      next: index < COMPONENT_DOCS.length - 1 ? COMPONENT_DOCS[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  doc: ComponentDoc;
+  prev: ComponentDoc | null;
+  next: ComponentDoc | null;
+}
+
+const { doc, prev, next } = Astro.props;
+const categoryLabel = CATEGORY_LABELS[doc.category];
+const arrowLeft = renderIconSvg("arrow-left", { size: "sm" });
+const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
+---
+
+<Layout title={doc.name} currentSlug={doc.slug}>
+  <nav aria-label="Breadcrumb">
+    <ol class="ut-breadcrumb">
+      <li><a href={sitePath("/")}>Overview</a></li>
+      <li><a href={sitePath("/components")}>Components</a></li>
+      <li><a href={sitePath(`/components/${doc.category}`)}>{categoryLabel}</a></li>
+      <li><span aria-current="page">{doc.name}</span></li>
+    </ol>
+  </nav>
+
+  <header style="display:flex;flex-direction:column;gap:10px;">
+    <div class="site-row">
+      <span class="ut-tag">Optics: {doc.optics}</span>
+    </div>
+    <h1 class="ut-display" style="font-size:clamp(1.75rem,3vw,2.4rem);">{doc.name}</h1>
+    <p class="ut-muted" style="max-width:68ch;font-size:1rem;">{doc.summary}</p>
+  </header>
+
+  <!-- Live Interactive Preview -->
+  <section class="ut-card">
+    <div class="site-row" style="justify-content:space-between;margin-bottom:14px;">
+      <h2 class="ut-display" style="font-size:1.1rem;">Interactive Preview</h2>
+      <span class="ut-mono ut-muted">Live · Theme &amp; Optics Aware</span>
+    </div>
+    {doc.slug === "calendar" ? <CalendarDemo client:load /> :
+      doc.slug === "tree-view" ? <TreeViewDemo client:load /> :
+      doc.slug === "upload-queue" ? <UploadQueueDemo client:load /> :
+      <ComponentLiveDemo slug={doc.slug} client:load />}
+  </section>
+
+  <!-- Variants -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.1rem;margin-bottom:12px;">Variants &amp; States</h2>
+    <div class="ut-scroll-frame">
+      <div class="ut-scroll-x">
+        <table class="ut-table">
+          <thead>
+            <tr><th>Variant</th><th>Intended Usage</th></tr>
+          </thead>
+          <tbody>
+            {doc.variants.map((v) => (
+              <tr>
+                <td class="ut-mono"><strong>{v.name}</strong></td>
+                <td>{v.usage}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Use Cases (Do / Don't) -->
+  <section class="site-grid">
+    <div class="ut-card">
+      <span class="ut-badge" data-tone="success" style="margin-bottom:8px;">When to Use</span>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        {doc.useCases.whenToUse.map((item) => (
+          <li class="ut-muted">{item}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="ut-card">
+      <span class="ut-badge" data-tone="danger" style="margin-bottom:8px;">When Not to Use</span>
+      <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+        {doc.useCases.whenNotToUse.map((item) => (
+          <li class="ut-muted">{item}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Accessibility & Resilience -->
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.1rem;margin-bottom:10px;">Accessibility &amp; Resilience Contract</h2>
+    <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+      {doc.a11y.map((note) => (
+        <li class="ut-muted">{note}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="ut-card">
+    <h2 class="ut-display" style="font-size:1.1rem;margin-bottom:12px;">Usage</h2>
+    <CodeBlock client:visible code={doc.example} lang="tsx" filename="Example.tsx" />
+  </section>
+
+  <!-- Prev / Next Navigation -->
+  <nav style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--ut-border);" aria-label="Adjacent components">
+    {prev ? (
+      <a class="ut-btn" href={sitePath(`/components/${prev.slug}`)}><Fragment set:html={arrowLeft} /> {prev.name}</a>
+    ) : <span />}
+    {next ? (
+      <a class="ut-btn" href={sitePath(`/components/${next.slug}`)}>{next.name} <Fragment set:html={arrowRight} /></a>
+    ) : <span />}
+  </nav>
+</Layout>

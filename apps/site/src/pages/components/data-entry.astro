@@ -1,0 +1,35 @@
+---
+import { sitePath } from "../../lib/sitePath";
+import { Input, Divider } from "utsuri";
+import Layout from "../../layouts/Layout.astro";
+import { DataEntryDemo } from "../../components/CategoryDemos";
+---
+
+<Layout title="Data Entry" current="components-data-entry">
+  <nav aria-label="Breadcrumb">
+    <ol class="ut-breadcrumb">
+      <li><a href={sitePath("/")}>Overview</a></li>
+      <li><a href={sitePath("/components")}>Components</a></li>
+      <li><span aria-current="page">Data Entry</span></li>
+    </ol>
+  </nav>
+
+  <article class="ut-prose">
+    <h1>Data Entry</h1>
+    <p>Form controls with native <code>FormData</code> participation, CJK IME composition safety, and keyboard navigation.</p>
+  </article>
+
+  <section class="ut-card" style="display:flex;flex-direction:column;gap:16px;">
+    <div class="ut-field">
+      <label class="ut-field-label" for="demo-name">Project Name</label>
+      <Input id="demo-name" placeholder="utsuri-design-system" />
+      <span class="ut-field-hint">The caret follows Accent. The keyboard focus ring follows Link Color.</span>
+    </div>
+    <div class="ut-field">
+      <label class="ut-field-label" for="demo-notes">Notes (Textarea)</label>
+      <textarea id="demo-notes" class="ut-textarea" placeholder="Write notes here..."></textarea>
+    </div>
+    <Divider />
+    <DataEntryDemo client:load />
+  </section>
+</Layout>

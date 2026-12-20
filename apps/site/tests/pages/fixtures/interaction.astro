@@ -1,0 +1,59 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { InteractionFixture } from "../../components/InteractionFixture";
+---
+<Layout title="Interaction" current="components" fullWidth>
+  <InteractionFixture client:load />
+</Layout>
+
+<style is:global>
+  .interaction-fixture {
+    max-inline-size: 50rem;
+    margin-inline: auto;
+    display: grid;
+    gap: var(--ut-space-5);
+    padding-block: var(--ut-space-6);
+    & h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+    & h2 { font-size: 1.3rem; }
+    & :is(h1, h2, p, ol) { margin: 0; }
+    & .ut-card, & header { display: grid; gap: var(--ut-space-3); min-inline-size: 0; }
+    & .ut-card { padding: clamp(1rem, 4vw, 1.75rem); }
+    & .ut-segmented { width: min(100%, 22rem); }
+    & :is(li, .fixture-settings, .fixture-actions) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--ut-space-3);
+    }
+    & li {
+      justify-content: space-between;
+      padding-block: var(--ut-space-3);
+      border-block-end: 1px solid var(--ut-border);
+      font-variant-numeric: tabular-nums;
+    }
+    & ol { padding: 0; list-style: none; position: relative; }
+    & .precision-pad {
+      display: grid;
+      gap: var(--ut-space-3);
+      & label { display: inline-flex; align-items: center; gap: var(--ut-space-2); justify-self: start; }
+      & .fixture-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--ut-space-1);
+      }
+      & .ut-mono { min-inline-size: 2ch; }
+      & output { min-block-size: 2lh; overflow-wrap: anywhere; }
+      &[data-outline] :is(.ut-btn, label) {
+        outline: 1px dashed var(--ut-link);
+        outline-offset: -1px;
+        background: var(--ut-highlight);
+      }
+      &[data-outline] .ut-btn:focus-visible {
+        outline: 2px solid var(--ut-focus);
+        outline-offset: 2px;
+      }
+    }
+    & .fixture-settings { column-gap: var(--ut-space-5); }
+    & .fixture-settings > span { display: inline-flex; align-items: center; gap: var(--ut-space-2); }
+  }
+</style>

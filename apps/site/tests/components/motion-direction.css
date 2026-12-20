@@ -1,0 +1,70 @@
+.motion-direction {
+  width: min(100%, 56rem);
+  margin-inline: auto;
+  display: grid;
+  gap: var(--ut-space-5);
+  padding-block: var(--ut-space-4);
+  & :is(h1, h2, p) { margin: 0; }
+  & h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+  & h2 { font-size: 1.35rem; }
+  & header p { max-width: 65ch; margin-top: var(--ut-space-2); }
+  & :is(.md-tools, .md-line, .md-state) { display: flex; align-items: center; gap: var(--ut-space-3); }
+  & .md-line { justify-content: space-between; flex-wrap: wrap; }
+  & .md-tools { flex-wrap: wrap; }
+  & .md-tools .ut-segmented { width: 8rem; }
+  & .md-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--ut-space-5); }
+  & section { display: grid; grid-template-rows: auto 1fr; gap: var(--ut-space-3); }
+  & .ut-card { padding: clamp(1rem, 3vw, 1.5rem); }
+  & .md-signal { position: relative; margin-top: var(--ut-space-4); }
+  & .md-signal svg { display: block; width: 100%; margin-top: var(--ut-space-2); }
+  & .md-dock {
+    margin-top: var(--ut-space-2);
+    display: grid;
+    align-items: center;
+    & > * { grid-area: 1 / 1; }
+    & > span { padding-inline: var(--ut-space-3); }
+    @media (prefers-reduced-motion: no-preference) {
+      &[data-started] > span[aria-hidden="false"] {
+        animation: md-reveal var(--ut-dur-exit) steps(1, end);
+      }
+    }
+    & > span[aria-hidden="true"] { visibility: hidden; }
+  }
+  & .md-detail {
+    position: relative;
+    transform-origin: top right;
+    width: 100%;
+    justify-content: space-between;
+    padding: var(--ut-space-3);
+    max-width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--ut-space-4);
+    pointer-events: none;
+  }
+  & .md-reduced { display: none; }
+  & .ut-swap-item[aria-hidden="true"] { opacity: 0; }
+  &[data-speed="slow"] section {
+    --ut-dur-enter: 800ms;
+    --ut-dur-exit: 720ms;
+    --ut-dur-press: 360ms;
+    --ut-dur-label: 480ms;
+    --ut-dur-anchor-fade: 560ms;
+    --ut-dur-anchor: 960ms;
+    --ut-dur-fast: 520ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .md-reduced { display: block; }
+    & .md-tools .ut-segmented { display: none; }
+    & section * {
+      animation: none !important;
+      transition-property: none !important;
+    }
+  }
+}
+
+
+@keyframes md-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

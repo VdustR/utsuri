@@ -1,0 +1,115 @@
+---
+import Layout from "../../../src/layouts/Layout.astro";
+import { CATEGORY_LABELS, getComponentsByCategory } from "../../../src/data/components";
+import { ScrollingFixture } from "../../components/ScrollingFixture";
+const cases = [
+  ["Fixed toolbar", "The toolbar sits outside the list. The list owns its open edge."],
+  ["Sticky toolbar", "The toolbar stays opaque. The group heading below it softens the edge."],
+  ["Nested disclosure", "The group stays in place. The disclosure scrolls with its links."],
+];
+const groups = ["general", "navigation", "data-entry"] as const;
+---
+<Layout title="Scrolling" current="components" fullWidth>
+  <ScrollingFixture client:load />
+  <section id="sticky" class="sticky-fixture" aria-labelledby="sticky-title">
+    <h2 class="ut-display" id="sticky-title">When headings meet</h2>
+    <p>Scroll one list at a time. Watch the next group replace the current heading, then scroll back.</p>
+    <div class="sticky-cases">
+      {cases.map(([title, description], index) => (
+        <section>
+          <h3 class="ut-display">{String.fromCharCode(65 + index)} · {title}</h3>
+          <p>{description}</p>
+          <div class="sticky-sample">
+            {index === 0 && <strong>Component library</strong>}
+            <div class="ut-sidebar-pane" data-scroll-boundary="contain">
+              {index !== 0 && <strong class="ut-scroll-header">Component library</strong>}
+              <nav class="ut-nav" aria-label={title}>
+                {groups.map(category => {
+                  const links = getComponentsByCategory(category).map(item => (
+                    <a class="ut-nav-link" href={`/components/${item.slug}`}>{item.name}</a>
+                  ));
+                  return <div class="ut-nav-group">
+                    <span class="ut-nav-heading">{CATEGORY_LABELS[category]}</span>
+                    {index === 2 ? <details open class="ut-nav-details">
+                      <summary class="ut-nav-summary">Components</summary>
+                      <div class="ut-nav-list">{links}</div>
+                    </details> : links}
+                  </div>;
+                })}
+              </nav>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style is:global>
+  .sticky-fixture {
+    inline-size: min(100%, 63rem);
+    margin: var(--ut-space-6) auto;
+    & :is(h2,h3,p) { margin: 0; }
+    & p { color: var(--ut-text-muted); }
+    & .sticky-cases {
+      margin-block-start: var(--ut-space-5);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: var(--ut-space-4);
+    }
+    & section { display: grid; grid-template-rows: auto 1fr auto; gap: var(--ut-space-2); }
+    & .sticky-sample {
+      display: flex;
+      flex-direction: column;
+      height: 21rem;
+      overflow: clip;
+      border: var(--ut-hairline) solid var(--ut-border);
+      border-radius: var(--ut-radius-md);
+      background: var(--ut-surface-sunken);
+    }
+    & strong { padding: var(--ut-space-3); }
+    & .ut-sidebar-pane { flex: 1; border: 0; }
+    & .ut-nav { padding-inline: var(--ut-space-1); }
+  }
+
+  .scrolling-fixture {
+    inline-size: min(100%, 63rem);
+    margin: auto;
+    padding-block: var(--ut-space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--ut-space-6);
+    & header, & footer { grid-column: 1 / -1; }
+    & :is(h1,h2,h3,p,ol,dl,dd) { margin: 0; }
+    & h1 { font-size: clamp(2rem, 5vw, 3.4rem); }
+    & h2 { font-size: 1.3rem; }
+    & h3 { font-size: 1rem; }
+    & :is(h2,h3) { margin-block-end: 10px; }
+    & :is(header p,footer,dt,li span) { color: var(--ut-text-muted); }
+    & .scrolling-controls { display: grid; gap: var(--ut-space-4); min-width: 0; }
+    & dl > div, & li, & .scrolling-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--ut-space-3);
+      min-height: 44px;
+      border-block-end: var(--ut-hairline) solid var(--ut-border);
+    }
+    & dl > div { justify-content: space-between; }
+    & .scrolling-actions { flex-wrap: wrap; border: 0; }
+    & ol { padding: 0; }
+    & .scrolling-stage > .ut-scroll-area { background: var(--ut-surface-sunken); }
+    & .scrolling-stage [aria-label="List"] { background: var(--ut-canvas); }
+    & .scrolling-notes { min-block-size: 146px; padding-block: var(--ut-space-5); }
+    @media (max-width: 800px) {
+      grid-template-columns: minmax(0,1fr);
+      gap: var(--ut-space-3);
+      & dl { display: grid; grid-template-columns: repeat(3,1fr); }
+      & dl > div { display: block; }
+      & .scrolling-actions { gap: 4px; }
+      & .scrolling-actions .ut-btn { flex: 1; padding-inline: 4px; }
+      & .scrolling-controls { gap: var(--ut-space-2); }
+      & .scrolling-stage .ut-scroll-content { padding-inline: 10px; }
+    }
+  }
+</style>
