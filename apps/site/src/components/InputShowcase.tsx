@@ -1,5 +1,17 @@
 import React, { useState } from "react";
-import { SearchInput, countGraphemes, Swap, Button, Fieldset, Icon, Input, Select, Switch } from "utsuri";
+import { searchSite, type SearchEntry } from "../data/searchIndex";
+import {
+  Link,
+  SearchInput,
+  countGraphemes,
+  Swap,
+  Button,
+  Fieldset,
+  Icon,
+  Input,
+  Select,
+  Switch,
+} from "utsuri";
 
 const bioError = "Keep theme descriptions to 80 characters or fewer for compact cards.";
 
@@ -10,6 +22,7 @@ export function InputShowcase() {
   const [bio, setBio] = useState("Quiet optical frames powered by OKLCH tokens.");
   const [locked, setLocked] = useState(false);
   const [scope, setScope] = useState("all");
+  const [match, setMatch] = useState<SearchEntry | null>();
 
   const length = countGraphemes(bio);
   const bioTooLong = length > 80;
@@ -152,33 +165,63 @@ export function InputShowcase() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <h3 className="ut-display site-example-title">
-            Search Input + Scoped Select + Submit Button (Unified <code>36px</code> Baseline)
-          </h3>
+          <h3 className="ut-display site-example-title">Find a documentation page</h3>
         </div>
-        <div className="ut-toolbar">
+        <form
+          className="ut-toolbar"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const query = new FormData(event.currentTarget).get("query");
+            const section = scope === "all" ? undefined : scope === "pages" ? "Pages" : "Components";
+            if (typeof query === "string") setMatch(searchSite(query, section)[0] ?? null);
+          }}
+        >
           <div className="ut-toolbar-group">
             <div className="ut-input-group" style={{ flex: "1 1 220px", maxWidth: 300 }}>
               <span className="ut-input-adornment" aria-hidden="true">
                 <Icon name="magnifying-glass" size="sm" />
               </span>
-              <input type="search" placeholder="Query documentation..." aria-label="Query documentation" />
+              <input
+                type="search"
+                name="query"
+                required
+                pattern=".*\S.*"
+                onInput={() => setMatch(undefined)}
+                placeholder="Try “Checkbox”"
+                aria-label="Query documentation"
+              />
             </div>
             <div style={{ width: 165 }}>
               <Select
                 label="Search scope"
                 hideLabel
                 value={scope}
-                onValueChange={setScope}
+                onValueChange={(next) => {
+                  setScope(next);
+                  setMatch(undefined);
+                }}
                 options={[
                   { value: "all", label: "Scope: All" },
-                  { value: "tokens", label: "Scope: Tokens" },
+                  { value: "pages", label: "Scope: Pages" },
                   { value: "components", label: "Scope: Components" },
                 ]}
               />
             </div>
-            <Button variant="primary">Search</Button>
+            <Button type="submit" variant="primary">
+              Search
+            </Button>
           </div>
+        </form>
+        <div role="status">
+          {match === undefined ? (
+            "Enter a term to find the closest match."
+          ) : match === null ? (
+            "No matches. Try another term or scope."
+          ) : (
+            <>
+              Best match · <Link href={match.href}>{match.title}</Link>
+            </>
+          )}
         </div>
       </section>
     </div>

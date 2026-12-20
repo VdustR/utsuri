@@ -22,6 +22,8 @@ export function SelectShowcase() {
   // Tier 4: Dependent cascading selects
   const [region, setRegion] = useState("ap-east");
   const [cluster, setCluster] = useState("tpe-1");
+  const target = region + " / " + cluster;
+  const [applied, setApplied] = useState(target);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
@@ -75,9 +77,7 @@ export function SelectShowcase() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <h3 className="ut-display site-example-title">
-            Region → Cluster Cascading Filter Bar (Exact <code>--ut-control-h</code> Baseline)
-          </h3>
+          <h3 className="ut-display site-example-title">Choose a region and cluster</h3>
         </div>
 
         <div className="ut-toolbar">
@@ -108,14 +108,16 @@ export function SelectShowcase() {
                 options={CLUSTERS_BY_REGION[region] ?? []}
               />
             </div>
-            <Button variant="primary">Apply Target</Button>
+            <Button variant="primary" disabled={applied === target} onClick={() => setApplied(target)}>
+              Apply Target
+            </Button>
           </div>
-          <span
+          <output
             className="ut-mono ut-muted"
             style={{ fontSize: "var(--ut-type-caption)", lineHeight: "var(--ut-control-h)" }}
           >
-            {region} / {cluster}
-          </span>
+            Applied · {applied}
+          </output>
         </div>
       </section>
     </div>

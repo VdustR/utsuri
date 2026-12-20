@@ -200,9 +200,9 @@ export const SITE_SEARCH_INDEX: readonly SearchEntry[] = [
   ...CATEGORY_ENTRIES,
 ];
 
-export function searchSite(query: string): SearchEntry[] {
+export function searchSite(query: string, section?: SearchEntry["section"]): SearchEntry[] {
   const q = query.trim().toLowerCase();
-  if (!q) {
+  if (!q && !section) {
     return [
       ...STATIC_PAGES.slice(0, 2),
       ...STATIC_PAGES.filter((p) => p.section === "Templates"),
@@ -213,6 +213,7 @@ export function searchSite(query: string): SearchEntry[] {
   const scored: Array<{ entry: SearchEntry; score: number }> = [];
 
   for (const entry of SITE_SEARCH_INDEX) {
+    if (section && entry.section !== section) continue;
     const title = entry.title.toLowerCase();
     const summary = entry.summary.toLowerCase();
     const kw = entry.keywords.join(" ").toLowerCase();

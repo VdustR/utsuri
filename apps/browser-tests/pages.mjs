@@ -56,6 +56,32 @@ try {
   await page.locator("footer a").last().scrollIntoViewIfNeeded();
   await page.screenshot({ path: ".utsuri-snapshots/pages-" + name + ".png" });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 320, height: 740 });
+  assert((await page.goto(url + "components/input/")).ok());
+  const demo = page.locator('astro-island[component-export="ComponentLiveDemo"]:not([ssr])');
+  const query = demo.getByRole("searchbox", { name: "Query documentation" });
+  await query.fill("Checkbox");
+  await query.press("Enter");
+  const match = demo.getByRole("link", { name: "Checkbox", exact: true });
+  await match.waitFor();
+  assert.equal(await match.getAttribute("href"), "/utsuri/components/checkbox");
+  await page.evaluate(() => document.fonts.ready);
+  assert(
+    await query.evaluate((input) => {
+      const toolbar = input.closest("form").getBoundingClientRect();
+      const rect = input.getBoundingClientRect();
+      return (
+        document.documentElement.scrollWidth <= innerWidth &&
+        rect.left >= toolbar.left &&
+        rect.right <= toolbar.right
+      );
+    }),
+    "The search field must fit its toolbar at 320px",
+  );
+  await query.fill("no-such-component-42");
+  await demo.getByRole("button", { name: "Search", exact: true }).click();
+  await demo.getByText("No matches. Try another term or scope.").waitFor();
+  assert.equal(await match.count(), 0);
   assert.deepEqual(errors, []);
   console.log(name, "passed", url);
 } finally {

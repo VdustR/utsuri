@@ -15,3 +15,5 @@ Keep the layout size of progress and meter fills and switch thumbs fixed during 
 Use system colors for selected controls and visible loading placeholders in forced colors.
 
 Set the optional Checkbox prop `indeterminate` to show a partial selection. Keep deriving `checked` from whether all items are selected. The change callback still receives a boolean.
+
+Let toolbar groups shrink to the available width before their controls wrap on narrow screens.

@@ -780,6 +780,11 @@ export async function verifyControl(page: Page, slug: string) {
       await popup.locator(".ut-select-content").waitFor({ state: "hidden" });
       assert.deepEqual(await capture(), initial, "Selecting a different option changed row geometry");
       await dismiss();
+      await demo.getByText("Applied · ap-east / tpe-1").waitFor();
+      const apply = button("Apply Target");
+      await apply.press("Enter");
+      await demo.getByText("Applied · ap-northeast / tyo-1").waitFor();
+      assert.ok(await apply.isDisabled());
       break;
     }
     case "combobox":
