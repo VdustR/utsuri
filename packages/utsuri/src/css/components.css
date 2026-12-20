@@ -2079,6 +2079,7 @@
   }
 
   .ut-toast {
+    border: var(--ut-hairline) solid var(--ut-border-strong);
     pointer-events: auto;
     padding: 12px 14px;
     border-radius: var(--ut-radius-md);

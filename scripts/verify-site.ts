@@ -1,5 +1,6 @@
 import { openDestructiveDialog } from "./verify-dialog";
 import { setTransparency } from "./verify-media";
+import { auditSurfaces, verifySurfaceStudy } from "./verify-surfaces";
 import { verifyLocalization } from "./verify-localization";
 import { auditLinks, verifyLinks, verifyTouchLinks } from "./verify-links";
 import { verifyInputIntelligence } from "./verify-input-intelligence";
@@ -134,7 +135,11 @@ async function loadRoute(page: BrowserPage, route: string) {
 
 let icons = 0;
 let frames = 0;
+let surfaces = 0;
 async function checkPrecision(page: BrowserPage) {
+  const material = await auditSurfaces(page);
+  surfaces += material.count;
+  for (const issue of material.problems) errors.push(`[surface] ${page.url()} ${issue}`);
   const report = await auditOpticalGeometry(page);
   icons += report.icons;
   frames += report.frames;
@@ -651,6 +656,7 @@ try {
         await checkTableWheel(page, "[data-tier2-frame] > .ut-scroll-y", "table");
       }
       if (route === "/foundations") {
+        await verifySurfaceStudy(page);
         const comparison = page.locator("#text-wrapping");
         const slider = comparison.getByRole("slider");
         await slider.press("Home");
@@ -1192,7 +1198,9 @@ try {
   console.log(`[keyboard] ${stops} forward and reverse stops across ${catalog.length} demos`);
   await reducedCtx.close();
 
-  console.log(`[precision] checked ${icons} rendered icons and ${frames} nested frames`);
+  console.log(
+    `[precision] checked ${surfaces} surfaces, ${icons} rendered icons and ${frames} nested frames`,
+  );
   await verifyPrecision(browser, baseUrl);
   const stress = await browser.newPage({ viewport: { width: 320, height: 790 } });
   await setTransparency(stress);

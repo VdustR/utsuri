@@ -74,6 +74,17 @@ describe("utsuri/tokens", () => {
     }
   });
 
+  test("elevation adds depth without painting another perimeter", () => {
+    for (const preset of Object.values(PRESETS)) {
+      const { cssVars } = resolveTheme(preset);
+      for (const size of ["sm", "md", "lg"]) {
+        const shadow = cssVars[`--ut-shadow-${size}`];
+        expect(shadow, preset.id).toBeTruthy();
+        expect(shadow, preset.id).not.toMatch(/0 0 0 1px|var\(--ut-border/);
+      }
+    }
+  });
+
   test("serialized text and focus colors meet contrast on every standard surface", () => {
     for (const preset of Object.values(PRESETS)) {
       const { cssVars } = resolveTheme(preset);

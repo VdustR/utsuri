@@ -72,6 +72,13 @@ export async function verifyFeedback(page, root, item) {
   await notifications.first().waitFor();
   assert.equal(await notifications.count(), 1);
   assert.equal(await copy.evaluate((el) => document.activeElement === el), true);
+  assert.deepEqual(
+    await notifications.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return [style.borderStyle, style.borderWidth, style.backdropFilter];
+    }),
+    ["solid", "1px", "none"],
+  );
   await notifications.hover();
   await notifications.getByRole("button", { name: "Dismiss" }).click();
   await notifications.waitFor({ state: "hidden" });

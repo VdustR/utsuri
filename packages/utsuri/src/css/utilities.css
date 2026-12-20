@@ -240,6 +240,14 @@
     align-self: stretch;
   }
 
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    dialog.ut-native-dialog::backdrop,
+    .ut-dialog-backdrop {
+      background: var(--ut-surface-sunken);
+      backdrop-filter: none;
+    }
+  }
+
   :root:has(body > .ut-page-header) {
     scroll-padding-top: calc(4.5rem + var(--ut-scroll-depth));
   }

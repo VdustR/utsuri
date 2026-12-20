@@ -130,8 +130,24 @@ An unknown paragraph, user-generated error, additional record or larger font may
 
 ## 4. Elevation, Dark Mode Light Hierarchy, Blur & Z-Index
 
-- **Light Mode**: Communicates depth with crisp multi-layer low-opacity drop shadows (`--ut-shadow-sm/md/lg`) + hairline perimeter borders (`--ut-border`).
-- **Dark Mode**: Replaces muddy black drop shadows with **OKLCH tonal surface steps** (`--ut-canvas` → `--ut-surface` → `--ut-surface-raised`), a **1px top-edge specular rim** (`inset 0 1px 0 rgba(255, 255, 255, 0.06–0.12)`), and crisp hairline borders (Material Design 3 + Apple HIG). Hover and selection surfaces (`--ut-surface-hover`, `--ut-surface-selected`) are **100% opaque** OKLCH mixes so sticky table columns never leak underneath.
+### Surface roles
+
+Give each panel one visible edge. A real border survives forced colors. The shadow adds depth and the keyboard outline communicates focus. Keep these three decisions independent. A nested menu can sit above a dialog while casting a smaller shadow than its parent.
+
+| Role | Surface | Depth | Examples |
+| --- | --- | --- | --- |
+| Recessed | `--ut-surface-sunken` | None | Tracks, wells, grouped backgrounds |
+| Resting | `--ut-surface` | None | Cards and static sections |
+| Hint | `--ut-surface-raised` | `--ut-shadow-sm` | Tooltip, message actions |
+| Anchored or transient | `--ut-surface-raised` | `--ut-shadow-md` | Select, menu, popover, toast |
+| Modal | `--ut-surface-raised` | `--ut-shadow-lg` | Dialog, drawer, command palette |
+
+Light themes use soft contact and cast shadows. Dark themes add a narrow inset highlight and reserve cast shadows for larger elevations. Two roles may share a color at a palette limit. Keep the border visible even there. Drawers only need a border at the exposed edge. Avoid adding a second perimeter with shadow spread.
+
+Keep reading panels and sticky cells opaque. The backdrop behind a modal may blur the page. Reduced transparency and forced colors use a solid backdrop for native and portal dialogs. The same fallback applies inside a shadow root.
+
+Use the interactive study at `/foundations#surfaces` to compare a card on different backgrounds. Open the nested list, apply a choice, then cancel a second choice. Review the exposed edge, keyboard focus and placement under both themes.
+
 - **Radix-Style Stacking & Z-Index (No-Arms-Race Model)**:
   - **Root Isolation**: Components with local layers (`.ut-card`, `.ut-btn-group`, `.ut-table`) use `isolation: isolate` so internal `z-index: 1..4` never escapes.
   - **Portals**: Base UI renders overlays through portals. A container-scoped dialog keeps its portal within the preview frame.

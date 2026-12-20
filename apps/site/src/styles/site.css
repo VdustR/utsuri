@@ -433,3 +433,16 @@ body {
     gap: 6px;
   }
 }
+
+.site-surface-study {
+  margin-block: var(--ut-space-4);
+  padding: clamp(8px, 3vw, 28px);
+  border-radius: calc(var(--ut-radius-lg) + clamp(8px, 3vw, 28px));
+  border: var(--ut-hairline) solid var(--ut-border);
+}
+
+.site-surface-study > .ut-card {
+  display: grid;
+  gap: var(--ut-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}

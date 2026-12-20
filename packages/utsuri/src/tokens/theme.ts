@@ -243,14 +243,14 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
       ? "inset 0 1px 3px rgba(0, 0, 0, 0.25)"
       : "inset 0 1px 2px rgba(30, 32, 48, 0.16)",
     "--ut-shadow-sm": isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px var(--ut-border)"
-      : "0 1px 2px rgba(30, 32, 48, 0.09), 0 5px 12px -6px rgba(30, 32, 48, 0.16), 0 0 0 1px var(--ut-border)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.09)"
+      : "0 1px 2px rgba(30, 32, 48, 0.09), 0 5px 12px -6px rgba(30, 32, 48, 0.16)",
     "--ut-shadow-md": isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0 0 1px var(--ut-border-strong), 0 8px 20px -6px rgba(0, 0, 0, 0.28)"
-      : "0 2px 4px -1px rgba(30, 32, 48, 0.12), 0 12px 28px -8px rgba(30, 32, 48, 0.20), 0 0 0 1px var(--ut-border)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 8px 20px -6px rgba(0, 0, 0, 0.28)"
+      : "0 2px 4px -1px rgba(30, 32, 48, 0.12), 0 12px 28px -8px rgba(30, 32, 48, 0.20)",
     "--ut-shadow-lg": isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px var(--ut-border-strong), 0 16px 40px -12px rgba(0, 0, 0, 0.38)"
-      : "0 4px 8px -3px rgba(30, 32, 48, 0.14), 0 24px 64px -16px rgba(30, 32, 48, 0.25), 0 0 0 1px var(--ut-border-strong)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 40px -12px rgba(0, 0, 0, 0.38)"
+      : "0 4px 8px -3px rgba(30, 32, 48, 0.14), 0 24px 64px -16px rgba(30, 32, 48, 0.25)",
   });
 
   return {

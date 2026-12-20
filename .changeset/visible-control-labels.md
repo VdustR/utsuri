@@ -7,3 +7,5 @@ Preserve accessible names for Progress, Meter, and CheckboxGroup before hydratio
 Keep keyboard focus visible below sticky page headers and inside horizontally scrolled data tables. Measure virtual rows as their content wraps so keyboard navigation retains focus.
 
 Use shared text sizes for controls, labels and metrics. Keep nested monospace text at least as large as the caption role. Allow for reflow in dense menus and tables.
+
+Use a single border on elevated surfaces and a solid modal backdrop with reduced transparency or forced colors. If a custom panel relied on the perimeter in `--ut-shadow-sm`, `--ut-shadow-md` or `--ut-shadow-lg`, give it an explicit border.
