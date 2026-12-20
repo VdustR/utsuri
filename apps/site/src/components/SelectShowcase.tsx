@@ -52,7 +52,7 @@ export function SelectShowcase() {
               Use <code>Combobox</code> to filter by language
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
             <Switch aria-label="Disable language search" checked={locked} onCheckedChange={setLocked} />
             <span>Disabled</span>
           </label>
@@ -112,7 +112,7 @@ export function SelectShowcase() {
           </div>
           <span
             className="ut-mono ut-muted"
-            style={{ fontSize: "0.78rem", lineHeight: "var(--ut-control-h)" }}
+            style={{ fontSize: "var(--ut-type-caption)", lineHeight: "var(--ut-control-h)" }}
           >
             {region} / {cluster}
           </span>

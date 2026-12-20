@@ -45,7 +45,7 @@ export function ButtonShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Button variants</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Try the buttons with a pointer or keyboard. The disabled button skips the tab order.
           </p>
         </div>
@@ -74,7 +74,7 @@ export function ButtonShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Label transitions and stable sizing</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <code>Swap</code> brings the new label into focus without leaving the old one underneath. Pass a{" "}
             <code>labels</code> map to reserve space for every state. Use <code>SizeMorph</code> for isolated
             controls.
@@ -124,7 +124,7 @@ export function ButtonShowcase() {
           <h3 className="ut-display site-example-title">
             <code>ButtonGroup</code> &amp; Split Dropdown Action
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Switch modes to move the selection. The selected icon fills in while each symbol stays sharp.
           </p>
         </div>
@@ -200,12 +200,12 @@ export function ButtonShowcase() {
             <h3 className="ut-display site-example-title">
               Cascading <code>Fieldset</code> Lock + Local Escape Hatch
             </h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
               Locking the action bar disables all inherited actions while keeping the explicit{" "}
               <code>disabled=&#123;false&#125;</code> Unlock button clickable.
             </p>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={locked} onCheckedChange={setLocked} aria-label="Lock action bar" />
             <span>Lock Bar</span>
           </label>

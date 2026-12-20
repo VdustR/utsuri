@@ -203,7 +203,7 @@ export function ChartsShowcase() {
           <span className="ut-badge" data-tone="accent">
             .itermcolors → OKLCH
           </span>
-          <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
+          <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             8-color chart ramp (<code>--ut-chart-1..8</code>, WCAG 1.4.11 ≥ 3.2:1 on canvas)
           </span>
         </div>
@@ -237,7 +237,7 @@ export function ChartsShowcase() {
             <h3 className="ut-display" style={{ fontSize: "1.08rem", marginTop: 6 }}>
               RollingNumber &amp; MetricTile (Zero-Layout-Shift Digit Reels)
             </h3>
-            <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 4 }}>
               Vertical 0–9 spring digit reels with <code>tabular-nums</code>, right-aligned digit keys,
               directional trend flash, and <code>prefers-reduced-motion</code> snap.
             </p>
@@ -246,7 +246,11 @@ export function ChartsShowcase() {
             <button
               type="button"
               className="ut-btn"
-              style={{ minHeight: "var(--ut-touch-target, 28px)", padding: "2px 10px", fontSize: "0.76rem" }}
+              style={{
+                minHeight: "var(--ut-touch-target, 28px)",
+                padding: "2px 10px",
+                fontSize: "var(--ut-type-caption)",
+              }}
               onClick={() => setMrr((v) => v + 1250)}
             >
               +$1,250
@@ -254,7 +258,11 @@ export function ChartsShowcase() {
             <button
               type="button"
               className="ut-btn"
-              style={{ minHeight: "var(--ut-touch-target, 28px)", padding: "2px 10px", fontSize: "0.76rem" }}
+              style={{
+                minHeight: "var(--ut-touch-target, 28px)",
+                padding: "2px 10px",
+                fontSize: "var(--ut-type-caption)",
+              }}
               onClick={() => setMrr((v) => Math.max(0, v - 480))}
             >
               -$480
@@ -315,7 +323,7 @@ export function ChartsShowcase() {
           <h3 className="ut-display" style={{ fontSize: "1.08rem", marginTop: 6 }}>
             Latency and five-sample moving average
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 4 }}>
             Pause the stream and use the arrow keys to inspect each time. The dashed line follows the first
             visible series. Resume to see the latest window of samples.
           </p>
@@ -346,7 +354,7 @@ export function ChartsShowcase() {
             <h3 className="ut-display" style={{ fontSize: "1.08rem", marginTop: 6 }}>
               Live Cluster Node Utilization &amp; SLA Arc Gauges
             </h3>
-            <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 4 }}>
               Fixed categories whose values fluctuate continuously in place, shifting tone automatically when
               crossing load thresholds.
             </p>
@@ -354,7 +362,11 @@ export function ChartsShowcase() {
           <button
             type="button"
             className="ut-btn"
-            style={{ minHeight: "var(--ut-touch-target, 30px)", padding: "4px 12px", fontSize: "0.78rem" }}
+            style={{
+              minHeight: "var(--ut-touch-target, 30px)",
+              padding: "4px 12px",
+              fontSize: "var(--ut-type-caption)",
+            }}
             onClick={() => setFleetPaused((p) => !p)}
           >
             <Swap stateKey={fleetPaused} labels={{ true: "Resume Fleet", false: "Pause Fleet" }} />
@@ -459,7 +471,7 @@ export function ChartsShowcase() {
             }}
           >
             <div>
-              <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Tiny Line · Idle FPS
               </div>
               <div className="ut-mono" style={{ fontSize: "1.2rem", fontWeight: 700 }}>
@@ -484,7 +496,7 @@ export function ChartsShowcase() {
             }}
           >
             <div>
-              <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Tiny Area · Contrast Pass
               </div>
               <div className="ut-mono" style={{ fontSize: "1.2rem", fontWeight: 700 }}>
@@ -509,7 +521,7 @@ export function ChartsShowcase() {
             }}
           >
             <div>
-              <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Tiny Column · Daily Builds
               </div>
               <div className="ut-mono" style={{ fontSize: "1.2rem", fontWeight: 700 }}>

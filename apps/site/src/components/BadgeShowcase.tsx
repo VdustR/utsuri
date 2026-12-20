@@ -38,7 +38,7 @@ export function BadgeShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Semantic Badges, Tags &amp; Avatars</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <code>Badge</code>, <code>Tag</code>, and <code>Avatar</code> primitives derived from OKLCH
             semantic tones.
           </p>
@@ -74,7 +74,7 @@ export function BadgeShowcase() {
             ))}
           </div>
           <Tooltip content="4 active maintainers on main">
-            <span className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               +4 maintainers
             </span>
           </Tooltip>
@@ -172,8 +172,8 @@ export function BadgeShowcase() {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Avatar>{m.initials}</Avatar>
                 <div>
-                  <strong style={{ fontSize: "0.9rem" }}>{m.name}</strong>
-                  <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+                  <strong style={{ fontSize: "var(--ut-type-body)" }}>{m.name}</strong>
+                  <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     {m.role}
                   </div>
                 </div>

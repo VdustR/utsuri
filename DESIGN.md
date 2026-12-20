@@ -50,6 +50,23 @@ The [base styles](packages/utsuri/src/css/base.css) and [component styles](packa
 
 The full stylesheet applies defaults to semantic HTML. The no-reset and Shadow DOM entries scope defaults to Utsuri components and content containers such as `.ut-prose` and `.ut-slide-frame`. Components own their line selection even when loaded without utilities. Dialog, drawer, and popover descriptions use `.ut-description` in React. A message (`.ut-msg-text` or `.ut-chat-bubble`) uses normal wrapping while `aria-busy="true"` and returns to `pretty` when the stream finishes. Only custom overrides need [utilities](packages/utsuri/src/css/utilities.css) such as `.ut-wrap-balance`, `.ut-wrap-pretty` or `.ut-wrap-auto` to the block that lays out the lines. Each wrapping utility permits emergency breaks inside long URLs and identifiers when wrapping is enabled. A color utility such as `.ut-muted` alone does not imply a text role.
 
+### Type roles for components
+
+[Carbon](https://carbondesignsystem.com/elements/typography/type-sets/) separates productive UI from expressive editorial content. [Radix Themes](https://www.radix-ui.com/themes/docs/theme/typography) evaluates size, leading and tracking together. Utsuri uses a small scale for repeated UI tasks. Keep the editorial display face for hierarchy and preserve each control's line box, including multiline labels and CJK fallback fonts.
+
+| Token | At the default 15px root | Choose it for |
+| --- | ---: | --- |
+| `--ut-type-caption` | 12px | Hints, errors, menu shortcuts and compact metadata |
+| `--ut-type-label` | 13px | Field labels, navigation, pagination and table cells |
+| `--ut-type-body` | 14px | Chat messages and tree rows |
+| `--ut-type-control` | 15px | Command input and popover headings |
+| `--ut-type-title` | 18px | Dialog titles and emphasized values |
+| `--ut-type-metric` | 23px | Primary numeric readouts |
+
+Prefer inherited text for controls that follow their host. When a distinct role is needed, reference the token directly. Keep compact metadata readable by shortening the label or allowing wrapping before reducing its size. The monospace utility scales with its parent but stops at the caption size. At the default root, two nested 84% reductions would otherwise turn a 13px label into 9.17px text.
+
+The catalog checks the computed size of rendered HTML text in every live demo in both desktop themes and at mobile width. The 0.8rem floor is a product decision. SVG chart labels use a separate coordinate system. Prose and slide canvases retain their own reading sizes. Review a role change with long labels, numeric readouts, keyboard focus and fallback fonts. Check line breaks, adjacent icon centers and clipping before replacing a visual reference.
+
 ## 3. Spatial Grid & Automatic Concentric Radii
 
 - **4px base grid**: `4, 8, 12, 16, 24, 32, 48px` (`--ut-space-1` .. `--ut-space-7`).

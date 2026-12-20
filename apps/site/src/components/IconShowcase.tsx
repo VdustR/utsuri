@@ -49,7 +49,7 @@ export function IconShowcase() {
           <h3 className="ut-display site-example-title">
             First-Party <code>utsuri</code> (Phosphor Core MIT)
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Generated directly from official <code>@phosphor-icons/core</code> SVG assets across{" "}
             <code>regular</code>, <code>bold</code>, <code>fill</code>, and <code>duotone</code> weights with
             zero third-party React wrapper bloat.
@@ -60,7 +60,7 @@ export function IconShowcase() {
           {(["sm", "md", "lg"] as const).map((sz) => (
             <div key={sz} className="site-row" style={{ gap: 8 }}>
               <Icon name={selectedName} size={sz} weight={iconWeight} />
-              <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }}>
+              <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 {sz}
               </span>
             </div>
@@ -73,7 +73,7 @@ export function IconShowcase() {
           <h3 className="ut-display site-example-title">
             Filter {ICON_NAMES.length} Built-In Icons &amp; Switch Weight
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Click any icon tile to inspect its React usage below.
           </p>
         </div>
@@ -130,7 +130,10 @@ export function IconShowcase() {
                 }}
               >
                 <Icon name={name} size="lg" weight={iconWeight} />
-                <span className="ut-mono ut-muted" style={{ fontSize: "0.68rem", textAlign: "center" }}>
+                <span
+                  className="ut-mono ut-muted"
+                  style={{ fontSize: "var(--ut-type-caption)", textAlign: "center" }}
+                >
                   {name}
                 </span>
               </Button>
@@ -149,7 +152,7 @@ export function IconShowcase() {
             <Icon name={selectedName} size="sm" weight={iconWeight} />
             Action with {selectedName}
           </Button>
-          <code className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <code className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {snippet}
           </code>
           <CopyButton label="Copy icon" value={snippet} />

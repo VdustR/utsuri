@@ -353,7 +353,7 @@ export function DataTable<TData>({
           <span
             role="status"
             className="ut-mono ut-muted"
-            style={{ fontSize: "0.78rem", lineHeight: "var(--ut-control-h)" }}
+            style={{ fontSize: "var(--ut-type-caption)", lineHeight: "var(--ut-control-h)" }}
           >
             <Swap reserve={[summary(data.length, pageCount)]}>{summary(totalFiltered, pageIndex + 1)}</Swap>
           </span>
@@ -367,7 +367,7 @@ export function DataTable<TData>({
           aria-label={text("actions")}
           data-empty={!selectedRows.length || undefined}
         >
-          <span style={{ fontSize: "0.84rem", fontWeight: 600 }}>
+          <span style={{ fontSize: "var(--ut-type-label)", fontWeight: 600 }}>
             <Swap reserve={[text("selected", data.length)]}>{text("selected", selectedRows.length)}</Swap>
           </span>
           <div

@@ -25,7 +25,7 @@ export function RadioGroupShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Spring-Animated Radio Group</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Selection dot scales in with Utsuri&apos;s spring curve (<code>--ut-ease-spring</code>) and roving
             arrow-key navigation.
           </p>
@@ -41,7 +41,7 @@ export function RadioGroupShowcase() {
             { value: "relaxed", label: "Relaxed — Long-form editorial reading" },
           ]}
         />
-        <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+        <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
           Selected: {density}
         </output>
       </section>
@@ -53,7 +53,7 @@ export function RadioGroupShowcase() {
               Cascading <code>Fieldset</code> Lock
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={locked} onCheckedChange={setLocked} aria-label="Lock polarity radio group" />
             <span>Lock</span>
           </label>
@@ -76,7 +76,7 @@ export function RadioGroupShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 480 }}>
         <div>
           <h3 className="ut-display site-example-title">Live Summary Panel + Confirmation Action</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Pairs <code>RadioGroup</code> with a live summary callout and inline feedback on submit.
           </p>
         </div>

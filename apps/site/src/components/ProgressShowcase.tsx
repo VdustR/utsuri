@@ -78,7 +78,7 @@ export function ProgressShowcase() {
               Zero-Layout-Shift Loading Skeleton (<code>Skeleton</code>)
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={loading} onCheckedChange={setLoading} aria-label="Toggle skeleton loading" />
             <span>Loading</span>
           </label>
@@ -100,7 +100,7 @@ export function ProgressShowcase() {
           <strong className="ut-display">
             <Skeleton loading={loading}>Rosé Pine Dawn</Skeleton>
           </strong>
-          <p className="ut-muted" style={{ fontSize: "0.84rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <Skeleton loading={loading}>
               Loaded 16 ANSI color slots and solved WCAG contrast pairs in 1.2ms.
             </Skeleton>

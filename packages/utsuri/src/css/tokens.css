@@ -6,6 +6,13 @@
     --ut-font-sans: "ChillDINGothic", "VP Industrial Gothic", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
     --ut-font-mono: "Victor Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
+    --ut-type-caption: 0.8rem;
+    --ut-type-label: 0.866667rem;
+    --ut-type-body: 0.933333rem;
+    --ut-type-control: 1rem;
+    --ut-type-title: 1.2rem;
+    --ut-type-metric: 1.533333rem;
+
     --ut-scroll-depth: 48px;
     --ut-scroll-blur: 12px;
     --ut-scroll-compact-depth: 24px;

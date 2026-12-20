@@ -181,15 +181,18 @@ export function SiteSearch() {
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <strong style={{ fontSize: "0.9rem" }}>{entry.title}</strong>
-                          <span className="ut-tag" style={{ fontSize: "0.68rem", padding: "1px 6px" }}>
+                          <strong style={{ fontSize: "var(--ut-type-body)" }}>{entry.title}</strong>
+                          <span
+                            className="ut-tag"
+                            style={{ fontSize: "var(--ut-type-caption)", padding: "1px 6px" }}
+                          >
                             {entry.section}
                           </span>
                         </div>
                         <span
                           className="ut-muted"
                           style={{
-                            fontSize: "0.78rem",
+                            fontSize: "var(--ut-type-caption)",
                             overflow: "hidden",
                             textOverflow: "ellipsis",
                             whiteSpace: "nowrap",
@@ -215,7 +218,7 @@ export function SiteSearch() {
               justifyContent: "space-between",
               alignItems: "center",
               padding: "8px 14px",
-              fontSize: "0.72rem",
+              fontSize: "var(--ut-type-caption)",
             }}
             className="ut-mono ut-muted ut-scroll-footer"
           >

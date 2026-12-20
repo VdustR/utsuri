@@ -17,7 +17,7 @@ export function BreadcrumbShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Semantic Hierarchy Trail</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Uses <code>&lt;nav aria-label=&quot;Breadcrumb&quot;&gt;</code> with{" "}
             <code>aria-current=&quot;page&quot;</code> on the terminal segment. This exact component powers
             Utsuri&apos;s doc headers.
@@ -38,7 +38,7 @@ export function BreadcrumbShowcase() {
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
             <h3 className="ut-display site-example-title">Simulated Repository File Explorer</h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
               Step up or drill down to see how the active trail updates cleanly without layout jitter.
             </p>
           </div>

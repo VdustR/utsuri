@@ -262,7 +262,7 @@ export function DropdownMenuShowcase() {
               },
             ]}
           />
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.82rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {status || "Select any menu action"}
           </output>
         </div>
@@ -329,7 +329,7 @@ export function DropdownMenuShowcase() {
             <h3 className="ut-display site-example-title">Move the pointer into a submenu</h3>
           </div>
           <div className="site-row" style={{ gap: 14 }}>
-            <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+            <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
               <Switch
                 aria-label="Enable Safe Triangle"
                 checked={safeTriangleEnabled}
@@ -337,7 +337,7 @@ export function DropdownMenuShowcase() {
               />
               <span>Safe Triangle</span>
             </label>
-            <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+            <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
               <Switch
                 aria-label="Visualize Safe Triangle Overlay"
                 checked={showTriangleOverlay}
@@ -348,7 +348,7 @@ export function DropdownMenuShowcase() {
           </div>
         </div>
 
-        <p className="ut-muted" style={{ fontSize: "0.84rem", margin: 0 }}>
+        <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
           Select <strong>Export Theme</strong> to open its submenu. On wide screens, move diagonally across
           sibling items toward the submenu. With <strong>Safe Triangle</strong> enabled, the triangle from
           your pointer to the submenu's near corners keeps the submenu open instead of snapping shut.
@@ -495,11 +495,11 @@ export function DropdownMenuShowcase() {
             </svg>
           )}
         </div>
-        <div className="ut-mono ut-muted" style={{ fontSize: "0.8rem", minBlockSize: "3lh" }}>
+        <div className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)", minBlockSize: "3lh" }}>
           {labStatus}
         </div>
 
-        <div className="ut-muted" style={{ fontSize: "0.78rem", lineHeight: 1.55 }}>
+        <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", lineHeight: 1.55 }}>
           <strong>References:</strong> Ben Kamens (2013), <em>Breaking down Amazon's mega dropdown</em> (
           <code>jQuery-menu-aim</code>) · Accot &amp; Zhai (1997, CHI), <em>Steering Law</em> · Floating UI{" "}
           <code>safePolygon()</code> · macOS Menu Manager.
@@ -557,7 +557,7 @@ export function DropdownMenuShowcase() {
                     type="button"
                     role="menuitem"
                     className="ut-menu-item"
-                    style={{ border: 0, width: "100%", fontSize: "0.83rem", padding: "4px 6px" }}
+                    style={{ border: 0, width: "100%", fontSize: "var(--ut-type-label)", padding: "4px 6px" }}
                     onClick={() => {
                       command.report(`Ran: ${cmd.label}`);
                       setVirtOpen(false);

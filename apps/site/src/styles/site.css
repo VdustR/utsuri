@@ -155,7 +155,7 @@ body {
 
 .site-search-kbd {
   font-family: var(--ut-font-mono);
-  font-size: 0.7rem;
+  font-size: var(--ut-type-caption);
   padding: 2px 6px;
   border-radius: var(--ut-radius-xs);
   border: 1px solid var(--ut-border);

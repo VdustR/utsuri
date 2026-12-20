@@ -20,7 +20,7 @@ export function TabsShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Continuous Light Plane Tabs</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Horizontal sibling of Utsuri's menu and sidebar navigation: shared pointer spotlight, vertical
             fade-to-edge seams on hover, and a gliding accent light wash with a 2px bottom horizon bar.
           </p>
@@ -57,7 +57,7 @@ export function TabsShowcase() {
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
             <h3 className="ut-display site-example-title">Programmatic Sync &amp; Next/Previous Controls</h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
               External buttons drive the same controlled <code>value</code>, triggering the morph indicator
               smoothly.
             </p>
@@ -112,7 +112,7 @@ export function TabsShowcase() {
           <h3 className="ut-display site-example-title">
             Multi-Panel Inspector (Charts + Controls + ColorPicker)
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Combine <code>Tabs</code> with <code>Sparkline</code>, <code>Switch</code>, <code>Slider</code>,
             and <code>ColorPicker</code> inside one cohesive surface.
           </p>
@@ -138,7 +138,7 @@ export function TabsShowcase() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <div>
                         <strong className="ut-display">Render Frame Budget</strong>
-                        <p className="ut-muted" style={{ fontSize: "0.8rem" }}>
+                        <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                           Median p50 frame time across 12 samples (ms)
                         </p>
                       </div>
@@ -164,7 +164,7 @@ export function TabsShowcase() {
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontSize: "0.86rem" }}>Studio Specular Grazing Rim</span>
+                      <span style={{ fontSize: "var(--ut-type-label)" }}>Studio Specular Grazing Rim</span>
                       <Switch
                         checked={opticsOn}
                         onCheckedChange={setOpticsOn}
@@ -224,7 +224,7 @@ export function TabsShowcase() {
       <section id="overflow-tabs" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Scrollable Tabs with Glass Edges</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Scroll to see the labels soften at each edge. The arrows keep their space and the focused tab
             stays readable.
           </p>

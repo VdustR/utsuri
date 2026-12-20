@@ -72,7 +72,7 @@ export function TimelineShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Semantic Vertical Timeline</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <code>Timeline</code> with vertical rail and aligned markers.
           </p>
         </div>
@@ -96,7 +96,7 @@ export function TimelineShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
         <div>
           <h3 className="ut-display site-example-title">Category Filter + Live Event Logger</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Combines <code>SegmentedControl</code> filtering with an inline <code>Input</code> composer that
             appends events live.
           </p>
@@ -141,12 +141,12 @@ export function TimelineShowcase() {
                 <strong>{ev.title}</strong>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span className="ut-tag">{ev.category}</span>
-                  <span className="ut-mono ut-muted" style={{ fontSize: "0.74rem" }}>
+                  <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     {ev.time}
                   </span>
                 </div>
               </div>
-              <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 2 }}>
+              <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 2 }}>
                 {ev.detail}
               </p>
             </TimelineItem>

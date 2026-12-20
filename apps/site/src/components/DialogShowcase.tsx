@@ -52,7 +52,7 @@ export function DialogShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Standard Modal Dialog</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Centered modal with translucent backdrop, scroll lock, <code>Escape</code> dismissal, and
             automatic focus restoration to the trigger.
           </p>
@@ -111,7 +111,7 @@ export function DialogShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Cancel-First Focus &amp; Inline Feedback</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <code>initialFocus=&quot;[data-cancel]&quot;</code> puts keyboard focus on <strong>Cancel</strong>{" "}
             so pressing <code>Enter</code> never triggers accidental deletion.
           </p>
@@ -139,7 +139,7 @@ export function DialogShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">TanStack Form Inside Dialog</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Combines <code>useForm</code> with <code>Input</code>, <code>Select</code>, and{" "}
             <code>Switch</code> inside a modal workflow.
           </p>
@@ -201,7 +201,7 @@ export function DialogShowcase() {
                       paddingTop: 4,
                     }}
                   >
-                    <span style={{ fontSize: "0.86rem" }}>Enable Audit Logging</span>
+                    <span style={{ fontSize: "var(--ut-type-label)" }}>Enable Audit Logging</span>
                     <Switch
                       checked={field.state.value}
                       onCheckedChange={field.handleChange}
@@ -212,7 +212,7 @@ export function DialogShowcase() {
               </form.Field>
             </div>
           </Dialog>
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {lastCreated}
           </output>
         </div>
@@ -221,7 +221,7 @@ export function DialogShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Nested Portal Overlays Inside Dialog</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Open <code>Select</code> or <code>ColorPicker</code> inside this dialog — both render in portals
             above the modal without manual <code>z-index</code> hacks.
           </p>
@@ -267,7 +267,7 @@ export function DialogShowcase() {
           >
             Reset Defaults
           </Button>
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {region} · {accent}
           </output>
         </div>

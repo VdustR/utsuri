@@ -1929,7 +1929,7 @@ export function ColorPicker({
         <label className="ut-color-picker-label" htmlFor={id}>
           <span>{label}</span>
           {meta && (
-            <span className="ut-mono" style={{ fontSize: "0.74rem", opacity: 0.8 }}>
+            <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)", opacity: 0.8 }}>
               {meta}
             </span>
           )}

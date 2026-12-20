@@ -10,6 +10,10 @@ Use Bun 1.5.0, Node 26 and Chrome. Run `bun install --frozen-lockfile` from the 
 
 For user-visible changes, run `bun run changeset` and choose a patch for utsuri. Keep the summary short and describe migration steps. Documentation-only changes need no changeset. Open a draft pull request with the checks you ran.
 
+## Reviewing typography
+
+Choose a [type role](DESIGN.md#type-roles-for-components) before adding a component size. Run `bun test packages/utsuri/test/typography.test.ts` for source checks. Build the package before the site and let `bun run pack:check` finish before starting a site build because packaging rebuilds the same output. Run `bun run site:verify` to catch inherited size reductions and keyboard obstructions. For a small-text failure, inspect the named element and its parents in the reported route. Fix the shared rule when multiple pages shrink the same content.
+
 ## Beta iterations
 
 The package stays on the 0.0.1 beta line. The first snapshot is in [the changelog](packages/utsuri/CHANGELOG.md). Run the **Prepare beta** workflow on main after merging pending patch changesets. It prepares a version branch and links to the pull request form. Opening the pull request manually starts normal CI. Locally, use `bun run beta` on a new branch for the same version change.

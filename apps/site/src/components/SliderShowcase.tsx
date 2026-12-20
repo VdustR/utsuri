@@ -17,7 +17,7 @@ export function SliderShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div>
           <h3 className="ut-display site-example-title">Continuous Range Slider</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Full keyboard support (<code>ArrowLeft</code> / <code>ArrowRight</code> / <code>Home</code> /{" "}
             <code>End</code>) with tabular value readout.
           </p>
@@ -33,7 +33,7 @@ export function SliderShowcase() {
               Discrete Step Increments + <code>Fieldset</code>
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={locked} onCheckedChange={setLocked} aria-label="Lock slider" />
             <span>Lock</span>
           </label>
@@ -47,7 +47,7 @@ export function SliderShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 540 }}>
         <div>
           <h3 className="ut-display site-example-title">Multi-Slider Controls Driving Live Geometry</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Adjust corner radius, border emphasis, and inner padding in real time, then save or reset.
           </p>
         </div>
@@ -99,7 +99,7 @@ export function SliderShowcase() {
             }}
           >
             <strong className="ut-display">Live Preview Frame</strong>
-            <p className="ut-mono ut-muted" style={{ fontSize: "0.78rem", marginTop: 4 }}>
+            <p className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)", marginTop: 4 }}>
               radius: {blur}px · accent-mix: {borderMix}% · padding: {pad}px
             </p>
           </div>

@@ -61,7 +61,7 @@ export function FormShowcase() {
           <h3 className="ut-display site-example-title">
             Inline Field Validation (<code>useForm</code>)
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Real-time validation via <code>@tanstack/react-form</code> with accessible{" "}
             <code>aria-invalid</code> and <code>role=&quot;alert&quot;</code> messaging.
           </p>
@@ -122,7 +122,7 @@ export function FormShowcase() {
           <h3 className="ut-display site-example-title">
             <code>Fieldset</code> Read-Only Mode + Multi-Control Composition
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Combines <code>Input</code>, <code>Select</code>, <code>Slider</code>, <code>ColorPicker</code>,
             and <code>Checkbox</code> under one Ant Design-style cascading <code>Fieldset</code>.
           </p>
@@ -140,7 +140,7 @@ export function FormShowcase() {
         >
           <span>
             <strong>Lock Entire Form</strong>
-            <span className="ut-muted" style={{ display: "block", fontSize: "0.78rem" }}>
+            <span className="ut-muted" style={{ display: "block", fontSize: "var(--ut-type-caption)" }}>
               Propagates <code>disabled</code> via <code>DisabledContext</code>; local{" "}
               <code>disabled=&#123;false&#125;</code> overrides stay active.
             </span>

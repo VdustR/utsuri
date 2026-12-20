@@ -42,7 +42,7 @@ export function SegmentedControlShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Single-Selection Morph Capsule</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Best for 2–4 mutually exclusive view modes where every option stays visible at a glance.
           </p>
         </div>
@@ -58,7 +58,7 @@ export function SegmentedControlShowcase() {
               { value: "stage", label: "Stage" },
             ]}
           />
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             mode: {surfaceMode}
           </output>
         </div>
@@ -67,7 +67,7 @@ export function SegmentedControlShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Instant Preview Feedback</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Switching density updates the preview card padding immediately with zero layout jank on the
             control itself.
           </p>
@@ -94,7 +94,7 @@ export function SegmentedControlShowcase() {
             }}
           >
             <strong className="ut-display">Density: {density}</strong>
-            <p className="ut-muted" style={{ fontSize: "0.82rem", marginTop: 4 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", marginTop: 4 }}>
               Internal container padding is <code>{padMap[density]}px</code>.
             </p>
           </div>
@@ -106,7 +106,7 @@ export function SegmentedControlShowcase() {
           <h3 className="ut-display site-example-title">
             Timeframe Switcher + Cluster Select + OKLCH Bar Chart
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Pairs <code>SegmentedControl</code> with <code>Select</code> and <code>Button</code> in a single{" "}
             <code>.ut-toolbar</code> driving live chart data.
           </p>

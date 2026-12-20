@@ -86,7 +86,7 @@ export function VirtualListShowcase() {
                   alignItems: "center",
                   gap: 12,
                   width: "100%",
-                  fontSize: "0.85rem",
+                  fontSize: "var(--ut-type-label)",
                 }}
               >
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minInlineSize: 0 }}>
@@ -120,12 +120,12 @@ export function VirtualListShowcase() {
             renderItem={(item) => (
               <div style={{ display: "flex", flexDirection: "column", gap: 4, width: "100%" }}>
                 <div className="site-row" style={{ justifyContent: "space-between" }}>
-                  <strong style={{ fontSize: "0.84rem" }}>{item.author}</strong>
-                  <span className="ut-mono ut-muted" style={{ fontSize: "0.74rem" }}>
+                  <strong style={{ fontSize: "var(--ut-type-label)" }}>{item.author}</strong>
+                  <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     #{item.id}
                   </span>
                 </div>
-                <p className="ut-muted" style={{ fontSize: "0.84rem", margin: 0 }}>
+                <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
                   {item.body}
                 </p>
               </div>
@@ -170,8 +170,8 @@ export function VirtualListShowcase() {
                   }}
                 />
                 <div>
-                  <div style={{ fontSize: "0.82rem", fontWeight: 600 }}>{card.title}</div>
-                  <div className="ut-mono ut-muted" style={{ fontSize: "0.72rem" }}>
+                  <div style={{ fontSize: "var(--ut-type-caption)", fontWeight: 600 }}>{card.title}</div>
+                  <div className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     H {card.hue}°
                   </div>
                 </div>
@@ -186,7 +186,7 @@ export function VirtualListShowcase() {
           <h3 className="ut-display site-example-title">
             Filter 10,000 options with <code>VirtualList</code>
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 4 }}>
             This custom picker combines a search field and a virtual list inside a popover. Use Combobox for a
             standard filterable list.
           </p>
@@ -226,7 +226,10 @@ export function VirtualListShowcase() {
                 autoFocus
               />
               {filteredOptions.length === 0 ? (
-                <div className="ut-muted" style={{ padding: 14, textAlign: "center", fontSize: "0.84rem" }}>
+                <div
+                  className="ut-muted"
+                  style={{ padding: 14, textAlign: "center", fontSize: "var(--ut-type-label)" }}
+                >
                   No matching options
                 </div>
               ) : (
@@ -254,7 +257,7 @@ export function VirtualListShowcase() {
                           background: isSelected ? "var(--ut-accent-soft)" : undefined,
                           color: "var(--ut-text)",
                           font: "inherit",
-                          fontSize: "0.84rem",
+                          fontSize: "var(--ut-type-label)",
                           padding: "4px 6px",
                         }}
                         onClick={() => {

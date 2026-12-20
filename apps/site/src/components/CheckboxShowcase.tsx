@@ -31,7 +31,7 @@ export function CheckboxShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Single Boolean Checkbox</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Crisp Phosphor check glyph, global hover/active/focus-visible timing, and accessible label
             wrapping.
           </p>
@@ -49,7 +49,7 @@ export function CheckboxShowcase() {
             disabled
             label="Disabled checked (read-only invariant)"
           />
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             followOs: {String(followOs)}
           </output>
         </div>
@@ -59,7 +59,7 @@ export function CheckboxShowcase() {
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
             <h3 className="ut-display site-example-title">Multi-Select Permission Matrix</h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
               Master toggle coordinates partial vs. full selection state across child checkboxes.
             </p>
           </div>
@@ -121,7 +121,7 @@ export function CheckboxShowcase() {
               Cascading <code>Fieldset</code> Lock
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={locked} onCheckedChange={setLocked} aria-label="Lock notification checkboxes" />
             <span>Lock Group</span>
           </label>

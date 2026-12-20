@@ -88,7 +88,11 @@ export function InputShowcase() {
               type="button"
               className="ut-btn"
               data-variant="ghost"
-              style={{ minHeight: "var(--ut-touch-target, 28px)", padding: "0 10px", fontSize: "0.78rem" }}
+              style={{
+                minHeight: "var(--ut-touch-target, 28px)",
+                padding: "0 10px",
+                fontSize: "var(--ut-type-caption)",
+              }}
               onClick={() => setShowSecret((s) => !s)}
             >
               <Swap stateKey={showSecret} labels={{ true: "Hide", false: "Reveal" }} />
@@ -104,7 +108,7 @@ export function InputShowcase() {
               Live Character Counter + <code>aria-invalid</code> + <code>Fieldset</code>
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
             <Switch aria-label="Lock textarea" checked={locked} onCheckedChange={setLocked} />
             <span>Lock</span>
           </label>
@@ -119,7 +123,7 @@ export function InputShowcase() {
               <span
                 className="ut-mono"
                 style={{
-                  fontSize: "0.74rem",
+                  fontSize: "var(--ut-type-caption)",
                   color: bioTooLong ? "var(--ut-danger)" : "var(--ut-text-subtle)",
                 }}
               >

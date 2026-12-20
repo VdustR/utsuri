@@ -36,7 +36,7 @@ export function PaginationShowcase() {
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
           <h3 className="ut-display site-example-title">Standard Page Navigation</h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Choose a page or move one page at a time. In narrow views, type a page number and press Enter.
           </p>
         </div>
@@ -49,7 +49,7 @@ export function PaginationShowcase() {
           <h3 className="ut-display site-example-title">
             Live Sliced Feed + <code>Select</code> Page Size
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Changing page size recalculates <code>totalPages</code> and clamps the active page cleanly without
             out-of-range states.
           </p>
@@ -73,11 +73,11 @@ export function PaginationShowcase() {
                   alignItems: "center",
                   padding: "10px 14px",
                   borderTop: idx > 0 ? "1px solid var(--ut-border)" : undefined,
-                  fontSize: "0.86rem",
+                  fontSize: "var(--ut-type-label)",
                 }}
               >
                 <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                  <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }}>
+                  <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     {item.id}
                   </span>
                   <span>{item.title}</span>
@@ -98,7 +98,7 @@ export function PaginationShowcase() {
             }}
           >
             <div className="site-row" style={{ alignItems: "center", gap: 10 }}>
-              <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }}>
+              <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Showing {(safePage - 1) * sizeNum + 1}–{Math.min(safePage * sizeNum, ALL_RECORDS.length)} of{" "}
                 {ALL_RECORDS.length}
               </span>

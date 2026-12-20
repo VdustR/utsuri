@@ -42,7 +42,7 @@ export function CodeBlock({ code, lang = "typescript", filename, compact = false
             alignItems: "center",
             padding: "6px 10px",
             borderBottom: "1px solid var(--ut-border)",
-            fontSize: "0.72rem",
+            fontSize: "var(--ut-type-caption)",
           }}
           className="ut-mono ut-muted"
         >
@@ -57,7 +57,7 @@ export function CodeBlock({ code, lang = "typescript", filename, compact = false
           style={{
             padding: compact ? "8px 10px" : "12px 14px",
             overflowX: "auto",
-            fontSize: compact ? "0.78rem" : "0.8rem",
+            fontSize: "var(--ut-type-caption)",
             lineHeight: 1.55,
           }}
           dangerouslySetInnerHTML={{ __html: html }}
@@ -69,7 +69,7 @@ export function CodeBlock({ code, lang = "typescript", filename, compact = false
             margin: 0,
             padding: compact ? "8px 10px" : "12px 14px",
             overflowX: "auto",
-            fontSize: compact ? "0.78rem" : "0.8rem",
+            fontSize: "var(--ut-type-caption)",
             lineHeight: 1.55,
           }}
         >

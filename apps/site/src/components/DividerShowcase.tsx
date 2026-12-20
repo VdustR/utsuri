@@ -11,15 +11,15 @@ export function DividerShowcase() {
           <h3 className="ut-display site-example-title">Solid, Dashed &amp; Optical Fade Hairlines</h3>
         </div>
         <div className="ut-card" style={{ background: "var(--ut-canvas)" }}>
-          <div className="ut-muted" style={{ fontSize: "0.84rem" }}>
+          <div className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Solid hairline (default)
           </div>
           <Divider />
-          <div className="ut-muted" style={{ fontSize: "0.84rem" }}>
+          <div className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Dashed hairline (<code>variant="dashed"</code>)
           </div>
           <Divider variant="dashed" />
-          <div className="ut-muted" style={{ fontSize: "0.84rem" }}>
+          <div className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Optical fade-to-edge (<code>variant="fade"</code>)
           </div>
           <Divider variant="fade" />
@@ -62,7 +62,7 @@ export function DividerShowcase() {
             <Icon name="download-simple" size="sm" /> Export
           </Link>
           <Divider orientation="vertical" variant="dashed" />
-          <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }}>
+          <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {metadata}
           </span>
           <Divider orientation="vertical" variant="fade" />

@@ -61,7 +61,7 @@
   .ut-mono {
     text-wrap-style: auto;
     font-family: var(--ut-font-mono);
-    font-size: 0.84em;
+    font-size: max(var(--ut-type-caption), 0.84em);
     font-variant-numeric: tabular-nums;
   }
 

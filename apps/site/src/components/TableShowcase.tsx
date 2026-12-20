@@ -291,7 +291,7 @@ export function TableShowcase() {
           <div>
             <h3 className="ut-display site-example-title">Semantic Table</h3>
           </div>
-          <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
+          <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             React · Static rows
           </span>
         </div>
@@ -307,7 +307,7 @@ export function TableShowcase() {
             </h3>
           </div>
           <div className="site-row" style={{ gap: 12, minWidth: 0, maxWidth: "100%" }}>
-            <div style={{ width: "min(276px, 100%)", fontSize: "0.875rem" }}>
+            <div style={{ width: "min(276px, 100%)", fontSize: "var(--ut-type-label)" }}>
               <SegmentedControl<TableDensity>
                 aria-label="Table density"
                 value={density}
@@ -319,7 +319,7 @@ export function TableShowcase() {
                 ]}
               />
             </div>
-            <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+            <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
               <Switch aria-label="Toggle striped rows" checked={striped} onCheckedChange={setStriped} />
               <span>Striped</span>
             </label>
@@ -365,7 +365,7 @@ export function TableShowcase() {
                         style={{
                           padding: "4px 8px",
                           minHeight: "var(--ut-touch-target, 28px)",
-                          fontSize: "0.8rem",
+                          fontSize: "var(--ut-type-caption)",
                         }}
                         onClick={(event) => {
                           returnTarget.current = event.currentTarget;
@@ -484,7 +484,7 @@ export function TableShowcase() {
               <StatusBadge status={inspectedRow.status} />
             </div>
             <div className="ut-card" style={{ background: "var(--ut-canvas)" }}>
-              <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 p95 Latency
               </div>
               <div className="ut-mono" style={{ fontSize: "1.25rem", fontWeight: 700 }}>
@@ -492,7 +492,7 @@ export function TableShowcase() {
               </div>
             </div>
             <div className="ut-card" style={{ background: "var(--ut-canvas)" }}>
-              <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Throughput
               </div>
               <div className="ut-mono" style={{ fontSize: "1.25rem", fontWeight: 700 }}>
