@@ -112,6 +112,7 @@ export const messages = {
     ar: "رمز اللون السداسي",
   },
   choose: { en: "Select #", zh: "選擇 #", ja: "# を選択", de: "# auswählen", ar: "اختيار #" },
+  numberField: { en: "Number field", zh: "數字欄位", ja: "数値入力欄", de: "Zahlenfeld", ar: "حقل رقمي" },
   decrease: { en: "Decrease #", zh: "減少#", ja: "#を減らす", de: "# verringern", ar: "تقليل #" },
   increase: { en: "Increase #", zh: "增加#", ja: "#を増やす", de: "# erhöhen", ar: "زيادة #" },
   of: { en: "# of @", zh: "第 # 位，共 @ 位", ja: "全 @ 桁中 # 桁目", de: "# von @", ar: "# من @" },

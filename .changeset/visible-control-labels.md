@@ -19,3 +19,5 @@ Set the optional Checkbox prop `indeterminate` to show a partial selection. Keep
 Let toolbar groups shrink to the available width before their controls wrap on narrow screens.
 
 Use the subtle text color for field placeholders at full opacity. Show hover feedback on partial and checked checkboxes.
+
+Include the first position in multi-cell verification code labels. Localize the number field role description alongside its step buttons.

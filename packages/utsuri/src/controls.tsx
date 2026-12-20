@@ -124,7 +124,7 @@ export function NumberField({ label, disabled, ...props }: NumberFieldProps) {
         <Numeric.Decrement className="ut-btn" aria-label={text("decrease", label)}>
           −
         </Numeric.Decrement>
-        <Numeric.Input className="ut-input" />
+        <Numeric.Input className="ut-input" aria-roledescription={text("numberField")} />
         <Numeric.Increment className="ut-btn" aria-label={text("increase", label)}>
           +
         </Numeric.Increment>
@@ -149,15 +149,24 @@ export type OTPFieldProps = Labeled &
 export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProps) {
   const { text } = useI18n();
   const id = useId();
+  const labelId = useId();
+  const firstId = useId();
+  const cellName = (position: number) => `${label}, ${text("of", position, length)}`;
   const inactive = useDisabled(disabled);
   if (!Number.isSafeInteger(length) || length < 1) throw new RangeError("Expected a positive code length.");
   return (
     <div className="ut-field">
-      <label htmlFor={id} className="ut-field-label">
+      <label htmlFor={id} id={labelId} className="ut-field-label">
         {label}
       </label>
+      {length > 1 && (
+        <span hidden id={firstId}>
+          {cellName(1)}
+        </span>
+      )}
       <OTP.Root
         {...props}
+        aria-labelledby={labelId}
         className="ut-otp"
         id={id}
         length={length}
@@ -169,7 +178,8 @@ export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProp
             key={i}
             className="ut-input"
             data-agent-secret=""
-            aria-label={i ? `${label}, ${text("of", i + 1, length)}` : undefined}
+            aria-labelledby={i === 0 && length > 1 ? firstId : undefined}
+            aria-label={i ? cellName(i + 1) : undefined}
           />
         ))}
       </OTP.Root>

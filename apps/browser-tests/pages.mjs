@@ -82,6 +82,35 @@ try {
   await demo.getByRole("button", { name: "Search", exact: true }).click();
   await demo.getByText("No matches. Try another term or scope.").waitFor();
   assert.equal(await match.count(), 0);
+  assert((await page.goto(url + "components/otp-field/")).ok());
+  const cells = demo
+    .getByRole("group", { name: "Sample verification code", exact: true })
+    .getByRole("textbox");
+  await cells.first().click();
+  await page.keyboard.type("12");
+  for (const [lang, first, third] of [
+    ["en-US", "1 of 6", "3 of 6"],
+    ["zh-TW", "第 1 位，共 6 位", "第 3 位，共 6 位"],
+    ["ja-JP", "全 6 桁中 1 桁目", "全 6 桁中 3 桁目"],
+    ["de-DE", "1 von 6", "3 von 6"],
+    ["ar-EG", "١ من ٦", "٣ من ٦"],
+  ]) {
+    await page.evaluate((tag) => {
+      document.documentElement.lang = tag;
+    }, lang);
+    for (const [index, position] of [
+      [0, first],
+      [2, third],
+    ]) {
+      await cells
+        .nth(index)
+        .and(demo.getByRole("textbox", { name: "Sample verification code, " + position, exact: true }))
+        .waitFor({ timeout: 4000 });
+    }
+    assert(await cells.nth(2).evaluate((el) => el === document.activeElement));
+    assert.equal(await cells.first().inputValue(), "1");
+    assert.equal(await cells.nth(1).inputValue(), "2");
+  }
   assert.deepEqual(errors, []);
   console.log(name, "passed", url);
 } finally {
