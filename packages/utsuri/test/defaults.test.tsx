@@ -87,3 +87,11 @@ function _invalidChoices() {
   // @ts-expect-error Combobox always supports filtering.
   <Combobox label="City" options={options} searchable={false} />;
 }
+
+test("a disabled partial selection exposes its mixed state before hydration", () => {
+  const html = renderToStaticMarkup(<Checkbox label="Select all" indeterminate disabled />);
+  expect(html).toContain('aria-checked="mixed"');
+  expect(html).toContain('aria-disabled="true"');
+  expect(html).toContain('aria-label="Select all"');
+  expect(html).toContain("ut-checkbox-indicator");
+});

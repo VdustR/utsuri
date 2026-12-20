@@ -2147,7 +2147,8 @@
       background: var(--ut-canvas);
 
       &[data-state="checked"],
-      &[aria-checked="true"] {
+      &[aria-checked="true"],
+      &[aria-checked="mixed"] {
         background: var(--ut-accent);
         border-color: transparent;
         color: var(--ut-on-accent);
@@ -4879,6 +4880,7 @@
     .ut-tab[aria-selected="true"],
     .ut-segmented-item[aria-checked="true"],
     .ut-pagination-btn[aria-current="page"] {
+      forced-color-adjust: none;
       background: Highlight !important;
       color: HighlightText !important;
       border-color: Highlight !important;
@@ -4887,6 +4889,11 @@
         outline: 2px dashed HighlightText;
         outline-offset: -3px;
       }
+    }
+
+    :is(.ut-switch, .ut-checkbox):is([aria-checked="true"], [aria-checked="mixed"]):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
     }
 
     .ut-switch-thumb,

@@ -208,6 +208,26 @@ export async function verifyControl(page: Page, slug: string) {
         await page.mouse.up();
       }
       assert.equal(await toggle.getAttribute("aria-checked"), before);
+      if (slug === "checkbox") {
+        const parent = demo.getByRole("checkbox", { name: "Select all permissions" });
+        const selected = demo
+          .locator("section")
+          .filter({ has: page.getByRole("checkbox", { name: "Select all permissions" }) })
+          .getByRole("checkbox", { checked: true });
+        assert.equal(await parent.getAttribute("aria-checked"), "mixed");
+        const mark = parent.locator("svg > g");
+        const dash = await mark.innerHTML();
+        await parent.press("Space");
+        assert.equal(await parent.getAttribute("aria-checked"), "true");
+        assert.notEqual(await mark.innerHTML(), dash);
+        assert.equal(await selected.count(), 5);
+        await parent.press("Space");
+        assert.equal(await parent.getAttribute("aria-checked"), "false");
+        assert.equal(await selected.count(), 0);
+        await demo.getByRole("checkbox", { name: "Read OKLCH tokens & presets" }).click();
+        assert.equal(await parent.getAttribute("aria-checked"), "mixed");
+        assert.equal(await mark.innerHTML(), dash);
+      }
       break;
     }
     case "slider": {
@@ -952,7 +972,11 @@ export async function auditForcedColors(page: Page) {
       if (el.matches(":disabled, [aria-disabled=true], [data-disabled]")) {
         if (style.outlineStyle === "none")
           failures.add("missing disabled selection outline: " + el.className);
-      } else if (style.backgroundColor !== backgroundColor || style.color !== color) {
+      } else if (
+        style.backgroundColor !== backgroundColor ||
+        style.color !== color ||
+        style.forcedColorAdjust !== "none"
+      ) {
         failures.add("missing system selection colors: " + el.className);
       }
     }

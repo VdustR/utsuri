@@ -501,10 +501,14 @@ export function Example() {
     name: "Checkbox",
     category: "data-entry",
     optics: "none",
-    summary:
-      "Accessible boolean or multi-select toggle with crisp checkmark indicator and keyboard Space activation.",
+    summary: "Select individual options or show a partial selection with a dash. Press Space to toggle.",
     variants: [
       { name: "checked / unchecked", usage: "Standard boolean preference or multi-option form item." },
+      {
+        name: "indeterminate",
+        usage:
+          "Set indeterminate when some options are selected. Keep checked true only when all are selected. Update both from the selected options.",
+      },
     ],
     useCases: {
       whenToUse: ["Multi-select lists or settings that take effect upon form submission."],

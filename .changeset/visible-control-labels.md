@@ -13,3 +13,5 @@ Use a single border on elevated surfaces and a solid modal backdrop with reduced
 Keep the layout size of progress and meter fills and switch thumbs fixed during updates. Move the loading highlight in the reading direction and stop it under reduced motion or forced colors.
 
 Use system colors for selected controls and visible loading placeholders in forced colors.
+
+Set the optional Checkbox prop `indeterminate` to show a partial selection. Keep deriving `checked` from whether all items are selected. The change callback still receives a boolean.

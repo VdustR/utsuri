@@ -85,6 +85,7 @@ export function CheckboxShowcase() {
         >
           <Checkbox
             checked={allSelected}
+            indeterminate={someSelected}
             onCheckedChange={(checked) => setSelected(checked ? PERMISSIONS.map((p) => p.id) : [])}
             label="Select all permissions"
           />

@@ -1041,6 +1041,7 @@ export function Switch({
 export type CheckboxProps = AgentAttributes &
   CheckedProps & {
     name?: string;
+    indeterminate?: boolean;
     disabled?: boolean;
     label: string;
   };
@@ -1048,6 +1049,7 @@ export type CheckboxProps = AgentAttributes &
 export function Checkbox({
   name,
   checked: controlled,
+  indeterminate,
   defaultChecked,
   onCheckedChange: notify,
   disabled,
@@ -1075,13 +1077,14 @@ export function Checkbox({
         className="ut-checkbox"
         name={name}
         checked={checked}
+        indeterminate={indeterminate}
         disabled={isDisabled}
         onCheckedChange={(next) => onCheckedChange(next === true)}
         aria-label={label}
         {...agentAttrs}
       >
         <BaseCheckbox.Indicator className="ut-checkbox-indicator">
-          <Icon name="check" size="sm" weight="bold" />
+          <Icon name={indeterminate ? "minus" : "check"} size="sm" weight="bold" />
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
       <span>{label}</span>

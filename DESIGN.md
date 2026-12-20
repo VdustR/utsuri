@@ -180,7 +180,7 @@ Run the state contract, availability and token tests, the browser CSS audit and 
 
 ### System colors
 
-In [forced colors](https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties), let the browser adapt control colors. Use Highlight and HighlightText together for selection. Keep focus separate from selection and use GrayText for disabled marks. Give empty loading placeholders an inset dashed outline. The catalog compares rendered state colors to the browser’s system palette in both polarities.
+In [forced colors](https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties), let the browser adapt control colors. Use Highlight and HighlightText together for selection. Where the control supplies both system colors, prevent the browser from drawing a text backplate over the selected background. Check the painted label as well as computed colors. Keep focus separate from selection and use GrayText for disabled marks. Give empty loading placeholders an inset dashed outline. The catalog compares rendered state colors to the browser’s system palette in both polarities.
 
 ## 5. Color System (`.itermcolors` → OKLCH)
 
