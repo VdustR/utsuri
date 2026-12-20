@@ -269,6 +269,12 @@ Utsuri's transition architecture is grounded in HCI and perceptual psychology re
 | **Modal / Portal** | Dialog, Drawer, Command Palette | Enter or settle token | Glide or exit token | Preserve focus and allow reversal. |
 | **Reorder and navigation** | Toast and upload queues, menu highlight, theme | 220 ms displacement, 170 ms glide, 360 ms theme | Interrupt at current position | Use local translation for keyed rows and View Transitions for the theme. |
 
+### Motion review
+
+Progress and Meter translate a full-width fill inside the track. Base UI supplies the percentage for both components. The fill starts at inline start, including when the writing direction changes. Switch stretches the thumb toward the opposite end on press without resizing its layout box. Skeleton moves a single highlight inside its bounds and stays still under reduced motion or forced colors.
+
+The catalog checks transitions on demo elements and their generated content. Name the properties, start without a delay and finish within 260ms. Rolling digits have 420ms to settle. Only loading highlights, live indicators and carets may loop. Reduced motion stops these loops and removes visible transitions. Test a reversal before the first transition finishes and check the final position against the accessible value.
+
 ## 7. Resilience, Shadow DOM & Accessibility
 
 - **Optional Reset & Host Coexistence**: `utsuri/styles.css` (full) and `utsuri/no-reset.css` (host-safe for Tailwind / legacy apps). Base element rules use zero-specificity `:where(...)`; components carry self-sufficient `box-sizing: border-box` and `font: inherit`.

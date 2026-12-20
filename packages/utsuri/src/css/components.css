@@ -2024,11 +2024,12 @@
       }
 
       &:active .ut-switch-thumb {
-        width: 22px;
+        transform: translateX(calc(2px * var(--_travel))) scaleX(calc(22 / 18));
+        transition: transform var(--ut-dur-press) var(--ut-ease-out);
       }
 
       &:is([data-state="checked"], [aria-checked="true"]):active .ut-switch-thumb {
-        transform: translateX(calc(14px * var(--_travel)));
+        transform: translateX(calc(16px * var(--_travel))) scaleX(calc(22 / 18));
       }
     }
 
@@ -2060,9 +2061,7 @@
     height: 18px;
     border-radius: 9999px;
     transform: translateX(0);
-    transition:
-      transform var(--ut-dur-enter) var(--ut-ease-spring),
-      width var(--ut-dur-press) var(--ut-ease-out);
+    transition: transform var(--ut-dur-enter) var(--ut-ease-spring);
   }
 
   /* Toast Queue */
@@ -2915,20 +2914,28 @@
   /* Skeleton (respects prefers-reduced-motion) */
   .ut-skeleton {
     display: block;
+    position: relative;
+    overflow: clip;
     border-radius: var(--ut-radius-sm);
-    background: linear-gradient(
-      90deg,
-      var(--ut-surface-sunken) 25%,
-      var(--ut-surface-raised) 50%,
-      var(--ut-surface-sunken) 75%
-    );
-    background-size: 200% 100%;
-    animation: ut-skeleton-shimmer 1.6s ease-in-out infinite;
+    background: var(--ut-surface-sunken);
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ut-skeleton::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--ut-surface-raised), transparent);
+      animation: ut-skeleton-shimmer 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .ut-skeleton:dir(rtl)::after { animation-direction: reverse; }
   }
 
   @keyframes ut-skeleton-shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
   }
 
   /* Progress */
@@ -2960,10 +2967,12 @@
 
   .ut-progress-indicator {
     height: 100%;
-    width: var(--progress-percent, 0%);
+    width: 100%;
     border-radius: inherit;
     background: var(--ut-accent);
-    transition: width var(--ut-dur-enter) var(--ut-ease-out);
+    transform: translateX(calc(var(--ut-fill, 0%) - 100%));
+    transition: transform var(--ut-dur-enter) var(--ut-ease-out);
+    &:dir(rtl) { transform: translateX(calc(100% - var(--ut-fill, 0%))); }
   }
 
   /* Slider (Mutually-Exclusive State Branches) */
@@ -4560,7 +4569,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ut-skeleton,
     .ut-live-dot[data-live="true"] {
       animation: none;
     }

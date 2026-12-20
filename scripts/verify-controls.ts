@@ -193,7 +193,18 @@ export async function verifyControl(page: Page, slug: string) {
       const before = await toggle.getAttribute("aria-checked");
       await toggle.press("Space");
       assert.equal(await toggle.getAttribute("aria-checked"), String(before !== "true"));
-      await toggle.click();
+      await toggle.hover();
+      await page.mouse.down();
+      try {
+        const thumb = await toggle.locator(".ut-switch-thumb").evaluate(async (el) => {
+          await Promise.all(el.getAnimations().map((animation) => animation.finished));
+          return { width: el.clientWidth, pressed: el.getBoundingClientRect().width };
+        });
+        assert.equal(thumb.width, 18);
+        assert.ok(Math.abs(thumb.pressed - 22) < 0.1);
+      } finally {
+        await page.mouse.up();
+      }
       assert.equal(await toggle.getAttribute("aria-checked"), before);
       break;
     }
@@ -259,6 +270,7 @@ export async function verifyControl(page: Page, slug: string) {
       assert.equal(await bar.getAttribute("aria-valuenow"), "100");
       await button("-20%").press("Enter");
       assert.equal(await bar.getAttribute("aria-valuenow"), "80");
+      await verifyFill(bar);
       break;
     }
     case "dropdown-menu": {
@@ -791,6 +803,7 @@ export async function verifyControl(page: Page, slug: string) {
     case "meter":
       await button("Increase Used space (GB)").click();
       assert.equal(await demo.getByRole("meter").getAttribute("aria-valuenow"), "63");
+      await verifyFill(demo.getByRole("meter"));
       break;
     case "navigation-menu":
       await button("Foundations").press("Enter");
@@ -881,5 +894,37 @@ export async function verifyControl(page: Page, slug: string) {
       break;
     default:
       throw new Error("Missing interaction review for " + slug);
+  }
+}
+
+async function verifyFill(bar: Locator) {
+  const original = await bar.getAttribute("dir");
+  try {
+    for (const direction of ["ltr", "rtl"]) {
+      const result = await bar.evaluate(async (root, dir) => {
+        root.setAttribute("dir", dir);
+        const fill = root.querySelector(".ut-progress-indicator")!;
+        await Promise.all(fill.getAnimations().map((animation) => animation.finished));
+        const track = fill.parentElement!;
+        const rect = fill.getBoundingClientRect();
+        const min = Number(root.getAttribute("aria-valuemin"));
+        const max = Number(root.getAttribute("aria-valuemax") ?? 100);
+        const value = Number(root.getAttribute("aria-valuenow"));
+        const sign = getComputedStyle(root).direction === "rtl" ? 1 : -1;
+        return {
+          width: rect.width,
+          track: track.clientWidth,
+          offset: rect.left - track.getBoundingClientRect().left - track.clientLeft,
+          expected: (sign * track.clientWidth * (max - value)) / (max - min),
+        };
+      }, direction);
+      assert.ok(result.width > 0 && Math.abs(result.width - result.track) < 1, JSON.stringify(result));
+      assert.ok(Math.abs(result.offset - result.expected) < 1, JSON.stringify(result));
+    }
+  } finally {
+    await bar.evaluate((root, dir) => {
+      if (dir === null) root.removeAttribute("dir");
+      else root.setAttribute("dir", dir);
+    }, original);
   }
 }

@@ -41,7 +41,7 @@ export {
   type FileDropZoneProps,
   type UploadQueueHandle,
 } from "./entry.js";
-export * from "./progress.js";
+export { Progress, type ProgressProps } from "./progress.js";
 export {
   UploadQueue,
   type UploadHandler,

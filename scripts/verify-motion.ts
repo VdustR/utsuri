@@ -240,19 +240,40 @@ export async function verifyMotion(page: Page, base: string) {
   }
 }
 
-export async function auditReducedMotion(page: Page) {
-  return page.evaluate(async () => {
+export async function auditMotion(page: Page, reduced: boolean) {
+  return page.evaluate(async (reduce) => {
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const failures = new Set<string>();
-    for (const el of document.querySelectorAll('[class*="ut-"]')) {
-      const style = getComputedStyle(el);
-      if (style.animationName !== "none" && style.animationIterationCount.includes("infinite")) {
-        failures.add(`loop: ${style.animationName}`);
-      }
-      if (style.transitionDuration.split(",").some((value) => parseFloat(value) > 0.001)) {
-        failures.add(`transition: ${el.getAttribute("class")}`);
+    const scope = reduce
+      ? document
+      : document.querySelector('astro-island[component-export="ComponentLiveDemo"]')!;
+    const loops = new Set(["ut-skeleton-shimmer", "ut-live-pulse", "ut-caret-blink"]);
+    for (const el of scope.querySelectorAll('[class*="ut-"]')) {
+      for (const pseudo of [null, "::before", "::after"]) {
+        const style = getComputedStyle(el, pseudo);
+        if (pseudo && style.content === "none") continue;
+        const label = el.getAttribute("class") + (pseudo ?? "");
+        if (
+          style.animationIterationCount.includes("infinite") &&
+          style.animationName !== "none" &&
+          (reduce || !loops.has(style.animationName))
+        ) {
+          failures.add(`loop: ${label} ${style.animationName}`);
+        }
+        const durations = style.transitionDuration.split(",").map((value) => parseFloat(value));
+        if (!durations.some((value) => value > 0)) continue;
+        const limit = reduce ? 0.001 : el.classList.contains("ut-rolling-reel") ? 0.42 : 0.26;
+        if (
+          durations.some((value) => value > limit) ||
+          /\ball\b/.test(style.transitionProperty) ||
+          style.transitionDelay.split(",").some((value) => parseFloat(value) !== 0)
+        ) {
+          failures.add(
+            `transition: ${label} ${style.transitionProperty} ${style.transitionDuration} delay ${style.transitionDelay}`,
+          );
+        }
       }
     }
     return [...failures];
-  });
+  }, reduced);
 }

@@ -3,6 +3,7 @@ import { Link } from "./link.js";
 import { guardSuggestionKey } from "./input-intelligence.js";
 import { useScrollContinuity } from "./continuity.js";
 import { glideRef } from "./optics/flip.js";
+import { renderFill } from "./progress.js";
 import { Swap } from "./swap.js";
 import { useId, type ReactNode, type CSSProperties } from "react";
 import { Autocomplete as Auto } from "@base-ui/react/autocomplete";
@@ -309,7 +310,7 @@ export function Meter({ label, value, min = 0, max = 100 }: MeterProps) {
         <Gauge.Value className="ut-mono" />
       </div>
       <Gauge.Track className="ut-progress-track">
-        <Gauge.Indicator className="ut-progress-indicator" />
+        <Gauge.Indicator render={renderFill} className="ut-progress-indicator" />
       </Gauge.Track>
     </Gauge.Root>
   );

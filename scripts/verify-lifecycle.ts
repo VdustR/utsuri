@@ -152,6 +152,13 @@ export async function verifyLifecycle(page: Page, baseUrl: string) {
     await open("progress");
     await check("loading and pipeline", demo.locator(":scope > div").first(), async () => {
       await demo.getByRole("switch", { name: "Toggle skeleton loading" }).click();
+      await demo.getByText("Ready to Run", { exact: true }).waitFor();
+      await button("Run Release Pipeline").click();
+      await button("Cancel run").press("Enter");
+      await demo
+        .getByRole("progressbar", { name: "Release Pipeline" })
+        .and(page.locator('[aria-valuenow="0"]'))
+        .waitFor();
       await button("Run Release Pipeline").click();
       await demo.getByText("Running Verification", { exact: true }).waitFor();
       await demo.getByText("All Checks Green", { exact: true }).waitFor();

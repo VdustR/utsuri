@@ -16,7 +16,7 @@ import { auditOpticalGeometry, verifyPrecision } from "./verify-precision";
 import { CATEGORY_LABELS, COMPONENT_DOCS } from "../apps/site/src/data/components";
 import { verifyVisual } from "./verify-visual";
 import { verifyDirection } from "./verify-direction";
-import { verifyMotion, auditReducedMotion } from "./verify-motion";
+import { verifyMotion, auditMotion } from "./verify-motion";
 import { verifyLifecycle } from "./verify-lifecycle";
 import { auditKeyboardPath, verifyControl, checkPersistentHover } from "./verify-controls";
 import path from "node:path";
@@ -431,6 +431,7 @@ try {
         if (scheme === "dark") {
           page.setDefaultTimeout(3500);
           try {
+            for (const failure of await auditMotion(page, false)) errors.push(`[motion] ${route} ${failure}`);
             await verifyControl(page, route.slice("/components/".length));
           } catch (error) {
             errors.push(`[interaction] ${route} ${error instanceof Error ? error.stack : String(error)}`);
@@ -1173,7 +1174,7 @@ try {
   );
   for (const route of ROUTES) {
     await loadRoute(reducedPage, route);
-    for (const failure of await auditReducedMotion(reducedPage)) {
+    for (const failure of await auditMotion(reducedPage, true)) {
       errors.push(`[reduced-motion] [${route}] ${failure}`);
     }
     const matches = await reducedPage.evaluate(
