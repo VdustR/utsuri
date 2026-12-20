@@ -58,8 +58,21 @@ export async function verifyGlyphChanges(page: Page, base: string) {
     if (!(button instanceof HTMLButtonElement)) throw new Error("Expected a native send button");
     const svg = button.querySelector("svg");
     const toggle = async () => {
-      button.click();
-      await new Promise(requestAnimationFrame);
+      const initial = button.textContent;
+      await new Promise<void>((resolve, reject) => {
+        const observer = new MutationObserver(() => {
+          if (button.textContent === initial) return;
+          observer.disconnect();
+          clearTimeout(timeout);
+          resolve();
+        });
+        const timeout = window.setTimeout(() => {
+          observer.disconnect();
+          reject(new Error("Composer did not replace " + initial));
+        }, 1000);
+        observer.observe(button, { subtree: true, childList: true, characterData: true });
+        button.click();
+      });
       return {
         value: button.textContent!.trim(),
         stable: button.isConnected && button.querySelector("svg") === svg,
