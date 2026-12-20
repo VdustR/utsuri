@@ -427,7 +427,7 @@ try {
           try {
             await verifyControl(page, route.slice("/components/".length));
           } catch (error) {
-            errors.push(`[interaction] ${route} ${String(error)}`);
+            errors.push(`[interaction] ${route} ${error instanceof Error ? error.stack : String(error)}`);
           } finally {
             page.setDefaultTimeout(30000);
           }

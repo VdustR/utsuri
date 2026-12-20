@@ -33,6 +33,7 @@ export async function verifyControl(page: Page, slug: string) {
   const button = (name: string) => demo.getByRole("button", { name, exact: true });
   const press = (key: string) => page.keyboard.press(key);
   const dismiss = () => press("Escape");
+  const focused = (control: Locator) => control.and(page.locator(":focus")).waitFor({ timeout: 1000 });
   const output = (text: string) => demo.locator("output").filter({ hasText: text }).first().waitFor();
   const input = demo.locator("input:visible").first();
   const popup = page.locator("[data-base-ui-portal]");
@@ -194,7 +195,7 @@ export async function verifyControl(page: Page, slug: string) {
       await demo.getByRole("status").filter({ hasText: "Complete" }).waitFor();
       await button("Remove Draft.txt").click();
       assert.equal(await demo.locator("li").count(), 0);
-      assert.ok(await button("Browse files").evaluate((el) => el === document.activeElement));
+      await focused(button("Browse files"));
       await button("Try sample files").click();
       await demo.getByRole("status").filter({ hasText: "Queued" }).waitFor();
       await button("Cancel Typography.css").click();
@@ -276,7 +277,7 @@ export async function verifyControl(page: Page, slug: string) {
       await search.fill("missing-service-42");
       await button("Clear filter").press("Enter");
       assert.equal(await search.inputValue(), "");
-      assert.ok(await search.evaluate((el) => el === document.activeElement));
+      await focused(search);
       break;
     }
     case "file-drop-zone": {
@@ -297,7 +298,7 @@ export async function verifyControl(page: Page, slug: string) {
         return data;
       });
       await zone.dispatchEvent("dragover", { dataTransfer });
-      assert.ok(await zone.evaluate((el) => el.hasAttribute("data-dragging")));
+      await zone.and(page.locator("[data-dragging]")).waitFor({ timeout: 1000 });
       await zone.dispatchEvent("drop", { dataTransfer });
       await dataTransfer.dispose();
       await demo.getByRole("status").getByText("A.txt and B.txt", { exact: true }).waitFor();
@@ -332,7 +333,7 @@ export async function verifyControl(page: Page, slug: string) {
       assert(await button("Undo removal").isDisabled());
       await button("Remove 設計").press("Space");
       assert.deepEqual(await tags(), ["Design", "Research"]);
-      assert.ok(await input.evaluate((el) => el === document.activeElement));
+      await focused(input);
       break;
     }
     case "date-range-field": {
@@ -460,7 +461,7 @@ export async function verifyControl(page: Page, slug: string) {
     case "alert-dialog":
       await button("Discard draft").click();
       await page.getByRole("alertdialog").waitFor();
-      assert.ok(await page.locator("[data-cancel]").evaluate((el) => el === document.activeElement));
+      await focused(page.locator("[data-cancel]"));
       await page.mouse.click(5, 5);
       await page.getByRole("alertdialog").waitFor();
       await dismiss();
@@ -646,7 +647,7 @@ export async function verifyControl(page: Page, slug: string) {
     }
     case "toolbar":
       await button("Reset").press("ArrowRight");
-      assert.ok(await button("Larger").evaluate((el) => document.activeElement === el));
+      await focused(button("Larger"));
       await press("Enter");
       await output("18px");
       break;
