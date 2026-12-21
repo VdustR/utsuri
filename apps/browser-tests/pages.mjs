@@ -1,3 +1,4 @@
+import { verifyMenuScroll } from "./verify-menu-scroll.mjs";
 import { verifyDocument } from "./verify-document.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright-core";
@@ -24,6 +25,7 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  await verifyMenuScroll(browser, url);
   await verifyDocument(browser, url);
   const html = await browser.newPage({ javaScriptEnabled: false });
   for (const [slug, role, labels] of [

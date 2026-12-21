@@ -275,7 +275,7 @@ export function DropdownMenuShowcase() {
           </h3>
         </div>
         <div
-          className="ut-menu-content"
+          className="ut-menu-content site-inline-menu"
           style={{
             position: "static",
             width: "max-content",
@@ -384,7 +384,7 @@ export function DropdownMenuShowcase() {
           {/* Parent Menu */}
           <div
             ref={parentMenuRef}
-            className="ut-menu-content"
+            className="ut-menu-content site-inline-menu"
             style={{ position: "relative", zIndex: 2, width: 224, opacity: 1, transform: "none" }}
             role="menu"
             aria-label="Primary nested menu"
@@ -434,7 +434,7 @@ export function DropdownMenuShowcase() {
               ref={submenuRef}
               data-submenu-panel=""
               data-side="right"
-              className="ut-menu-content ut-menu-submenu"
+              className="ut-menu-content ut-menu-submenu site-inline-menu"
               style={{
                 position: "relative",
                 zIndex: 2,
@@ -528,7 +528,7 @@ export function DropdownMenuShowcase() {
 
           {virtOpen && (
             <div
-              className="ut-menu-content"
+              className="ut-menu-content site-inline-menu"
               style={{
                 position: "static",
                 marginTop: 6,
