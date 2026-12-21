@@ -107,7 +107,10 @@ export function SiteSearch() {
         ref={dialogRef}
         className="ut-command-dialog site-search-dialog"
         aria-label="Site search"
-        onClose={() => setOpen(false)}
+        onCancel={(event) => {
+          event.preventDefault();
+          setOpen(false);
+        }}
         onClick={(e) => {
           if (e.target === dialogRef.current) setOpen(false);
         }}
