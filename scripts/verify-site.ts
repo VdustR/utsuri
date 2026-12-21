@@ -171,7 +171,7 @@ async function checkScrollEdges(page: BrowserPage) {
       const block = y && /^(auto|scroll)$/.test(style.overflowY);
       if (/^(auto|scroll)$/.test(style.overflowY) || inline) {
         const isolated = el.matches(
-          ".ut-native-dialog, .ut-dialog-content, .ut-drawer-content, .ut-menu-content, .ut-popover-content, .ut-select-content, .ut-command, .ut-sidebar-pane, .site-sidebar-inner, .ut-sidebar-shell section:has(> .ut-scroll-body), .tpl-team-thread, [data-scroll-boundary=contain]",
+          ".ut-native-dialog, .ut-dialog-content, .ut-drawer-content, .ut-menu-content:not(.site-inline-menu), .ut-popover-content, .ut-select-content, .ut-command, .ut-sidebar-pane, .site-sidebar-inner, .ut-sidebar-shell section:has(> .ut-scroll-body), .tpl-team-thread, [data-scroll-boundary=contain]",
         );
         const expected = isolated ? "contain" : "auto";
         if (style.overscrollBehaviorY !== expected) {
