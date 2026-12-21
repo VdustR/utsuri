@@ -13,6 +13,7 @@ export async function verifyMenuScroll(browser, url) {
     const popup = page.getByRole("menu").filter({ hasText: "Copy Token CSS" });
     await popup.waitFor();
     assert.equal(await popup.evaluate((el) => getComputedStyle(el).overscrollBehaviorY), "contain");
+    assert.notEqual(await popup.evaluate((el) => getComputedStyle(el).maxBlockSize), "none");
     await page.keyboard.press("Escape");
     await popup.waitFor({ state: "hidden" });
     await action.and(page.locator(":focus")).waitFor();
@@ -42,5 +43,42 @@ export async function verifyMenuScroll(browser, url) {
     }
   } finally {
     await page.close();
+  }
+}
+
+export async function verifyInlineSurfaces(page) {
+  for (const name of ["ut-menu-content", "ut-select-content"]) {
+    await verifyInlineSurface(page, name);
+  }
+}
+
+async function verifyInlineSurface(page, name) {
+  const host = await page.evaluateHandle((className) => {
+    const frame = document.createElement("div");
+    frame.style.cssText = "position:fixed;inset:0;overflow:auto;z-index:2147483647";
+    const surface = document.createElement("div");
+    surface.className = className;
+    surface.style.marginBottom = "200vh";
+    surface.innerHTML = '<button class="ut-menu-item">First action</button>';
+    frame.append(surface);
+    document.body.append(frame);
+    return frame;
+  }, name);
+  try {
+    if (page.context().browser().browserType().name() === "chromium") {
+      await page.getByRole("button", { name: "First action", exact: true }).hover();
+      await page.mouse.wheel(0, 120);
+      await page.waitForFunction((frame) => frame.scrollTop > 0, host, { timeout: 2000 });
+    }
+    const result = await host.evaluate((frame) => {
+      const surface = frame.firstElementChild;
+      const boundary = getComputedStyle(surface).overscrollBehaviorY;
+      surface.innerHTML = surface.innerHTML.repeat(30);
+      return [boundary, surface.scrollHeight - surface.clientHeight];
+    });
+    assert.deepEqual(result, ["auto", 0], `${name} alone must not trap scrolling or cap content`);
+  } finally {
+    await host.evaluate((frame) => frame.remove());
+    await host.dispose();
   }
 }

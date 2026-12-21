@@ -313,18 +313,17 @@ export function Example() {
       { name: "default item", usage: "Standard action with optional monospace shortcut." },
       { name: "danger item", usage: "Destructive action separated by a hairline divider." },
       {
-        name: "Groups & Checkboxes",
+        name: "Custom composition with groups and checkboxes",
         usage:
-          "MenuItemContent reserves space for the check when active is true or false. Omit active for plain actions.",
+          "MenuItemContent draws the label and check. The example manages selection and supplies checkbox semantics.",
       },
       {
-        name: "Multi-Level + Safe Triangle",
-        usage:
-          "Nested submenus protected by computeSafeTriangle / isPointInTriangle diagonal aiming corridors.",
+        name: "Custom submenu",
+        usage: "The example tracks pointer movement between panels to keep the submenu open.",
       },
       {
-        name: "Virtualized Menu (5,000 items)",
-        usage: "Searchable high-scale menu powered by VirtualList.",
+        name: "Custom search with VirtualList",
+        usage: "The example filters 5,000 actions and gives the results their own scroll area.",
       },
     ],
     useCases: {
@@ -351,7 +350,11 @@ export function Example() {
     summary:
       "Keyboard-first modal search bar with fast 110ms entrance, instant filtering, and CJK IME support.",
     variants: [
-      { name: "global shortcut (bindShortcut)", usage: "Opens on ⌘K / Ctrl+K from anywhere on the page." },
+      {
+        name: "global shortcut (bindShortcut)",
+        usage:
+          "By default, ⌘K or Ctrl+K opens the palette outside editable fields. A ShadowRoot limits the shortcut to that root. Set bindShortcut={false} when the host owns the shortcut.",
+      },
     ],
     useCases: {
       whenToUse: [
@@ -902,8 +905,7 @@ export function Example() {
     name: "Virtual List",
     category: "general",
     optics: "none",
-    summary:
-      "Cross-cutting virtualization primitive (@tanstack/react-virtual) powering 10,000+ item feeds, dynamic-height logs, horizontal strips, large Select/Menu lists, and Tables.",
+    summary: "Render the visible rows of a long feed, a variable-height log, or a horizontal strip.",
     variants: [
       {
         name: "Measured rows with a jump ref",
@@ -915,14 +917,13 @@ export function Example() {
       },
       { name: 'orientation="horizontal"', usage: "Virtualized horizontal card strips." },
       {
-        name: "Virtualized Select / Menu",
-        usage: "Plugs into Select, Menu, CommandPalette, and Table whenever options exceed ~100 items.",
+        name: "Custom picker",
+        usage:
+          "The picker example combines search and VirtualList. Select, DropdownMenu, and CommandPalette render their own options. For large tables, set virtualized on DataTable.",
       },
     ],
     useCases: {
-      whenToUse: [
-        "Any scrollable list, Select dropdown, Menu, Command Palette, or Table exceeding ~100 items.",
-      ],
+      whenToUse: ["Long lists where rendering every item slows down scrolling or updates."],
       whenNotToUse: [
         "Short lists (< 50 items) where native DOM flow is simpler and supports Ctrl+F page search.",
       ],
@@ -966,7 +967,7 @@ export function Example() {
       whenNotToUse: ["Non-blocking updates belong beside the action or in a Callout."],
     },
     a11y: [
-      "Locks background scroll, traps focus inside modal, and restores focus to trigger on Escape.",
+      'Viewport dialogs lock background scrolling. Use scope="container" inside a positioned panel to keep the backdrop local. Escape returns focus to the trigger.',
       "max-block-size: calc(100dvh - 32px) ensures small screens stay scrollable.",
     ],
     example: `import { Dialog } from "utsuri";
@@ -990,7 +991,9 @@ export function Example() {
       whenToUse: ["Richer multi-field forms or detail inspectors that benefit from full viewport height."],
       whenNotToUse: ["Short binary yes/no confirmations — use centered Dialog."],
     },
-    a11y: ["Full modal focus trap, backdrop blur, Escape dismissal, and overscroll-behavior: contain."],
+    a11y: [
+      'Use scope="container" inside a positioned panel to limit the backdrop and trap focus without locking the page. This is the default inside a configured shadow root.',
+    ],
     example: `import { Drawer } from "utsuri";
 
 export function Example() {

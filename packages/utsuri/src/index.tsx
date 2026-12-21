@@ -450,7 +450,7 @@ function ChoiceField({
             alignItemWithTrigger={false}
             style={overlayLayer}
           >
-            <BaseSelect.Popup className="ut-select-content">
+            <BaseSelect.Popup className="ut-select-content" data-scroll-boundary="contain">
               <BaseSelect.List ref={glideRef} className="ut-select-list">
                 {options.map((opt) => (
                   <BaseSelect.Item
@@ -487,7 +487,7 @@ function ChoiceField({
       <BaseCombobox.Trigger {...triggerProps}>{trigger}</BaseCombobox.Trigger>
       <BaseCombobox.Portal {...portal}>
         <BaseCombobox.Positioner align="start" sideOffset={6} style={overlayLayer}>
-          <BaseCombobox.Popup className="ut-select-content">
+          <BaseCombobox.Popup className="ut-select-content" data-scroll-boundary="contain">
             <div className="ut-scroll-header">
               <BaseCombobox.Input
                 onKeyDown={guardSuggestionKey}
@@ -1398,7 +1398,7 @@ function MenuPopup({
   return (
     <BaseMenu.Portal {...portal}>
       <BaseMenu.Positioner sideOffset={context ? 0 : 6} style={overlayLayer}>
-        <BaseMenu.Popup ref={glideRef} className="ut-menu-content">
+        <BaseMenu.Popup ref={glideRef} className="ut-menu-content" data-scroll-boundary="contain">
           {items.map((item) => (
             <React.Fragment key={item.id}>
               {item.separatorBefore && <BaseMenu.Separator className="ut-menu-separator" />}

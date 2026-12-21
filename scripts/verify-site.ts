@@ -165,13 +165,12 @@ async function checkScrollEdges(page: BrowserPage) {
       if (!el.clientWidth || !el.clientHeight) continue;
       const x = el.scrollWidth > el.clientWidth + 1;
       const y = el.scrollHeight > el.clientHeight + 1;
-      if (!x && !y) continue;
       const style = getComputedStyle(el);
       const inline = x && /^(auto|scroll)$/.test(style.overflowX);
       const block = y && /^(auto|scroll)$/.test(style.overflowY);
-      if (/^(auto|scroll)$/.test(style.overflowY) || inline) {
+      if (/^(auto|scroll|hidden)$/.test(style.overflowY) || inline) {
         const isolated = el.matches(
-          ".ut-native-dialog, .ut-dialog-content, .ut-drawer-content, .ut-menu-content:not(.site-inline-menu), .ut-popover-content, .ut-select-content, .ut-command, .ut-sidebar-pane, .site-sidebar-inner, .ut-sidebar-shell section:has(> .ut-scroll-body), .tpl-team-thread, [data-scroll-boundary=contain]",
+          ".ut-native-dialog, .ut-dialog-content, .ut-drawer-content, .ut-popover-content, .ut-command, .ut-sidebar-pane, .site-sidebar-inner, .ut-sidebar-shell section:has(> .ut-scroll-body), .tpl-team-thread, [data-scroll-boundary=contain]",
         );
         const expected = isolated ? "contain" : "auto";
         if (style.overscrollBehaviorY !== expected) {
@@ -428,6 +427,14 @@ try {
           errors.push(`[catalog] ${route} loaded unexpected specialized demos: ${specialized.join(", ")}`);
         }
         const demo = page.locator('astro-island[component-export="ComponentLiveDemo"]');
+        if (
+          await demo
+            .locator("h3, code")
+            .filter({ hasText: /\.ut-[a-z]/ })
+            .count()
+        ) {
+          errors.push(`[catalog] ${route} presents an internal selector as usage guidance`);
+        }
         if (!(await demo.locator(":scope > :not(style, script, astro-slot)").count())) {
           errors.push(`[catalog] Missing live demo for ${route}`);
         }

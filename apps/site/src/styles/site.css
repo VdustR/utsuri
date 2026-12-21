@@ -96,11 +96,6 @@ body {
   max-width: 1360px;
 }
 
-.site-inline-menu {
-  max-block-size: none;
-  overscroll-behavior-y: auto;
-}
-
 .site-search-trigger {
   position: relative;
   isolation: isolate;

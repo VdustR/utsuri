@@ -109,7 +109,14 @@ export async function verifyControl(page: Page, slug: string) {
     await lists.and(page.locator(':not([data-ut-flip-bound="true"])')).first().waitFor({ state: "detached" });
   };
   const popup = page.locator("[data-base-ui-portal]");
+  const checkPopupBoundary = async () => {
+    const panel = popup.locator(".ut-menu-content, .ut-select-content");
+    assert.equal(await panel.evaluate((el) => getComputedStyle(el).overscrollBehaviorY), "contain");
+    assert.equal(await panel.evaluate((el) => getComputedStyle(el).overflowY), "auto");
+    assert.notEqual(await panel.evaluate((el) => getComputedStyle(el).maxBlockSize), "none");
+  };
   const actions = async () => {
+    await checkPopupBoundary();
     const lock = popup.getByRole("menuitem", { name: "Lock" });
     await lock.waitFor();
     assert.equal(await lock.getAttribute("aria-disabled"), "true");
@@ -735,6 +742,7 @@ export async function verifyControl(page: Page, slug: string) {
       break;
     case "autocomplete":
       await input.fill("Gru");
+      await checkPopupBoundary();
       await popup.getByRole("option", { name: "Gruvbox" }).click();
       assert.equal(await input.inputValue(), "Gruvbox");
       await input.fill("Unlisted");
@@ -768,6 +776,7 @@ export async function verifyControl(page: Page, slug: string) {
         await trigger.click();
         const options = popup.locator(".ut-select-item");
         await options.first().waitFor();
+        await checkPopupBoundary();
         return options.evaluateAll((items) =>
           items.map((item) => {
             const label = item.firstElementChild!;
@@ -798,6 +807,7 @@ export async function verifyControl(page: Page, slug: string) {
     case "combobox":
       await demo.locator(".ut-select-trigger").click();
       await popup.locator(".ut-select-input").waitFor();
+      await checkPopupBoundary();
       const slots = await popup
         .locator(".ut-select-item")
         .evaluateAll((options) =>
@@ -843,6 +853,7 @@ export async function verifyControl(page: Page, slug: string) {
     case "navigation-menu":
       await button("Foundations").press("Enter");
       await popup.getByRole("link", { name: "Colors" }).waitFor();
+      await checkPopupBoundary();
       assert.ok(
         await popup
           .getByRole("link", { name: "Private library" })

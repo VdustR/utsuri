@@ -210,7 +210,10 @@ export const controlDocs = [
     "Offer actions for a specific item on right-click or long press.",
     "Expose essential actions in a visible menu too.",
     "Shift+F10 opens the menu on the focused target. Use arrows to navigate and Escape to dismiss.",
-    ["Context actions", "Reuse the same item definitions in DropdownMenu for a visible alternative."],
+    [
+      "Context actions",
+      "ContextMenu can lock page scrolling while open, even inside a shadow root. For a visible alternative, pass the same items to DropdownMenu inside Localization with a shadow root.",
+    ],
     `export function Example() {
   const [status, setStatus] = useState("");
   return <>

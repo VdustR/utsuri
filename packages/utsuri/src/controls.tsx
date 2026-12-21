@@ -59,7 +59,7 @@ export function Autocomplete({
       </div>
       <Auto.Portal {...portal}>
         <Auto.Positioner style={layer} sideOffset={6} align="start">
-          <Auto.Popup className="ut-select-content">
+          <Auto.Popup className="ut-select-content" data-scroll-boundary="contain">
             <Auto.List ref={glideRef} className="ut-select-list">
               {(value: string) => (
                 <Auto.Item className="ut-select-item" key={value} value={value}>
@@ -440,7 +440,7 @@ export function NavigationMenu({ label, items }: NavigationMenuProps) {
       </Nav.List>
       <Nav.Portal {...portal}>
         <Nav.Positioner style={layer} sideOffset={6}>
-          <Nav.Popup ref={glideRef} className="ut-menu-content">
+          <Nav.Popup ref={glideRef} className="ut-menu-content" data-scroll-boundary="contain">
             <Nav.Viewport />
           </Nav.Popup>
         </Nav.Positioner>

@@ -37,9 +37,7 @@ export function CardShowcase() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <h3 className="ut-display site-example-title">
-            <code>.ut-concentric</code> Nested Frame
-          </h3>
+          <h3 className="ut-display site-example-title">Nested frame with concentric corners</h3>
           <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Outer radius automatically equals <code>inner radius + padding + border</code> so nested corners
             stay optically parallel.

@@ -1485,10 +1485,12 @@
     width: min(var(--anchor-width, 260px), calc(100vw - 24px));
     min-width: min(220px, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    max-block-size: min(360px, var(--available-height, 60dvh));
+    &:where([data-scroll-boundary="contain"]) {
+      max-block-size: min(360px, var(--available-height, 60dvh));
+      overflow: hidden;
+    }
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     padding: var(--_pad) 0;
     border-radius: calc(var(--_inner) + var(--_pad));
     border: var(--ut-hairline) solid var(--ut-border-strong);
@@ -1747,7 +1749,9 @@
     background: var(--ut-surface-raised);
     border: var(--ut-hairline) solid var(--ut-border-strong);
     pointer-events: none;
-    opacity: var(--ut-optics-indicator-opacity, 1);
+    :where(.ut-optics-slot:not([hidden])) ~ & {
+      opacity: 0;
+    }
     transition:
       transform var(--ut-dur-enter) var(--ut-ease-out),
       width var(--ut-dur-enter) var(--ut-ease-out);
@@ -2466,7 +2470,9 @@
     --_inner: var(--ut-radius-sm);
     min-width: 200px;
     max-width: calc(100vw - 24px);
-    max-block-size: min(360px, var(--available-height, 70dvh));
+    &:where([data-scroll-boundary="contain"]) {
+      max-block-size: min(360px, var(--available-height, 70dvh));
+    }
     overflow-x: hidden;
     overflow-y: auto;
     padding: var(--_pad) 0;
