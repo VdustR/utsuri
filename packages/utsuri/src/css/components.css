@@ -2978,7 +2978,7 @@
     background: var(--ut-accent);
     transform: translateX(calc(var(--ut-fill, 0%) - 100%));
     transition: transform var(--ut-dur-enter) var(--ut-ease-out);
-    &:dir(rtl) { transform: translateX(calc(100% - var(--ut-fill, 0%))); }
+    &:dir(rtl) { scale: -1 1; }
   }
 
   /* Slider (Mutually-Exclusive State Branches) */

@@ -4,7 +4,9 @@ import {
   ColorPicker,
   CommandPalette,
   Drawer,
+  Meter,
   Pagination,
+  Progress,
   RadioGroup,
   SearchInput,
   SegmentedControl,
@@ -21,6 +23,7 @@ const options = [
 
 export function Defaults() {
   const [result, report] = useState("");
+  const [value, setValue] = useState(25);
   const [limited, limit] = useState(false);
   const choices = limited ? options.slice(0, 1) : options;
   return (
@@ -46,6 +49,13 @@ export function Defaults() {
         actions={[{ value: "save", label: "Save", onSelect: () => report("Saved") }]}
       />
       <Pagination totalPages={3} onPageChange={(page) => report(String(page))} />
+      <section data-fills="">
+        <Progress label="Idle" value={0} />
+        <Meter label="Empty" value={0} />
+        <Progress label="Build" value={value} />
+        <Meter label="Capacity" value={value} />
+        <button onClick={() => setValue(value === 25 ? 75 : 25)}>Change value</button>
+      </section>
       <output id="result">{result}</output>
     </div>
   );

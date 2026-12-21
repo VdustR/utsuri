@@ -25,3 +25,5 @@ Include the first position in multi-cell verification code labels. Localize the 
 Keep tag and file errors in the current language when the locale changes. Enforce file count and size limits even when custom error messages are blank.
 
 When a focused upload action disappears on completion, move keyboard focus to Remove for that file. Leave focus alone if the user has moved on.
+
+Keep Progress and Meter anchored to the leading edge when text direction changes. Only value updates animate the fill.
