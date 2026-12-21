@@ -262,6 +262,7 @@
     "applyThemeWithTransition",
     "buildRamp",
     "cacheThemeVars",
+    "contrastInk",
     "contrastRatio",
     "ensureContrast",
     "hexToRgb",

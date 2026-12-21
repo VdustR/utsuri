@@ -1,20 +1,9 @@
 import { useMemo, useState } from "react";
 import { inspectContrast, type ContrastLevel, type ResolvedTheme } from "utsuri/tokens";
 
+import { download, ratioText } from "../lib/contrastReport";
+
 type Report = ReturnType<typeof inspectContrast>;
-
-function download(report: Report) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `utsuri-contrast-${report.level}.json`;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function ratioText(ratio: number) {
-  return `${(Math.floor(ratio * 100) / 100).toFixed(2)}:1`;
-}
 
 function Sample({
   title,

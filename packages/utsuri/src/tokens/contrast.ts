@@ -1,4 +1,4 @@
-import { contrastRatio, hexToRgb, oklchToRgb, rgbToHex, rgbToOklch } from "./oklch.js";
+import { contrastRatio, hexToRgb, oklchToRgb, rgbToHex, rgbToOklch, type RgbTuple } from "./oklch.js";
 import type { ResolvedTheme } from "./theme.js";
 
 const pairs = [
@@ -37,11 +37,13 @@ function adjust(color: string, endpoint: number, other: string, minimum: number)
   throw new Error("The selected contrast endpoint cannot meet the target.");
 }
 
+export function contrastInk(background: RgbTuple) {
+  return contrastRatio([0, 0, 0], background) >= contrastRatio([1, 1, 1], background) ? "#000000" : "#ffffff";
+}
+
 function suggest(foreground: string, background: string, minimum: number) {
-  const black = measure("#000000", background);
-  const white = measure("#ffffff", background);
-  const best = black.ratio >= white.ratio ? black : white;
-  const endpoint = best === black ? 0 : 1;
+  const best = measure(contrastInk(hexToRgb(background)!), background);
+  const endpoint = best.foreground === "#000000" ? 0 : 1;
   if (best.ratio >= minimum) return measure(adjust(foreground, endpoint, background, minimum), background);
   return measure(best.foreground, adjust(background, 1 - endpoint, best.foreground, minimum));
 }

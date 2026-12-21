@@ -144,7 +144,11 @@ function ChartFrame({ model, onToggle }: { model: ChartModel; onToggle?: (id: st
         )}
         <span className="ut-chart-readout">{model.readout(focus)}</span>
       </div>
-      <div className="ut-chart-surface" data-direct={model.direct}>
+      <div
+        className="ut-chart-surface"
+        data-direct={model.direct}
+        data-label-backdrop={model.labelBackdrop || undefined}
+      >
         {model.empty ? (
           <div className="ut-chart-empty" role="status" style={{ height: model.height }}>
             {model.empty}

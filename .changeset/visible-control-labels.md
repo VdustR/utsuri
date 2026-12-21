@@ -29,3 +29,7 @@ When a focused upload action disappears on completion, move keyboard focus to Re
 Keep Progress and Meter anchored to the leading edge when text direction changes. Only value updates animate the fill.
 
 Use `inspectContrast(theme, "AAA")` or `inspectContrast(theme, "AA")` from `utsuri/tokens` to check normal text on solid token pairs. Each suggestion previews one pair independently and leaves the source palette unchanged.
+
+Use the theme text color for avatar initials on tinted fills. Give funnel and treemap labels a contrasting stroke over the plotted marks.
+
+Use `contrastInk(rgb)` from `utsuri/tokens` to choose black or white text for swatches. Increase contrast for switch thumbs, slider outlines and checkbox and radio boundaries.

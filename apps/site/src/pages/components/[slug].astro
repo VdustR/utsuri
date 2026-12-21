@@ -1,4 +1,6 @@
 ---
+import "../../styles/inspector.css";
+import { PreviewInspector } from "../../components/PreviewInspector";
 import { sitePath } from "../../lib/sitePath";
 import { CodeBlock } from "../../components/CodeBlock";
 import Layout from "../../layouts/Layout.astro";
@@ -51,6 +53,8 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
       doc.slug === "upload-queue" ? <UploadQueueDemo client:load /> :
       <ComponentLiveDemo slug={doc.slug} client:load />}
   </section>
+
+  <PreviewInspector client:load component={doc.name} />
 
   <!-- Variants -->
   <section class="ut-card">

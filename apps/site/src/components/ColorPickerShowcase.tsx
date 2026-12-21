@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Button, ColorPicker, CopyButton } from "utsuri";
 
+import { contrastInk, hexToRgb } from "utsuri/tokens";
+
 const BUILTIN_SWATCHES = ["#458588", "#3a94c5", "#1e66f5", "#7aa2f7", "#268bd2", "#b57614", "#cc241d"];
 
 export function ColorPickerShowcase() {
@@ -40,8 +42,7 @@ export function ColorPickerShowcase() {
         <div>
           <h3 className="ut-display site-example-title">Dark &amp; Light Anchor Comparison</h3>
           <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
-            Utsuri pairs distinct dark and light anchors so both polarities maintain WCAG{" "}
-            <code>&ge; 4.5:1</code> legibility.
+            Each preview uses black or white text, whichever has higher contrast on your chosen color.
           </p>
         </div>
 
@@ -81,7 +82,7 @@ export function ColorPickerShowcase() {
                   padding: "4px 10px",
                   borderRadius: 6,
                   background: darkAccent,
-                  color: "#1d2021",
+                  color: contrastInk(hexToRgb(darkAccent)!),
                   fontSize: "var(--ut-type-caption)",
                   fontWeight: 600,
                 }}
@@ -126,7 +127,7 @@ export function ColorPickerShowcase() {
                   padding: "4px 10px",
                   borderRadius: 6,
                   background: lightAccent,
-                  color: "#ffffff",
+                  color: contrastInk(hexToRgb(lightAccent)!),
                   fontSize: "var(--ut-type-caption)",
                   fontWeight: 600,
                 }}

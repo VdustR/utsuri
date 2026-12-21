@@ -1,5 +1,7 @@
 ---
 import "../styles/inspector.css";
+import {COMPONENT_DOCS} from "../data/components";
+import {sitePath} from "../lib/sitePath";
 import Layout from "../layouts/Layout.astro";
 import { ThemeEditorBody } from "../components/ThemeSettingsControls";
 ---
@@ -46,8 +48,13 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
       <span class="ut-badge" data-tone="accent">ColorPicker · Combobox · SegmentedControl</span>
     </div>
     <ThemeEditorBody client:load />
+    <details class="inspection inspection-directory">
+      <summary><strong>Inspect a live component</strong></summary>
+      <p>Open a preview to sample hover, press, selection and keyboard focus with your current palette.</p>
+      <div>{COMPONENT_DOCS.map(doc=><a href={sitePath(`/components/${doc.slug}/#inspect`)}>{doc.name}</a>)}</div>
+    </details>
     <p class="ut-muted">
-      For the same checks in your app, import <code>inspectContrast</code> and <code>resolveTheme</code> from <code>utsuri/tokens</code>.
+      For solid token pairs in your app, import <code>inspectContrast</code> and <code>resolveTheme</code> from <code>utsuri/tokens</code>.
       Call <code>inspectContrast(resolveTheme("gruvbox-dark"), "AAA")</code> and review each row with a suggestion.
       Recheck shared tokens on every background before applying changes.
     </p>

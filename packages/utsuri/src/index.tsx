@@ -56,7 +56,7 @@ import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import React, { createContext, useContext, useEffect, useRef } from "react";
 import { Icon, IconSelection, IndicatorSlot, isPressed, type IconName } from "./icons/react.js";
-import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch } from "./tokens/index.js";
+import { contrastInk, hexToRgb, oklchToRgb, rgbToHex, rgbToOklch } from "./tokens/index.js";
 export { Icon, type IconProps } from "./icons/react.js";
 export {
   DataTable,
@@ -1924,7 +1924,7 @@ export function ColorPicker({
   const lPct = Math.round(lch.L * 100);
   const cVal = Number(lch.C.toFixed(3));
   const hDeg = Math.round(lch.H);
-  const previewInk = lch.L > 0.65 ? "#171714" : "#ffffff";
+  const previewInk = contrastInk(rgb);
 
   return (
     <div ref={attach} className="ut-color-picker">

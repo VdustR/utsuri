@@ -56,4 +56,109 @@ export async function verifyInspector(page: Page, base: string) {
   );
   await editor.getByRole("button", { name: "Reset Defaults" }).click();
   await inspector.getByText(/Neutral ·/).waitFor({ state: "hidden" });
+  await verifyPreview(page);
+  for (const slug of ["avatar", "switch", "color-picker", "charts"]) {
+    await page.goto(base + "/components/" + slug + "/#inspect", { waitUntil: "networkidle" });
+    const panel = page.locator("#inspect");
+    await panel.getByRole("button", { name: "Recheck preview" }).click();
+    await panel.getByRole("radio", { name: "AA", exact: true }).check();
+    const readings = panel.locator(".inspection-reading");
+    await readings.first().waitFor();
+    if (slug === "charts") {
+      const labels = page.locator("[data-label-backdrop] .ts-chart__text text");
+      await labels.first().waitFor();
+      assert.ok(
+        await labels.evaluateAll((nodes) =>
+          nodes.every(
+            (el) =>
+              getComputedStyle(el).stroke !== "none" && getComputedStyle(el).paintOrder.startsWith("stroke"),
+          ),
+        ),
+      );
+      await panel
+        .getByText(/Check the label stroke/)
+        .first()
+        .waitFor();
+      await panel
+        .getByText(/Chart ·/)
+        .first()
+        .waitFor();
+    } else {
+      assert.equal(
+        await readings
+          .filter({ hasText: /Text ·/ })
+          .filter({ hasText: "Below" })
+          .count(),
+        0,
+        slug,
+      );
+      if (slug === "switch") {
+        const thumbs = readings.filter({ hasText: "ut-switch-thumb" });
+        assert.ok((await thumbs.count()) > 0);
+        assert.equal(await thumbs.filter({ hasText: "Below" }).count(), 0);
+        await panel.getByRole("button", { name: /Selected \([1-9]/ }).click();
+        await panel
+          .getByText(/ut-switch-thumb/)
+          .first()
+          .waitFor();
+      }
+    }
+  }
+}
+
+async function verifyPreview(page: Page) {
+  const directory = page.locator(".inspection-directory");
+  await directory.locator("summary").click();
+  await directory.getByRole("link", { name: "Button", exact: true }).click();
+  const inspector = page.locator("#inspect");
+  await inspector.locator(".inspection-reading").first().waitFor();
+  const demo = page.locator('astro-island[component-export="ComponentLiveDemo"]:not([ssr])');
+  const button = demo.locator("button:enabled").first();
+  await page.keyboard.press("Tab");
+  await button.focus();
+  await inspector.getByRole("button", { name: /Focus \([1-9]/ }).waitFor();
+  await button.hover();
+  await inspector.getByRole("button", { name: /Hover \([1-9]/ }).waitFor();
+  await page.mouse.down();
+  try {
+    await inspector.getByRole("button", { name: /Pressed \([1-9]/ }).waitFor();
+  } finally {
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  assert.ok(await inspector.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await demo.evaluate((root) => {
+    const panel = document.createElement("div");
+    panel.style.backgroundColor = "white";
+    const label = document.createElement("span");
+    label.className = "ut-test-sample";
+    label.textContent = "Do not export sample text";
+    label.style.cssText = "font:24px sans-serif;color:black;background:rgba(0,0,0,.5)";
+    panel.append(label);
+    const gradient = label.cloneNode(true) as HTMLElement;
+    gradient.style.background = "linear-gradient(black, white)";
+    panel.append(gradient);
+    root.append(panel);
+  });
+  await inspector.getByRole("button", { name: "Recheck preview" }).click();
+  await inspector
+    .getByText(/Large text · ut-test-sample/)
+    .first()
+    .waitFor();
+  await inspector.getByRole("radio", { name: "AA", exact: true }).check();
+  const download = page.waitForEvent("download");
+  await inspector.getByRole("button", { name: /Export all states/ }).click();
+  const raw = await Bun.file(await (await download).path()).text();
+  assert.ok(!raw.includes("Do not export"));
+  const report = JSON.parse(raw);
+  assert.equal(report.level, "AA");
+  assert.ok(report.unobserved.includes("Pressed"));
+  const samples = report.rows.filter((row: { part: string }) => row.part === "ut-test-sample");
+  assert.equal(samples.length, 2);
+  assert.equal(samples[0].minimum, 3);
+  assert.equal(samples[0].colors.blended, true);
+  assert.match(samples[0].colors.surface, /^#(7f7f7f|808080)$/);
+  assert.equal(samples[1].outcome, "Manual");
+  await inspector.locator("summary").click();
+  await inspector.locator(".inspection-reading").first().waitFor({ state: "detached" });
 }

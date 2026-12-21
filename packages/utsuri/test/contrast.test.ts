@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import {
   inspectContrast,
+  contrastInk,
   contrastRatio,
   type ThemeSource,
   hexToRgb,
@@ -52,4 +53,16 @@ test("unsupported colors and targets cannot produce a passing report", () => {
   expect(() => inspectContrast(theme, "A" as "AA")).toThrow(RangeError);
   theme.cssVars["--ut-link"] = "transparent";
   expect(() => inspectContrast(theme, "AAA")).toThrow("--ut-link");
+});
+
+test("preview text takes the higher contrast endpoint for every gray and both sample fills", () => {
+  for (const background of [
+    hexToRgb("#3a94c5")!,
+    hexToRgb("#83a598")!,
+    ...Array.from({ length: 256 }, (_, i) => [i / 255, i / 255, i / 255] as const),
+  ]) {
+    const ratio = contrastRatio(hexToRgb(contrastInk(background))!, background);
+    expect(ratio).toBe(Math.max(contrastRatio([0, 0, 0], background), contrastRatio([1, 1, 1], background)));
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  }
 });

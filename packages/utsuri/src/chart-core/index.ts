@@ -122,6 +122,7 @@ export interface ChartModel {
   definition: DomChartDefinition<any, any, any>;
   renderer?: typeof UTSURI_CHART_MOTION;
   direct?: "line" | "stems";
+  labelBackdrop?: boolean;
   title?: string;
   legend?: LegendItem[];
   empty?: string;
@@ -1267,7 +1268,7 @@ export function createFunnelChart(
         x: () => 0,
         y: "label",
         text: (d) => `${d.value.toLocaleString(intl.locale)} (${intl.percent(d.rate / 100)})`,
-        fill: "var(--ut-on-accent)",
+        fill: "var(--ut-text)",
         fontSize: 11,
         fontWeight: 600,
       }),
@@ -1275,6 +1276,7 @@ export function createFunnelChart(
   }) as DomChartDefinition<any, any, any>;
 
   return {
+    labelBackdrop: true,
     definition,
     height,
     ariaLabel,
@@ -1325,7 +1327,7 @@ export function createTreemapChart(
         },
         fillOpacity: 0.84,
         label: (node) => `${node.name} (${intl.formatNumber(node.value)}${unit})`,
-        labelFill: "var(--ut-on-accent)",
+        labelFill: "var(--ut-text)",
         labelFontSize: 11,
         labelFontWeight: 600,
       }),
@@ -1333,6 +1335,7 @@ export function createTreemapChart(
   }) as DomChartDefinition<any, any, any>;
 
   return {
+    labelBackdrop: true,
     definition,
     height,
     ariaLabel,

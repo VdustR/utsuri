@@ -2004,18 +2004,19 @@
 
     &:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       cursor: pointer;
-      border-color: var(--ut-border-strong);
+      border-color: var(--ut-text-subtle);
       background: var(--ut-surface-sunken);
 
       & .ut-switch-thumb {
-        background: #ffffff;
+        background: var(--ut-text-muted);
         box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
       }
 
       &[data-state="checked"],
       &[aria-checked="true"] {
         background: var(--ut-accent);
-        border-color: transparent;
+        & .ut-switch-thumb { background: var(--ut-on-accent); }
+        border-color: var(--ut-text-subtle);
       }
 
       @media (hover: hover) and (pointer: fine) {
@@ -2144,14 +2145,14 @@
 
     &:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       cursor: pointer;
-      border-color: var(--ut-border-strong);
+      border-color: var(--ut-text-subtle);
       background: var(--ut-canvas);
 
       &[data-state="checked"],
       &[aria-checked="true"],
       &[aria-checked="mixed"] {
         background: var(--ut-accent);
-        border-color: transparent;
+        border-color: var(--ut-text-subtle);
         color: var(--ut-on-accent);
       }
 
@@ -2399,17 +2400,17 @@
 
     &:not(:disabled, [aria-disabled="true"], [data-disabled]) {
       cursor: pointer;
-      border-color: var(--ut-border-strong);
+      border-color: var(--ut-text-subtle);
       background: var(--ut-canvas);
 
       &[data-state="checked"],
       &[aria-checked="true"] {
-        border-color: var(--ut-accent);
+        border-color: var(--ut-link);
         transition-duration: var(--ut-dur-hover-in);
       }
 
       & .ut-radio-indicator {
-        background: var(--ut-accent);
+        background: var(--ut-link);
       }
 
       @media (hover: hover) and (pointer: fine) {
@@ -3004,7 +3005,7 @@
 
       & .ut-slider-thumb {
         background: var(--ut-surface-raised);
-        border: 2px solid var(--ut-accent);
+        border: 2px solid var(--ut-link);
         box-shadow: var(--ut-shadow-sm);
         cursor: grab;
 
@@ -4096,25 +4097,21 @@
   .ut-avatar[data-tone="accent"] {
     background: var(--ut-accent-soft);
     border-color: color-mix(in oklch, var(--ut-accent) 42%, var(--ut-border));
-    color: var(--ut-accent);
   }
 
   .ut-avatar[data-tone="success"] {
     background: var(--ut-success-soft);
     border-color: color-mix(in oklch, var(--ut-success) 42%, var(--ut-border));
-    color: var(--ut-success);
   }
 
   .ut-avatar[data-tone="warning"] {
     background: var(--ut-warning-soft);
     border-color: color-mix(in oklch, var(--ut-warning) 42%, var(--ut-border));
-    color: var(--ut-warning);
   }
 
   .ut-avatar[data-tone="danger"] {
     background: var(--ut-danger-soft);
     border-color: color-mix(in oklch, var(--ut-danger) 42%, var(--ut-border));
-    color: var(--ut-danger);
   }
 
   .ut-avatar-status {
@@ -4484,6 +4481,7 @@
     fill-opacity: 1;
   }
 
+  .ut-chart-surface[data-label-backdrop] .ts-chart__text text,
   .ut-chart-surface[data-direct] .ts-chart text[font-weight="650"] {
     fill: var(--ut-text);
     paint-order: stroke;

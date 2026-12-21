@@ -41,4 +41,4 @@ export {
   type ThemeTransitionOrigin,
 } from "./theme.js";
 
-export { inspectContrast, type ContrastLevel } from "./contrast.js";
+export { contrastInk, inspectContrast, type ContrastLevel } from "./contrast.js";
