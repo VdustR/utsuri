@@ -1,3 +1,4 @@
+import { verifyInspector } from "./verify-inspector";
 import { openDestructiveDialog } from "./verify-dialog";
 import { setTransparency } from "./verify-media";
 import { auditSurfaces, verifySurfaceStudy } from "./verify-surfaces";
@@ -379,6 +380,7 @@ try {
   if ((await preferences.locator("html").getAttribute("data-ut-polarity")) !== "light") {
     errors.push("[preferences] an existing preference was overwritten");
   }
+  await verifyInspector(preferences, baseUrl);
   await preferences.close();
 
   for (const scheme of ["light", "dark"] as const) {

@@ -27,3 +27,5 @@ Keep tag and file errors in the current language when the locale changes. Enforc
 When a focused upload action disappears on completion, move keyboard focus to Remove for that file. Leave focus alone if the user has moved on.
 
 Keep Progress and Meter anchored to the leading edge when text direction changes. Only value updates animate the fill.
+
+Use `inspectContrast(theme, "AAA")` or `inspectContrast(theme, "AA")` from `utsuri/tokens` to check normal text on solid token pairs. Each suggestion previews one pair independently and leaves the source palette unchanged.

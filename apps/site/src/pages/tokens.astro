@@ -1,4 +1,5 @@
 ---
+import "../styles/inspector.css";
 import Layout from "../layouts/Layout.astro";
 import { ThemeEditorBody } from "../components/ThemeSettingsControls";
 ---
@@ -30,7 +31,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 4 · Solver</span>
       <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">Perceptual Contrast</h2>
-      <p class="ut-muted">Uses OKLCH lightness (<code>L &lt; 0.74</code> → white ink) while enforcing WCAG 2.1 <code>&ge; 4.5:1</code> — avoiding the mid-tone blue black-text trap and keeping Warning truly yellow.</p>
+      <p class="ut-muted">Utsuri adjusts derived colors in OKLCH. Check custom palettes in the Accessibility Inspector below. Some backgrounds need to change to meet your contrast target.</p>
     </div>
   </section>
 
@@ -45,12 +46,16 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
       <span class="ut-badge" data-tone="accent">ColorPicker · Combobox · SegmentedControl</span>
     </div>
     <ThemeEditorBody client:load />
+    <p class="ut-muted">
+      For the same checks in your app, import <code>inspectContrast</code> and <code>resolveTheme</code> from <code>utsuri/tokens</code>.
+      Call <code>inspectContrast(resolveTheme("gruvbox-dark"), "AAA")</code> and review each row with a suggestion.
+      Recheck shared tokens on every background before applying changes.
+    </p>
   </section>
 
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:12px;">
       <h2 class="ut-display" style="font-size:1.1rem;">Live 12-Step OKLCH Ramps</h2>
-      <span id="site-contrast" class="ut-mono ut-muted"></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div>
@@ -91,7 +96,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
               <td><strong>Canvas / Surface</strong></td>
               <td><code>--ut-canvas</code> / <code>--ut-surface</code></td>
               <td><code>--ut-text</code> / <code>--ut-text-muted</code></td>
-              <td>Guaranteed &ge; 4.5:1 on both canvas and surface</td>
+              <td>Check both surfaces in the Accessibility Inspector</td>
             </tr>
             <tr>
               <td><strong>Primary Action</strong></td>
@@ -103,7 +108,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
               <td><strong>Hyperlink</strong></td>
               <td>—</td>
               <td><code>--ut-link</code></td>
-              <td>Preserves <code>.itermcolors</code> <code>Link Color</code>, solved to &ge; 4.5:1 on canvas</td>
+              <td>Derived from Link Color. Check each link against its background.</td>
             </tr>
             <tr>
               <td><strong>Hover and keyboard highlight</strong></td>
@@ -152,10 +157,6 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     function render(theme: ResolvedTheme) {
       renderRamp(document.getElementById("site-ramp"), theme.neutralRamp);
       renderRamp(document.getElementById("site-accent-ramp"), theme.accentRamp);
-      const readout = document.getElementById("site-contrast");
-      if (readout) {
-        readout.textContent = `text ${theme.contrast.textOnCanvas.toFixed(1)}:1 · link ${theme.contrast.linkOnCanvas.toFixed(1)}:1 · primary ${theme.contrast.onAccent.toFixed(1)}:1 · warning ${theme.contrast.onWarning.toFixed(1)}:1`;
-      }
     }
 
     initThemeStore();

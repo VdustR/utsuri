@@ -1,3 +1,4 @@
+import { AccessibilityInspector } from "./AccessibilityInspector";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Button,
@@ -182,10 +183,12 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
           <strong style={{ fontSize: "0.9rem" }}>
             Live .itermcolors Swatches ({polarity === "dark" ? "Dark" : "Light"}: {source.name})
           </strong>
-          <span className="ut-mono ut-muted" style={{ fontSize: "0.76rem" }}>
-            text {theme.contrast.textOnCanvas.toFixed(1)}:1 · primary {theme.contrast.onAccent.toFixed(1)}:1 ·
-            warn {theme.contrast.onWarning.toFixed(1)}:1
-          </span>
+          {compact && (
+            <span className="ut-mono ut-muted" style={{ fontSize: "0.76rem" }}>
+              text {theme.contrast.textOnCanvas.toFixed(1)}:1 · primary {theme.contrast.onAccent.toFixed(1)}:1
+              · warn {theme.contrast.onWarning.toFixed(1)}:1
+            </span>
+          )}
         </div>
 
         <div
@@ -240,6 +243,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
           Export .itermcolors
         </Button>
         <Button
+          className={compact ? undefined : "inspection-reset"}
           variant="ghost"
           onClick={() => {
             importing.clear();
@@ -252,6 +256,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
       </div>
 
       {importing.feedback}
+      {!compact && <AccessibilityInspector theme={theme} />}
     </div>
   );
 }

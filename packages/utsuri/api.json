@@ -242,6 +242,7 @@
     "useSidebar"
   ],
   "./tokens": [
+    "ContrastLevel",
     "ItermSwatches",
     "OklchColor",
     "PRESETS",
@@ -264,6 +265,7 @@
     "contrastRatio",
     "ensureContrast",
     "hexToRgb",
+    "inspectContrast",
     "linearToSrgb",
     "oklchToRgb",
     "parseItermColors",
