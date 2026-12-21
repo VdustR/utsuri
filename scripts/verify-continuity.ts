@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
+import { comparePixels } from "./verify-motion";
 import type { Locator, Page } from "playwright-core";
 
 const settle = (page: Page) =>
@@ -98,15 +100,30 @@ export async function verifySidebarBounds(page: Page, base: string) {
     const sample = () =>
       page.screenshot({ clip: { x: box.x + 10, y: box.y, width: 180, height: depth }, scale: "css" });
     const still = await sample();
+    // Stationary blur in Chrome varied by one level per color channel across scroll positions.
+    const changedPixels = async () => {
+      const after = await sample();
+      return { after, changed: await comparePixels(page, still, after, 1) };
+    };
     for (const y of [depth, depth * 3, 0]) {
       await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
       await settle(page);
       assert.equal(await page.evaluate(() => scrollY), y);
       assert.equal(await position(port), railTop);
       assert.ok(await link.evaluate((el) => document.activeElement === el));
-      assert.ok((await sample()).equals(still), "Page glass changed pixels in the stationary rail");
+      const { after, changed } = await changedPixels();
+      if (changed !== 0) {
+        const prefix = join(import.meta.dir, "..", ".utsuri-snapshots", `sidebar-${width}-scroll-${y}`);
+        await Bun.write(prefix + "-before.png", still);
+        await Bun.write(prefix + "-after.png", after);
+        assert.fail(
+          `Sidebar at ${width}px, scrollY=${y}: ${changed < 0 ? "image size changed" : changed + " pixels changed"}`,
+        );
+      }
     }
     await heading.evaluate((el) => el.style.removeProperty("background"));
+    await settle(page);
+    assert.ok((await changedPixels()).changed > 0, "Removing the heading stripes should change the rail");
     const summary = port.locator("details[open] > summary").first();
     await summary.evaluate((el) => {
       const rail = el.closest(".site-sidebar-inner")!;
