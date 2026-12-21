@@ -67,7 +67,7 @@ export async function verifyAssurance(page: Page, base: string) {
   for (const shortcut of ["Control+k", "Meta+k"]) {
     await page.keyboard.press(shortcut);
     const field = page.getByRole("combobox", { name: "Search Utsuri" });
-    await field.waitFor();
+    await field.and(page.locator(":focus")).waitFor();
     await field.fill("");
     const list = page.getByRole("listbox", { name: "Search results" });
     assert.equal(await field.getAttribute("aria-controls"), await list.getAttribute("id"));
