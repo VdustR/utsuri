@@ -113,6 +113,20 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
     <p><a href={sitePath("/components/button")}>Pending actions</a> and <a href={sitePath("/components/progress")}>loading states</a></p>
   </section>
 
+  <section id="layout-and-composition" class="ut-card ut-prose">
+    <h2 class="ut-display">Layout &amp; Composition</h2>
+    <p>Choose what moves when the reader scrolls. Give each region one scroll owner.</p>
+    <ul>
+      <li><strong>Document.</strong> Keep headings and links in normal flow. This guide uses the browser viewport.
+        Its lower edge clears as you reach the end. The navigation rail becomes a drawer on narrow screens.</li>
+      <li><strong>App pane.</strong> Give a long list a bounded height. Keep adjacent tools in place, as in the
+        <a href={sitePath("/templates/team-chat")}>team chat</a> example.</li>
+      <li><strong>Embedded widget.</strong> Let the host control the page. Use <code>utsuri/no-reset.css</code> in ordinary DOM
+        or adopt styles inside a shadow root. Keep the same scrolling behavior in both.</li>
+    </ul>
+    <p><a href="https://github.com/VdustR/utsuri/blob/main/docs/layout-and-composition.md">React layout examples</a></p>
+  </section>
+
   <section id="scrolling" class="ut-card ut-prose">
     <h2 class="ut-display">Scrolling</h2>
     <p>Let readers continue past an embedded list. Keep conversations, navigation and temporary tasks independent.

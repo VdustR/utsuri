@@ -79,6 +79,24 @@ export async function verifyEmbedded(page, base) {
   const before = await host();
   assert.deepEqual(before, ["", "", "", 0, "9px"]);
   assert.equal(await widget.evaluate((el) => el.shadowRoot.adoptedStyleSheets.length), 1);
+  for (const root of [widget, page.locator("#plain")]) {
+    const pane = root.getByRole("region", { name: "Activity" });
+    await pane.scrollIntoViewIfNeeded();
+    const state = () =>
+      page.evaluate(() => [
+        scrollY,
+        ...[document.documentElement, document.body].flatMap((el) => [
+          getComputedStyle(el).scrollPaddingBottom,
+          getComputedStyle(el, "::after").content,
+          getComputedStyle(el).overflowY,
+        ]),
+      ]);
+    const start = await state();
+    assert.deepEqual(start.slice(1), ["auto", "none", "visible", "auto", "none", "visible"]);
+    await pane.evaluate((el) => (el.scrollTop = 80));
+    assert.equal(await pane.evaluate((el) => el.scrollTop), 80);
+    assert.deepEqual(await state(), start);
+  }
   const localDay = await widget.locator("time").textContent();
   assert.equal(
     localDay,
