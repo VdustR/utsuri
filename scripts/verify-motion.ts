@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright-core";
 
-export async function comparePixels(page: Page, before: Buffer, after: Buffer) {
+export async function comparePixels(page: Page, before: Buffer, after: Buffer, tolerance = 8) {
   return page.evaluate(
-    async ([a, b]) => {
+    async ([a, b, threshold]) => {
       const decode = async (png: string) => {
         const image = new Image();
         image.src = "data:image/png;base64," + png;
@@ -20,7 +20,7 @@ export async function comparePixels(page: Page, before: Buffer, after: Buffer) {
       let pixels = 0;
       for (let i = 0; i < first.data.length; i += 4) {
         for (let c = i; c < i + 4; c++) {
-          if (Math.abs(first.data[c]! - last.data[c]!) > 8) {
+          if (Math.abs(first.data[c]! - last.data[c]!) > threshold) {
             pixels++;
             break;
           }
@@ -28,7 +28,7 @@ export async function comparePixels(page: Page, before: Buffer, after: Buffer) {
       }
       return pixels;
     },
-    [before.toString("base64"), after.toString("base64")] as const,
+    [before.toString("base64"), after.toString("base64"), tolerance] as const,
   );
 }
 
