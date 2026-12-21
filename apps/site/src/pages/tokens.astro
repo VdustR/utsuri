@@ -18,7 +18,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 1 · Source</span>
       <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">.itermcolors Anchors</h2>
-      <p class="ut-muted">Reads <code>Background</code>, <code>Foreground</code>, <code>Link Color</code>, and <code>Ansi 1–5</code>. Defaults to OS polarity: Gruvbox Medium Dark + Rosé Pine Dawn.</p>
+      <p class="ut-muted">Stores the imported XML in this browser. Charts can also use ANSI 6, 11 and 13. Defaults to OS polarity: Gruvbox Medium Dark + Rosé Pine Dawn.</p>
     </div>
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 2 · Reference</span>
@@ -109,7 +109,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
               <td><strong>Primary Action</strong></td>
               <td><code>--ut-accent</code></td>
               <td><code>--ut-on-accent</code></td>
-              <td>Defaults to <code>Ansi 4</code> (blue/teal); never collides with yellow warning</td>
+              <td>Uses <code>Ansi 4</code> from imported themes</td>
             </tr>
             <tr>
               <td><strong>Hyperlink</strong></td>
@@ -127,7 +127,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
               <td><strong>Warning</strong></td>
               <td><code>--ut-warning</code> / <code>--ut-warning-soft</code></td>
               <td><code>--ut-on-warning</code></td>
-              <td>Stays true amber-yellow with dark ink (never crushed to mud-brown)</td>
+              <td>Keeps <code>Ansi 3</code> and chooses black or white text</td>
             </tr>
             <tr>
               <td><strong>Danger</strong></td>
@@ -148,7 +148,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
   </section>
 
   <script>
-    import type { ResolvedTheme } from "utsuri/tokens";
+    import { contrastInk, type ResolvedTheme } from "utsuri/tokens";
     import { getCurrentState, initThemeStore } from "../lib/themeStore";
 
     function renderRamp(el: HTMLElement | null, steps: ResolvedTheme["neutralRamp"]) {
@@ -156,7 +156,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
       el.innerHTML = steps
         .map(
           (s) =>
-            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:0.7rem;background:${s.hex};color:${s.L > 0.58 ? "#171714" : "#f5f5f5"}">${s.step}</div>`,
+            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:0.7rem;background:${s.hex};color:${contrastInk(s.rgb)}">${s.step}</div>`,
         )
         .join("");
     }

@@ -12,6 +12,7 @@ import {
   THEME_PAIRS,
   themeToCssText,
   type PresetId,
+  type ThemeSource,
 } from "../src/tokens/index.ts";
 
 const SAMPLE_ITERMCOLORS = `<?xml version="1.0" encoding="UTF-8"?>
@@ -215,5 +216,84 @@ describe("utsuri/tokens", () => {
     expect(script).toContain("gruvbox-dark");
     expect(script).toContain(THEME_PAIRS.default.light);
     expect(preferencesScript({ defaultLight: "everforest-light" })).toContain("everforest-light");
+  });
+});
+
+describe("palette fidelity", () => {
+  test("keeps bright reds and dark warnings, choosing ink for the painted color", () => {
+    const source: ThemeSource = structuredClone(PRESETS["github-dark"]);
+    source.swatches.red = hexToRgb("#ff9492")!;
+    source.swatches.yellow = hexToRgb("#78492a")!;
+    const { cssVars } = resolveTheme(source);
+    expect(cssVars["--ut-danger"]).toBe("#ff9492");
+    expect(cssVars["--ut-on-danger"]).toBe("#000000");
+    expect(cssVars["--ut-warning"]).toBe("#78492a");
+    expect(cssVars["--ut-on-warning"]).toBe("#ffffff");
+    for (const preset of Object.values(PRESETS)) {
+      const { cssVars: vars } = resolveTheme(preset);
+      for (const [role, key] of [
+        ["accent", "accent"],
+        ["danger", "red"],
+        ["warning", "yellow"],
+        ["info", "blue"],
+        ["success", "green"],
+      ] as const) {
+        expect(vars["--ut-" + role]).toBe(rgbToHex(preset.swatches[key]));
+        if (["accent", "danger", "warning"].includes(role))
+          expect(
+            contrastRatio(hexToRgb(vars["--ut-" + role + "-hover"]!)!, hexToRgb(vars["--ut-on-" + role]!)!),
+          ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  test("keeps imported entries through JSON storage and selective edits", () => {
+    const entry = (key: string) =>
+      `<key>${key}</key><dict><key>Red Component</key><real>0</real><key>Green Component</key><real>1</real><key>Blue Component</key><real>1</real><key>Alpha Component</key><real>0.8</real><key>Color Space</key><string>sRGB</string></dict>`;
+    const xml = SAMPLE_ITERMCOLORS.replace(
+      "</dict>\n</plist>",
+      entry("Ansi 6 Color") + entry("Ansi 15 Color") + entry("Selection Color") + "</dict>\n</plist>",
+    );
+    const source = parseItermColors(xml);
+    expect(serializeItermColors(JSON.parse(JSON.stringify(source)))).toBe(xml);
+    expect(resolveTheme(source).cssVars["--ut-chart-6"]).toBe("#00ffff");
+    source.swatches.accent = hexToRgb("#ff9492")!;
+    const edited = serializeItermColors(source);
+    for (const key of ["Ansi 6 Color", "Ansi 15 Color", "Selection Color"])
+      expect(edited).toContain(entry(key));
+    expect(rgbToHex(parseItermColors(edited).swatches.accent)).toBe("#ff9492");
+    const alpha = parseItermColors(xml.replace("Ansi 6 Color", "Ansi 4 Color"));
+    alpha.swatches.accent = hexToRgb("#123456")!;
+    const after = serializeItermColors(alpha);
+    expect(after.match(/Alpha Component/g)).toHaveLength(3);
+    expect(rgbToHex(parseItermColors(after).swatches.blue)).toBe("#123456");
+    expect(() => parseItermColors(xml.replace(entry("Ansi 6 Color"), entry("Ansi 15 Color")))).toThrow(
+      /duplicate/i,
+    );
+  });
+
+  test("keeps independent swatches stable when a missing slot would inherit an edit", () => {
+    const source = parseItermColors(SAMPLE_ITERMCOLORS.replace("Link Color", "Ansi 4 Color"));
+    source.swatches.blue = source.swatches.accent = hexToRgb("#ff9492")!;
+    const result = parseItermColors(serializeItermColors(source));
+    expect(result.swatches.link).toEqual(source.swatches.link);
+    expect(result.swatches.purple).toEqual(source.swatches.purple);
+    expect(rgbToHex(result.swatches.blue)).toBe("#ff9492");
+  });
+
+  test("uses the theme foreground for absent status colors", () => {
+    const { swatches } = parseItermColors(SAMPLE_ITERMCOLORS);
+    expect(swatches.red).toEqual(swatches.foreground);
+    expect(swatches.yellow).toEqual(swatches.foreground);
+    expect(swatches.green).toEqual(swatches.foreground);
+  });
+
+  test("does not introduce hues into monochrome chart series", () => {
+    const source = parseItermColors(SAMPLE_ITERMCOLORS);
+    for (const key of Object.keys(source.swatches) as (keyof typeof source.swatches)[])
+      source.swatches[key] = hexToRgb("#777777")!;
+    for (const [key, value] of Object.entries(resolveTheme(source).cssVars)) {
+      if (key.startsWith("--ut-chart-")) expect(new Set(hexToRgb(value)!).size).toBe(1);
+    }
   });
 });

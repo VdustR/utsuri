@@ -236,13 +236,14 @@ export function updateSwatchColor(key: keyof ItermSwatches, hex: string): void {
   const polarity = getEffectivePolarity(currentPrefs.mode);
   const base = getActiveSource(currentPrefs);
   const updated: ThemeSource = {
-    id: `${base.id}-custom`,
+    ...base,
+    id: base.id.endsWith("-custom") ? base.id : `${base.id}-custom`,
     name: base.name.endsWith(" (Custom)") ? base.name : `${base.name} (Custom)`,
     polarity,
     swatches: {
       ...base.swatches,
       [key]: rgb,
-      ...(key === "blue" ? { accent: rgb } : {}),
+      ...(key === "blue" || key === "accent" ? { accent: rgb, blue: rgb } : {}),
     },
   };
   if (polarity === "dark") {

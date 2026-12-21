@@ -41,8 +41,8 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       { name: "primary", usage: "The main action in a group, such as saving changes." },
       { name: "default", usage: "Secondary actions alongside primary controls." },
       { name: "ghost", usage: "Low-emphasis toolbar or inline dismissal actions (no WebGL2 slot)." },
-      { name: "warning", usage: "Cautionary actions (true amber-yellow fill + dark ink)." },
-      { name: "danger", usage: "Irreversible destructive actions (red fill + white ink)." },
+      { name: "warning", usage: "Cautionary actions use the warning swatch with contrasting text." },
+      { name: "danger", usage: "Destructive actions use the danger swatch with contrasting text." },
       {
         name: "pending",
         usage:

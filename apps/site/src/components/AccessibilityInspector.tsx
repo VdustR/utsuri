@@ -1,5 +1,11 @@
 import { useMemo, useState } from "react";
-import { inspectContrast, type ContrastLevel, type ResolvedTheme } from "utsuri/tokens";
+import {
+  rgbToHex,
+  type ThemeSource,
+  inspectContrast,
+  type ContrastLevel,
+  type ResolvedTheme,
+} from "utsuri/tokens";
 
 import { download, ratioText } from "../lib/contrastReport";
 
@@ -27,7 +33,40 @@ function Sample({
   );
 }
 
-export function AccessibilityInspector({ theme }: { theme: ResolvedTheme }) {
+const mappings = [
+  ["background", "canvas"],
+  ["foreground", "text"],
+  ["link", "link"],
+  ["accent", "accent"],
+  ["red", "danger"],
+  ["yellow", "warning"],
+  ["green", "success"],
+  ["blue", "info"],
+  ["purple", "chart-4"],
+  ["red", "danger-text"],
+  ["green", "success-text"],
+] as const;
+
+function inspectPalette(source: ThemeSource, theme: ResolvedTheme) {
+  return mappings.map(([key, role]) => {
+    const input = rgbToHex(source.swatches[key]);
+    const output = theme.cssVars[`--ut-${role}`]!;
+    const ink = theme.cssVars[`--ut-on-${role}`];
+    const reason =
+      input !== output
+        ? role === "chart-4"
+          ? "Adjusted for chart contrast on the canvas."
+          : "Adjusted for text contrast on surfaces."
+        : ink
+          ? `Kept the fill. Label uses ${ink} for contrast.`
+          : "Kept the source color.";
+    return { key, role, input, output, reason };
+  });
+}
+
+export function AccessibilityInspector({ source, theme }: { source: ThemeSource; theme: ResolvedTheme }) {
+  const palette = inspectPalette(source, theme);
+  const kept = palette.filter((row) => row.input === row.output).length;
   const [level, setLevel] = useState<ContrastLevel>("AAA");
   const [all, setAll] = useState(false);
   const report = useMemo(() => inspectContrast(theme, level), [theme, level]);
@@ -70,6 +109,47 @@ export function AccessibilityInspector({ theme }: { theme: ResolvedTheme }) {
           Show passing pairs
         </label>
       </div>
+      <details>
+        <summary>
+          <span
+            className="inspection-chip"
+            aria-hidden="true"
+            style={{ backgroundColor: theme.cssVars["--ut-accent"], color: theme.cssVars["--ut-on-accent"] }}
+          >
+            Aa
+          </span>
+          <span>Theme fidelity</span>
+          <span className="inspection-result">
+            {kept} of {palette.length} roles unchanged
+          </span>
+        </summary>
+        <div className="inspection-body">
+          <p>
+            Compare the current swatches with the colors used by components. Changing the contrast target only
+            filters the report.
+          </p>
+          {source.iterm && (
+            <p>
+              {Object.keys(source.iterm.colors).length} imported colors ·{" "}
+              {source.iterm.colorSpaces.join(", ")}. The preview uses opaque sRGB values. Export keeps the
+              original file except for edited colors.
+            </p>
+          )}
+          {palette.map(({ key, role, input, output, reason }) => (
+            <div className="inspection-mapping" key={role}>
+              <strong>
+                {key} → --ut-{role}
+              </strong>
+              <div>
+                <span style={{ backgroundColor: input }} aria-hidden="true" />
+                {input} → <span style={{ backgroundColor: output }} aria-hidden="true" />
+                {output}
+              </div>
+              <p>{reason}</p>
+            </div>
+          ))}
+        </div>
+      </details>
       {rows.map((row) => (
         <details key={row.label}>
           <summary>
@@ -105,7 +185,7 @@ export function AccessibilityInspector({ theme }: { theme: ResolvedTheme }) {
       ))}
       <div className="inspection-line">
         <p>Expand a pair to preview it. Suggestions are independent and never change your palette.</p>
-        <button type="button" onClick={() => download(report)}>
+        <button type="button" onClick={() => download({ ...report, palette })}>
           Export report (JSON)
         </button>
       </div>

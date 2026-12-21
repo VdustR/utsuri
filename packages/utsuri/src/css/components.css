@@ -254,7 +254,7 @@
 
         @media (hover: hover) and (pointer: fine) {
           &:not([data-pending]):hover {
-            background: color-mix(in oklch, var(--ut-danger) 90%, black);
+            background: var(--ut-danger-hover);
             border-color: color-mix(in oklch, var(--ut-danger) 74%, black);
           }
         }
@@ -268,7 +268,7 @@
 
         @media (hover: hover) and (pointer: fine) {
           &:not([data-pending]):hover {
-            background: color-mix(in oklch, var(--ut-warning) 88%, white);
+            background: var(--ut-warning-hover);
             border-color: color-mix(in oklch, var(--ut-warning) 74%, black);
           }
         }

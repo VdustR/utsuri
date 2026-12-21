@@ -3,6 +3,7 @@ import type { Page } from "playwright-core";
 import {
   type ThemeSource,
   hexToRgb,
+  rgbToHex,
   PRESETS,
   serializeItermColors,
   parseItermColors,
@@ -24,6 +25,11 @@ export async function verifyInspector(page: Page, base: string) {
   const saved = () => page.evaluate(() => localStorage.getItem("utsuri-preferences"));
   const original = await saved();
   assert.ok(original);
+  const fidelity = inspector.locator("summary").filter({ hasText: "Theme fidelity" });
+  await fidelity.click();
+  await inspector.getByText("Adjusted for text contrast on surfaces.").first().waitFor();
+  assert.ok(await inspector.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await fidelity.click();
   const summary = inspector.locator("summary").filter({ hasText: "Body on canvas" });
   await summary.focus();
   await page.keyboard.press("Enter");
@@ -39,23 +45,31 @@ export async function verifyInspector(page: Page, base: string) {
   await summary.click();
   await inspector.getByText("Adjust text only.").first().waitFor();
   await inspector.getByRole("checkbox").check();
-  assert.equal(await inspector.locator("details").count(), 14);
+  assert.equal(await inspector.locator("details").count(), 15);
   const download = page.waitForEvent("download");
   await inspector.getByRole("button", { name: /Export report/ }).click();
   const report = await Bun.file(await (await download).path()).json();
   assert.equal(report.level, "AA");
+  assert.equal(report.palette.length, 11);
+  assert.equal(report.palette[1].input, "#777777");
+  assert.notEqual(report.palette[1].output, "#777777");
+  assert.ok(!JSON.stringify(report).includes("<plist"));
   assert.equal(report.rows.length, 14);
   assert.equal(report.rows[0].background, "#777777");
   assert.equal(report.rows[0].suggestion.background, "#777777");
   assert.equal(await saved(), original);
   const palette = page.waitForEvent("download");
   await editor.getByRole("button", { name: "Export .itermcolors" }).click();
-  assert.deepEqual(
-    parseItermColors(await Bun.file(await (await palette).path()).text()).swatches,
-    parseItermColors(xml).swatches,
-  );
+  assert.equal(await Bun.file(await (await palette).path()).text(), xml);
+  await editor.getByRole("textbox", { name: "Accent hex" }).fill("#ff9492");
+  await inspector.getByText(/Neutral \(Custom\) ·/).waitFor();
+  const edited = page.waitForEvent("download");
+  await editor.getByRole("button", { name: "Export .itermcolors" }).click();
+  const exported = parseItermColors(await Bun.file(await (await edited).path()).text());
+  assert.equal(rgbToHex(exported.swatches.accent), "#ff9492");
+  assert.equal(rgbToHex(exported.swatches.link), "#777777");
   await editor.getByRole("button", { name: "Reset Defaults" }).click();
-  await inspector.getByText(/Neutral ·/).waitFor({ state: "hidden" });
+  await inspector.getByText(/Neutral/).waitFor({ state: "hidden" });
   await verifyPreview(page);
   for (const slug of ["avatar", "switch", "color-picker", "charts"]) {
     await page.goto(base + "/components/" + slug + "/#inspect", { waitUntil: "networkidle" });

@@ -1,5 +1,5 @@
 import type { ContrastLevel } from "utsuri/tokens";
-export function download(report: { level: ContrastLevel; rows: unknown[] }) {
+export function download(report: { level: ContrastLevel; rows: unknown[]; palette?: unknown[] }) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
   const anchor = document.createElement("a");
   anchor.href = url;

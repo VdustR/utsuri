@@ -19,6 +19,11 @@ export interface ThemeSource {
   name: string;
   polarity: Polarity;
   swatches: ItermSwatches;
+  iterm?: {
+    xml: string;
+    colors: Record<string, RgbTuple>;
+    colorSpaces: string[];
+  };
 }
 
 function rgb(hex: string): RgbTuple {
@@ -368,6 +373,12 @@ export const THEME_PAIRS = {
 export type ThemePairId = keyof typeof THEME_PAIRS;
 
 function parseComponentDict(body: string): RgbTuple | null {
+  const keys = new Set<string>();
+  for (const match of body.matchAll(/<key>\s*([^<]+?)\s*<\/key>/g)) {
+    const key = match[1]!.trim();
+    if (keys.has(key)) throw new Error(`Invalid .itermcolors plist: duplicate ${key}.`);
+    keys.add(key);
+  }
   const read = (component: string): number | null => {
     const re = new RegExp(
       `<key>\\s*${component}\\s*<\\/key>\\s*<real>\\s*([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)\\s*<\\/real>`,
@@ -384,17 +395,29 @@ function parseComponentDict(body: string): RgbTuple | null {
   return [r, g, b];
 }
 
-export function parseItermColors(xmlText: string, name = "Custom .itermcolors"): ThemeSource {
+function readPalette(xml: string) {
   const entries = new Map<string, RgbTuple>();
+  const ranges = new Map<string, [number, number]>();
+  const spaces = new Set<string>();
+  const visible = xml.replace(/<!--[\s\S]*?-->/g, (comment) => " ".repeat(comment.length));
   const entryRe = /<key>\s*([^<]+?)\s*<\/key>\s*<dict>([\s\S]*?)<\/dict>/g;
-  for (const match of xmlText.matchAll(entryRe)) {
+  for (const match of visible.matchAll(entryRe)) {
     const key = match[1]?.trim();
     const body = match[2];
     if (!key || !body) continue;
-    const rgbTuple = parseComponentDict(body);
-    if (rgbTuple) entries.set(key, rgbTuple);
+    if (ranges.has(key)) throw new Error(`Invalid .itermcolors plist: duplicate ${key}.`);
+    ranges.set(key, [match.index, match.index + match[0].length]);
+    const color = parseComponentDict(body);
+    if (!color) continue;
+    entries.set(key, color);
+    spaces.add(
+      body.match(/<key>\s*Color Space\s*<\/key>\s*<string>([^<]+)<\/string>/)?.[1]?.trim() ?? "unspecified",
+    );
   }
+  return { entries, ranges, spaces, end: visible.lastIndexOf("</dict>") };
+}
 
+function swatchesFrom(entries: Map<string, RgbTuple>): ItermSwatches {
   const background = entries.get("Background Color");
   const foreground = entries.get("Foreground Color");
   if (!background || !foreground) {
@@ -402,14 +425,23 @@ export function parseItermColors(xmlText: string, name = "Custom .itermcolors"):
   }
 
   const blue = entries.get("Ansi 4 Color") ?? foreground;
-  const accent = blue;
-  const link = entries.get("Link Color") ?? blue;
-  const red = entries.get("Ansi 1 Color") ?? [0.8, 0.2, 0.2];
-  const green = entries.get("Ansi 2 Color") ?? [0.25, 0.6, 0.25];
-  const yellow = entries.get("Ansi 3 Color") ?? [0.8, 0.6, 0.15];
-  const purple = entries.get("Ansi 5 Color") ?? accent;
+  return {
+    background,
+    foreground,
+    blue,
+    accent: blue,
+    link: entries.get("Link Color") ?? blue,
+    red: entries.get("Ansi 1 Color") ?? foreground,
+    green: entries.get("Ansi 2 Color") ?? foreground,
+    yellow: entries.get("Ansi 3 Color") ?? foreground,
+    purple: entries.get("Ansi 5 Color") ?? blue,
+  };
+}
 
-  const polarity: Polarity = relativeLuminance(background) < 0.25 ? "dark" : "light";
+export function parseItermColors(xmlText: string, name = "Custom .itermcolors"): ThemeSource {
+  const { entries, spaces } = readPalette(xmlText);
+  const swatches = swatchesFrom(entries);
+  const polarity: Polarity = relativeLuminance(swatches.background) < 0.25 ? "dark" : "light";
 
   return {
     id:
@@ -419,17 +451,8 @@ export function parseItermColors(xmlText: string, name = "Custom .itermcolors"):
         .replace(/^-|-$/g, "") || "custom",
     name,
     polarity,
-    swatches: {
-      background,
-      foreground,
-      accent,
-      link,
-      red,
-      green,
-      yellow,
-      blue,
-      purple,
-    },
+    iterm: { xml: xmlText, colors: Object.fromEntries(entries), colorSpaces: [...spaces] },
+    swatches,
   };
 }
 
@@ -447,11 +470,58 @@ function formatPlistEntry(key: string, color: RgbTuple): string {
   </dict>`;
 }
 
+function editPalette(xml: string, swatches: ItermSwatches) {
+  const { entries, ranges, end } = readPalette(xml);
+  const original = swatchesFrom(entries);
+  const changed = (key: keyof ItermSwatches) => swatches[key].some((v, i) => v !== original[key][i]);
+  const slots = {
+    background: "Background Color",
+    foreground: "Foreground Color",
+    link: "Link Color",
+    red: "Ansi 1 Color",
+    green: "Ansi 2 Color",
+    yellow: "Ansi 3 Color",
+    accent: "Ansi 4 Color",
+    purple: "Ansi 5 Color",
+  };
+  const next = new Map(entries);
+  if (changed("foreground")) next.set(slots.foreground, swatches.foreground);
+  if (changed("accent") || changed("blue"))
+    next.set(slots.accent, changed("accent") ? swatches.accent : swatches.blue);
+  const fallback = swatchesFrom(next);
+  const edits: [number, number, string][] = [];
+  for (const field of Object.keys(slots) as (keyof typeof slots)[]) {
+    const key = slots[field];
+    const value = field === "accent" && !changed("accent") ? "blue" : field;
+    const needsExplicitColor =
+      !entries.has(key) && swatches[value].some((channel, i) => channel !== fallback[value][i]);
+    if (!changed(value) && !needsExplicitColor) continue;
+    const range = ranges.get(key);
+    const entry = formatPlistEntry(key, swatches[value]);
+    if (!range) {
+      edits.push([end, end, entry + "\n"]);
+      continue;
+    }
+    const [start, stop] = range;
+    const alpha = xml
+      .slice(start, stop)
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .match(/<key>\s*Alpha Component\s*<\/key>\s*<real>[^<]*<\/real>/)?.[0];
+    const replacement = alpha ? entry.replace("</dict>", () => `  ${alpha}\n  </dict>`) : entry;
+    edits.push([start, stop, replacement.trimStart()]);
+  }
+  let result = xml;
+  for (const [start, stop, entry] of edits.sort((a, b) => b[0] - a[0]))
+    result = result.slice(0, start) + entry + result.slice(stop);
+  return result;
+}
+
 /**
  * Serializes a Utsuri ThemeSource back into a standard macOS / iTerm2 .itermcolors XML plist.
  */
 export function serializeItermColors(source: ThemeSource): string {
   const s = source.swatches;
+  if (source.iterm) return editPalette(source.iterm.xml, s);
   const entries: Array<[string, RgbTuple]> = [
     ["Background Color", s.background],
     ["Foreground Color", s.foreground],

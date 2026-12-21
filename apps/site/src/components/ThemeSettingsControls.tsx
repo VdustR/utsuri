@@ -256,7 +256,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
       </div>
 
       {importing.feedback}
-      {!compact && <AccessibilityInspector theme={theme} />}
+      {!compact && <AccessibilityInspector source={source} theme={theme} />}
     </div>
   );
 }
