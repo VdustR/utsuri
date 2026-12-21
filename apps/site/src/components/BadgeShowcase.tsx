@@ -73,7 +73,7 @@ export function BadgeShowcase() {
               </Avatar>
             ))}
           </div>
-          <Tooltip content="4 active maintainers on main">
+          <Tooltip aria-label="+4 maintainers" content="4 active maintainers on main">
             <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               +4 maintainers
             </span>

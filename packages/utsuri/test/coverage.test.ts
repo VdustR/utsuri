@@ -74,3 +74,17 @@ test("new public components require a catalog example or an explicit composition
     .map(([name]) => name);
   expect(missing).toEqual([]);
 });
+
+test("each catalog component has an accessibility review task", async () => {
+  const plan = await Bun.file(new URL("../../../docs/accessibility.md", import.meta.url)).text();
+  const tasks = Array.from(plan.matchAll(/^\| ([a-z][a-z-]*) \| [^|]+ \|$/gm), (row) => row[1]);
+  expect(tasks.sort()).toEqual(COMPONENT_DOCS.map((doc) => doc.slug).sort());
+  const criteria = Array.from(
+    plan.matchAll(
+      /^\| \[([\d.]+) .*?\]\(https:\/\/www\.w3\.org\/TR\/WCAG22\/#.+?\) \| A{1,3} \| (Kit|Host|Shared|Media) \| /gm,
+    ),
+    (row) => row[1],
+  );
+  expect(criteria.length).toBe(86);
+  expect(new Set(criteria).size).toBe(86);
+});

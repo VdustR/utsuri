@@ -906,8 +906,8 @@ export function Example() {
       "Cross-cutting virtualization primitive (@tanstack/react-virtual) powering 10,000+ item feeds, dynamic-height logs, horizontal strips, large Select/Menu lists, and Tables.",
     variants: [
       {
-        name: "Fixed-Height + Jump Ref",
-        usage: "10,000+ uniform rows with imperative scrollToIndex().",
+        name: "Measured rows with a jump ref",
+        usage: "Jump to a log entry with scrollToIndex() and measure rows as text wraps.",
       },
       {
         name: "dynamicSize",

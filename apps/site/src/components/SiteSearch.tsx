@@ -12,6 +12,7 @@ export function SiteSearch() {
   const frameRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const listId = React.useId();
   const results = useMemo(() => searchSite(query), [query]);
 
   useEffect(() => {
@@ -48,14 +49,11 @@ export function SiteSearch() {
         if (window.location.pathname.startsWith(sitePath("/components/command-palette"))) return;
         e.preventDefault();
         setOpen((prev) => !prev);
-      } else if (e.key === "/" && !e.metaKey && !e.ctrlKey && !open) {
-        e.preventDefault();
-        setOpen(true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, []);
 
   const moveSelection = (step: number) => {
     if (!results.length) return;
@@ -97,7 +95,7 @@ export function SiteSearch() {
       <button
         type="button"
         className="site-search-trigger"
-        aria-label={`Search documentation (${modKey})`}
+        aria-label={`Search components, tokens... (${modKey})`}
         onClick={() => setOpen(true)}
       >
         <Icon name="magnifying-glass" size="sm" />
@@ -126,6 +124,11 @@ export function SiteSearch() {
               onKeyDown={handleInputKeyDown}
               placeholder="Search components, tokens, templates, concepts..."
               aria-label="Search Utsuri"
+              role="combobox"
+              aria-expanded={open && results.length > 0}
+              aria-autocomplete="list"
+              aria-controls={open && results.length ? listId : undefined}
+              aria-activedescendant={open && results[activeIndex] ? `${listId}-${activeIndex}` : undefined}
             />
             <button
               type="button"
@@ -144,7 +147,12 @@ export function SiteSearch() {
           </div>
 
           {open && (
-            <div className="ut-command-list" role="listbox" aria-label="Search results">
+            <div
+              className="ut-command-list"
+              id={listId}
+              role={results.length ? "listbox" : undefined}
+              aria-label={results.length ? "Search results" : undefined}
+            >
               {results.length === 0 ? (
                 <div className="ut-command-empty">
                   No matches for &ldquo;{query}&rdquo;. Try &ldquo;table&rdquo;, &ldquo;oklch&rdquo;,
@@ -157,6 +165,8 @@ export function SiteSearch() {
                     <button
                       key={entry.id}
                       type="button"
+                      id={`${listId}-${idx}`}
+                      tabIndex={-1}
                       role="option"
                       aria-selected={active}
                       data-highlighted={active ? "" : undefined}
@@ -223,7 +233,9 @@ export function SiteSearch() {
             className="ut-mono ut-muted ut-scroll-footer"
           >
             <span>↑↓ Navigate · ↵ Open · Esc Close</span>
-            <span>{results.length} results</span>
+            <span role="status">
+              {results.length} {results.length === 1 ? "result" : "results"}
+            </span>
           </div>
         </div>
       </dialog>

@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
-import { SearchInput, Button, Icon, VirtualList, type VirtualListHandle } from "utsuri";
+import { isComposingKey, SearchInput, Button, Icon, VirtualList, type VirtualListHandle } from "utsuri";
 
-const FIXED_ITEMS = Array.from({ length: 10000 }, (_, i) => ({
+const LOG_ITEMS = Array.from({ length: 10000 }, (_, i) => ({
   id: i + 1,
   code: `EVT-${String(i + 1).padStart(5, "0")}`,
   message:
@@ -41,7 +41,11 @@ const TEN_THOUSAND_OPTIONS = Array.from({ length: 10000 }, (_, i) => ({
 export function VirtualListShowcase() {
   const tier1Ref = useRef<VirtualListHandle>(null);
 
-  // Tier 4: 10,000-option Virtualized Select / Combobox Popover
+  const pickerTrigger = useRef<HTMLButtonElement>(null);
+  const closePicker = () => {
+    setPickerOpen(false);
+    pickerTrigger.current?.focus();
+  };
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedOpt, setSelectedOpt] = useState(TEN_THOUSAND_OPTIONS[0]!);
@@ -75,26 +79,23 @@ export function VirtualListShowcase() {
         <div data-vlist-tier1="">
           <VirtualList
             listRef={tier1Ref}
-            items={FIXED_ITEMS}
+            items={LOG_ITEMS}
             height={220}
-            estimateSize={38}
+            estimateSize={40}
+            dynamicSize
             renderItem={(item) => (
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
+                  flexWrap: "wrap",
                   alignItems: "center",
-                  gap: 12,
+                  gap: "4px 12px",
                   width: "100%",
                   fontSize: "var(--ut-type-label)",
                 }}
               >
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minInlineSize: 0 }}>
-                  <code className="ut-mono ut-muted">{item.code}</code>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {item.message}
-                  </span>
-                </span>
+                <code className="ut-mono ut-muted">{item.code}</code>
+                <span style={{ flex: "1 1 12em", overflowWrap: "anywhere" }}>{item.message}</span>
                 <span className="ut-mono ut-muted" style={{ flexShrink: 0 }}>
                   {item.ms} ms
                 </span>
@@ -192,12 +193,26 @@ export function VirtualListShowcase() {
           </p>
         </div>
 
-        <div style={{ position: "relative", maxWidth: 360 }} data-vlist-tier4="">
+        <div
+          style={{ position: "relative", maxWidth: 360 }}
+          data-vlist-tier4=""
+          onKeyDown={(event) => {
+            if (
+              pickerOpen &&
+              event.key === "Escape" &&
+              !isComposingKey(event.nativeEvent) &&
+              !event.defaultPrevented
+            ) {
+              event.preventDefault();
+              closePicker();
+            }
+          }}
+        >
           <button
             type="button"
             className="ut-select-trigger"
             aria-expanded={pickerOpen}
-            aria-haspopup="listbox"
+            ref={pickerTrigger}
             onClick={() => setPickerOpen((o) => !o)}
           >
             <span>{selectedOpt.label}</span>
@@ -227,6 +242,7 @@ export function VirtualListShowcase() {
               />
               {filteredOptions.length === 0 ? (
                 <div
+                  role="status"
                   className="ut-muted"
                   style={{ padding: 14, textAlign: "center", fontSize: "var(--ut-type-label)" }}
                 >
@@ -235,8 +251,9 @@ export function VirtualListShowcase() {
               ) : (
                 <VirtualList
                   header={
-                    <span className="ut-mono ut-muted">
-                      {filteredOptions.length.toLocaleString()} matching options
+                    <span role="status" className="ut-mono ut-muted">
+                      {filteredOptions.length.toLocaleString()} matching{" "}
+                      {filteredOptions.length === 1 ? "option" : "options"}
                     </span>
                   }
                   items={filteredOptions}
@@ -248,8 +265,7 @@ export function VirtualListShowcase() {
                     return (
                       <button
                         type="button"
-                        role="option"
-                        aria-selected={isSelected}
+                        aria-current={isSelected ? "true" : undefined}
                         className="ut-menu-item"
                         style={{
                           width: "100%",
@@ -262,7 +278,7 @@ export function VirtualListShowcase() {
                         }}
                         onClick={() => {
                           setSelectedOpt(opt);
-                          setPickerOpen(false);
+                          closePicker();
                         }}
                       >
                         <span>{opt.label}</span>

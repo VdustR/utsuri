@@ -1,3 +1,4 @@
+import { auditRelationships, verifyAssurance } from "./verify-assurance";
 import { verifyInspector } from "./verify-inspector";
 import { openDestructiveDialog } from "./verify-dialog";
 import { setTransparency } from "./verify-media";
@@ -778,8 +779,10 @@ try {
       const emptyWidth = await searchWidth();
       await page.locator(".site-search-input").fill("no-match-123456");
       if ((await searchWidth()) !== emptyWidth) errors.push("[layout] Clear action resized search");
-      await search.locator(".ut-command-empty").waitFor();
-      const reset = await search.evaluate(async (el) => {
+      const emptyResults = page.locator(".site-search-dialog .ut-command-list");
+      await emptyResults.locator(".ut-command-empty").waitFor();
+      await search.waitFor({ state: "hidden" });
+      const reset = await emptyResults.evaluate(async (el) => {
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
         const edge = getComputedStyle(el.previousElementSibling!, "::before");
@@ -1192,9 +1195,12 @@ try {
   }
   console.log(`[reduced-motion] audited ${ROUTES.length} routes`);
   await reducedPage.setViewportSize({ width: 390, height: 568 });
+  await verifyAssurance(reducedPage, baseUrl);
   let stops = 0;
   for (const route of catalog) {
     await loadRoute(reducedPage, route);
+    for (const issue of await auditRelationships(reducedPage))
+      errors.push(`[relationships] ${route} ${issue}`);
     const { counts, failures } = await auditKeyboardPath(reducedPage);
     for (const count of counts) stops += count;
     for (const failure of failures) errors.push(`[keyboard] ${route} ${failure}`);
