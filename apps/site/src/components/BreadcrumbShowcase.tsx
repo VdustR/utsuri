@@ -14,16 +14,10 @@ export function BreadcrumbShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Semantic Hierarchy Trail
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Semantic Hierarchy Trail</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Uses <code>&lt;nav aria-label=&quot;Breadcrumb&quot;&gt;</code> with{" "}
             <code>aria-current=&quot;page&quot;</code> on the terminal segment. This exact component powers
             Utsuri&apos;s doc headers.
@@ -40,15 +34,11 @@ export function BreadcrumbShowcase() {
         />
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 &amp; 3 · Interactive Path Depth</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Simulated Repository File Explorer
-            </h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+            <h3 className="ut-display site-example-title">Simulated Repository File Explorer</h3>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
               Step up or drill down to see how the active trail updates cleanly without layout jitter.
             </p>
           </div>
@@ -83,15 +73,9 @@ export function BreadcrumbShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Page Header Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Breadcrumb + Status Badge + Primary Actions
-          </h3>
+          <h3 className="ut-display site-example-title">Breadcrumb + Status Badge + Primary Actions</h3>
         </div>
 
         <div

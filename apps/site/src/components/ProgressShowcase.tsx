@@ -2,63 +2,46 @@ import React, { useState } from "react";
 import { Swap, Button, Progress, Callout, Skeleton, Switch } from "utsuri";
 
 export function ProgressShowcase() {
-  // Tier 1
   const [progress, setProgress] = useState(68);
-
-  // Tier 3: Skeleton loading toggle
   const [loading, setLoading] = useState(true);
-
-  // Tier 4: Simulated multi-step pipeline
-  const [pipePct, setPipePct] = useState(100);
-  const [running, setRunning] = useState(false);
-
-  const runPipeline = () => {
-    if (running) return;
-    setRunning(true);
-    setPipePct(15);
-  };
+  const [pipePct, setPipePct] = useState(0);
+  const phase = pipePct === 0 ? "idle" : pipePct === 100 ? "complete" : "running";
+  const running = phase === "running";
 
   React.useEffect(() => {
     if (!running) return;
     const timers = [
       window.setTimeout(() => setPipePct(52), 350),
       window.setTimeout(() => setPipePct(86), 750),
-      window.setTimeout(() => {
-        setPipePct(100);
-        setRunning(false);
-      }, 1150),
+      window.setTimeout(() => setPipePct(100), 1150),
     ];
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [running]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 440 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Determinate Progress
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Accessible Progress Meter
-          </h3>
+          <h3 className="ut-display site-example-title">Accessible Progress Meter</h3>
         </div>
 
         <Progress label="Package Build" value={progress} />
         <div className="site-row">
-          <Button onClick={() => setProgress((p) => Math.max(0, p - 20))}>-20%</Button>
-          <Button onClick={() => setProgress((p) => Math.min(100, p + 20))}>+20%</Button>
+          <Button dir="ltr" onClick={() => setProgress((p) => Math.max(0, p - 20))}>
+            -20%
+          </Button>
+          <Button dir="ltr" onClick={() => setProgress((p) => Math.min(100, p + 20))}>
+            +20%
+          </Button>
           <Button variant="ghost" onClick={() => setProgress(100)}>
             Complete
           </Button>
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Semantic Callouts</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Inline Status Callouts (<code>Callout</code>)
           </h3>
         </div>
@@ -79,16 +62,14 @@ export function ProgressShowcase() {
         </div>
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 460 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 3 · Skeleton Placeholders</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Zero-Layout-Shift Loading Skeleton (<code>Skeleton</code>)
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={loading} onCheckedChange={setLoading} aria-label="Toggle skeleton loading" />
             <span>Loading</span>
           </label>
@@ -110,7 +91,7 @@ export function ProgressShowcase() {
           <strong className="ut-display">
             <Skeleton loading={loading}>Rosé Pine Dawn</Skeleton>
           </strong>
-          <p className="ut-muted" style={{ fontSize: "0.84rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <Skeleton loading={loading}>
               Loaded 16 ANSI color slots and solved WCAG contrast pairs in 1.2ms.
             </Skeleton>
@@ -118,15 +99,9 @@ export function ProgressShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Build Pipeline Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Progress Bar + Live Status Callout
-          </h3>
+          <h3 className="ut-display site-example-title">Release Pipeline Simulation</h3>
         </div>
 
         <div
@@ -141,23 +116,31 @@ export function ProgressShowcase() {
           }}
         >
           <Progress label="Release Pipeline" value={pipePct} />
-          <Callout tone={running ? "accent" : "success"}>
+          <Callout tone={phase === "complete" ? "success" : "accent"}>
             <strong role="status">
-              <Swap stateKey={running} labels={{ true: "Running Verification", false: "All Checks Green" }} />
+              <Swap
+                stateKey={phase}
+                labels={{
+                  idle: "Ready to Run",
+                  running: "Running Verification",
+                  complete: "All Checks Green",
+                }}
+              />
             </strong>
             <span className="ut-muted">
               <Swap
-                stateKey={running}
+                stateKey={phase}
                 labels={{
-                  true: "Compiling TypeScript, bundles, and Astro static routes...",
-                  false: "0 TypeScript errors · All routes verified.",
+                  idle: "Simulate a build without publishing a release.",
+                  running: "Checking types, bundles, and static routes…",
+                  complete: "The simulated build passed all three checks.",
                 }}
               />
             </span>
           </Callout>
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button variant="primary" pending={running} onClick={runPipeline}>
-              <Swap stateKey={running} labels={{ true: "Running...", false: "Run Release Pipeline" }} />
+            <Button variant="primary" onClick={() => setPipePct(running ? 0 : 15)}>
+              <Swap stateKey={running} labels={{ true: "Cancel run", false: "Run Release Pipeline" }} />
             </Button>
           </div>
         </div>

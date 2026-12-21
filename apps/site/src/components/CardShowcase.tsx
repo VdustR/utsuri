@@ -10,16 +10,10 @@ export function CardShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Ambient Surface (Affordance Honesty)
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Ambient Surface (Affordance Honesty)</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <code>Card</code> attaches <code>ambient</code> optics: gentle Studio Specular grazing rim on
             hover, soft decay on leave, and <strong>never</strong> click ripples.
           </p>
@@ -28,27 +22,25 @@ export function CardShowcase() {
         <div className="site-grid">
           <Card>
             <strong className="ut-display">Ambient Card</strong>
-            <p className="ut-muted" style={{ marginTop: 6, fontSize: "0.86rem" }}>
+            <p className="ut-muted" style={{ marginTop: 6, fontSize: "var(--ut-type-label)" }}>
               Hover to feel the subtle top-edge light without distracting glow or scale jumps.
             </p>
           </Card>
           <Card>
             <strong className="ut-display">Static Information</strong>
-            <p className="ut-muted" style={{ marginTop: 6, fontSize: "0.86rem" }}>
+            <p className="ut-muted" style={{ marginTop: 6, fontSize: "var(--ut-type-label)" }}>
               Clicking static containers produces zero ripple because they are not interactive triggers.
             </p>
           </Card>
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Concentric Geometry</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             <code>.ut-concentric</code> Nested Frame
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Outer radius automatically equals <code>inner radius + padding + border</code> so nested corners
             stay optically parallel.
           </p>
@@ -67,22 +59,16 @@ export function CardShowcase() {
             }}
           >
             <strong className="ut-display">Nested Optical Well</strong>
-            <p className="ut-muted" style={{ marginTop: 4, fontSize: "0.85rem" }}>
+            <p className="ut-muted" style={{ marginTop: 4, fontSize: "var(--ut-type-label)" }}>
               Zero manual radius math — Utsuri computes outer curvature directly in CSS.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Tier 3 & 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Action &amp; Telemetry Cards
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Header Actions + Sparkline + Progress Composition
-          </h3>
+          <h3 className="ut-display site-example-title">Header Actions + Sparkline + Progress Composition</h3>
         </div>
 
         <div className="site-grid">
@@ -119,7 +105,7 @@ export function CardShowcase() {
               </div>
               <Sparkline data={TRAFFIC_DATA} tone="accent" width={260} height={54} />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }}>
+                <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                   {pinned ? "Pinned" : "ap-northeast-1"}
                 </span>
                 <Button
@@ -137,12 +123,12 @@ export function CardShowcase() {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <strong className="ut-display">Static Site Quota</strong>
-                <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }}>
+                <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                   38 / 50 pages
                 </span>
               </div>
               <Progress label="Build Storage" value={76} />
-              <p className="ut-muted" style={{ fontSize: "0.82rem" }}>
+              <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Load the shared stylesheet once at the app boundary.
               </p>
               <div style={{ display: "flex", justifyContent: "flex-end" }}>

@@ -26,6 +26,21 @@ export async function verifyFocus(page) {
         const failures = [];
         const probe = getComputedStyle(root.querySelector("span"));
         const forced = matchMedia("(forced-colors: active)").matches;
+        if (forced) {
+          const backdrop = document.createElement("div");
+          backdrop.className = "ut-dialog-backdrop";
+          const dialog = document.createElement("dialog");
+          dialog.className = "ut-native-dialog";
+          root.append(backdrop, dialog);
+          dialog.showModal();
+          for (const style of [getComputedStyle(backdrop), getComputedStyle(dialog, "::backdrop")]) {
+            if (style.backdropFilter !== "none" || !style.backgroundColor.startsWith("rgb("))
+              failures.push("Forced colors require a solid backdrop");
+          }
+          dialog.close();
+          dialog.remove();
+          backdrop.remove();
+        }
         for (const el of root.querySelectorAll("a, button, input, textarea")) {
           if (
             el.matches("a") &&

@@ -19,7 +19,7 @@ const faqJsonLd = {
       name: "How does Utsuri handle .itermcolors themes and color contrast?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Utsuri parses standard .itermcolors plist XML without any DOM dependency, preserves the palette's natural warm or cool color cast in perceptually uniform OKLCH color space, generates 12-step neutral and accent ramps, and mathematically solves every text/surface pairing to guarantee WCAG AA >= 4.5:1 contrast across both dark and light polarities.",
+        text: "Utsuri parses standard .itermcolors plist XML without any DOM dependency, preserves the palette's natural warm or cool color cast in perceptually uniform OKLCH color space, generates 12-step neutral and accent ramps, and adjusts derived colors. Use the Accessibility Inspector to check normal text against AA and AAA targets.",
       },
     },
     {
@@ -45,7 +45,7 @@ const faqJsonLd = {
 <Layout
   title="Why Utsuri"
   current="why-utsuri"
-  description="Why Utsuri exists: a personal-taste, anti-AI-slop design system combining .itermcolors color-cast harmony, OKLCH WCAG >= 4.5:1 color science, portal stacking, and TanStack/Base UI headless primitives."
+  description="Why Utsuri exists: a personal-taste, anti-AI-slop design system combining .itermcolors color-cast harmony, OKLCH contrast checks, portal stacking, and TanStack/Base UI headless primitives."
   jsonLd={faqJsonLd}
 >
   <section class="site-hero">
@@ -64,7 +64,7 @@ const faqJsonLd = {
   <section class="ut-callout" data-tone="accent">
     <strong>TL;DR — What makes Utsuri distinct?</strong>
     <span class="ut-muted">
-      Utsuri translates your favorite <code>.itermcolors</code> terminal palettes (Gruvbox, Everforest, Catppuccin, Kanagawa, Tokyo Night) into WCAG &ge; 4.5:1 OKLCH web themes, enforces zero-AI-slop <em>Affordance Honesty</em> with a 0-FPS WebGL2 specular shader, eliminates z-index wars with portals, and embraces proven headless engines (<code>@base-ui/react</code>, TanStack Table/Virtual/Form) instead of reinventing fragile primitives.
+      Utsuri translates your favorite <code>.itermcolors</code> terminal palettes (Gruvbox, Everforest, Catppuccin, Kanagawa, Tokyo Night) into OKLCH web themes, enforces zero-AI-slop <em>Affordance Honesty</em> with a 0-FPS WebGL2 specular shader, eliminates z-index wars with portals, and embraces proven headless engines (<code>@base-ui/react</code>, TanStack Table/Virtual/Form) instead of reinventing fragile primitives.
     </span>
   </section>
 
@@ -83,9 +83,9 @@ const faqJsonLd = {
 
       <article class="ut-card">
         <span class="ut-mono ut-muted" style="font-size:0.74rem;">02 · PERCEPTUAL MATH</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">OKLCH 12-Step &amp; WCAG &ge; 4.5:1 Solver</h3>
+        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">OKLCH Ramps and Contrast Checks</h3>
         <p class="ut-muted" style="font-size:0.88rem;">
-          HSL lies about perceived brightness. Every Utsuri neutral ramp, semantic tone, hover surface (<code>--ut-surface-hover</code>), and chart series is derived in <strong>OKLCH</strong> with automated luminance solving so text contrast never drops below WCAG AA 4.5:1.
+          Utsuri derives ramps and semantic colors in <strong>OKLCH</strong>. Some backgrounds limit text contrast. Use the <a href={sitePath("/tokens")}>Accessibility Inspector</a> to preview changes without editing the palette.
         </p>
       </article>
 
@@ -153,7 +153,7 @@ const faqJsonLd = {
           <tbody>
             <tr>
               <td><strong>Theming Source</strong></td>
-              <td><code>.itermcolors</code> &rarr; OKLCH 12-step + WCAG &ge; 4.5:1 solver</td>
+              <td><code>.itermcolors</code> &rarr; OKLCH ramps and contrast checks</td>
               <td>Manual HSL/CSS variable hand-tuning</td>
               <td>Proprietary JS theme objects</td>
             </tr>

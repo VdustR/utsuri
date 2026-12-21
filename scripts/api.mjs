@@ -21,8 +21,10 @@ snapshot.styles = Object.keys(manifest.exports)
   .filter((name) => name.endsWith(".css"))
   .sort();
 const path = "packages/utsuri/api.json";
-if (process.argv.includes("--record")) await Bun.write(path, JSON.stringify(snapshot, null, 2) + "\n");
-else
+if (process.argv.includes("--record")) {
+  await Bun.write(path, JSON.stringify(snapshot, null, 2) + "\n");
+  await Bun.$`bun run format ${path}`;
+} else
   assert.deepEqual(
     snapshot,
     await Bun.file(path).json(),

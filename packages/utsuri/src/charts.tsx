@@ -140,11 +140,15 @@ function ChartFrame({ model, onToggle }: { model: ChartModel; onToggle?: (id: st
             })}
           </div>
         ) : (
-          <span style={{ fontSize: "0.78rem" }}>{model.title ?? model.ariaLabel}</span>
+          <span style={{ fontSize: "var(--ut-type-caption)" }}>{model.title ?? model.ariaLabel}</span>
         )}
         <span className="ut-chart-readout">{model.readout(focus)}</span>
       </div>
-      <div className="ut-chart-surface" data-direct={model.direct}>
+      <div
+        className="ut-chart-surface"
+        data-direct={model.direct}
+        data-label-backdrop={model.labelBackdrop || undefined}
+      >
         {model.empty ? (
           <div className="ut-chart-empty" role="status" style={{ height: model.height }}>
             {model.empty}
@@ -166,10 +170,10 @@ function ChartFrame({ model, onToggle }: { model: ChartModel; onToggle?: (id: st
               pointerEvents: "none",
             }}
           >
-            <span className="ut-mono" style={{ fontSize: "1.15rem", fontWeight: 700 }}>
+            <span className="ut-mono" style={{ fontSize: "var(--ut-type-title)", fontWeight: 700 }}>
               {center.value}
             </span>
-            <span className="ut-muted" style={{ fontSize: "0.72rem" }}>
+            <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               {center.label}
             </span>
           </div>
@@ -227,7 +231,7 @@ export function ChartStreamBar(props: ChartStreamBarProps) {
     <div className="ut-chart-stream-bar">
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <span className="ut-live-dot" data-live={paused ? "false" : "true"} />
-        <span className="ut-mono" style={{ fontSize: "0.76rem", fontWeight: 600 }}>
+        <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)", fontWeight: 600 }}>
           <Swap stateKey={paused} labels={{ true: text("paused"), false: text("live") }} />
         </span>
         {statusText && <span className="ut-chart-readout">{statusText}</span>}
@@ -480,17 +484,20 @@ export function GaugeChart(props: GaugeChartProps) {
           gap: 2,
         }}
       >
-        <span className="ut-mono" style={{ fontSize: "1.4rem", fontWeight: 700, lineHeight: 1.1 }}>
+        <span
+          className="ut-mono"
+          style={{ fontSize: "var(--ut-type-metric)", fontWeight: 700, lineHeight: 1.1 }}
+        >
           <RollingNumber value={clamped} decimals={1} suffix={unit} />
         </span>
-        <span className="ut-muted" style={{ fontSize: "0.74rem" }}>
+        <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
           {label}
         </span>
         {delta !== undefined && (
           <span
             className="ut-badge"
             data-tone={delta >= 0 ? "success" : "danger"}
-            style={{ marginTop: 4, fontSize: "0.7rem" }}
+            style={{ marginTop: 4, fontSize: "var(--ut-type-caption)" }}
           >
             {delta >= 0 ? "+" : ""}
             {formatReading(delta, 1, intl.locale)}
@@ -613,14 +620,14 @@ export function MetricTile({
   return (
     <div className="ut-metric-tile">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span className="ut-muted" style={{ fontSize: "0.78rem" }}>
+        <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
           {label}
         </span>
         {delta !== undefined && (
           <span
             className="ut-badge"
             data-tone={delta >= 0 ? "success" : "danger"}
-            style={{ fontSize: "0.7rem" }}
+            style={{ fontSize: "var(--ut-type-caption)" }}
           >
             {delta >= 0 ? "+" : ""}
             {formatReading(delta, decimals > 0 ? 1 : 0, locale)}
@@ -637,7 +644,7 @@ export function MetricTile({
           prefix={prefix}
           suffix={suffix}
           trendFlash={trendFlash}
-          style={{ fontSize: "1.55rem", fontWeight: 700, letterSpacing: "-0.02em" }}
+          style={{ fontSize: "var(--ut-type-metric)", fontWeight: 700, letterSpacing: "-0.02em" }}
         />
         {sparkline && sparkline.length >= 2 && (
           <Sparkline

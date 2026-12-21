@@ -22,18 +22,14 @@ export function SelectShowcase() {
   // Tier 4: Dependent cascading selects
   const [region, setRegion] = useState("ap-east");
   const [cluster, setCluster] = useState("tpe-1");
+  const target = region + " / " + cluster;
+  const [applied, setApplied] = useState(target);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Select */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Select
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Choose a preset from the list
-          </h3>
+          <h3 className="ut-display site-example-title">Choose a preset from the list</h3>
         </div>
         <div style={{ maxWidth: 340 }}>
           <Select
@@ -51,18 +47,14 @@ export function SelectShowcase() {
         </div>
       </section>
 
-      {/* Tier 2: CJK IME Composition Safety & Disabled Cascade */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 2 · CJK IME Safe &amp; Disabled Context
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Use <code>Combobox</code> to filter by language
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
             <Switch aria-label="Disable language search" checked={locked} onCheckedChange={setLocked} />
             <span>Disabled</span>
           </label>
@@ -83,15 +75,9 @@ export function SelectShowcase() {
         </Fieldset>
       </section>
 
-      {/* Tier 3 & 4: Cascading Dependent Selects + Inline Toolbar Alignment */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 &amp; 4 · Dependent Selects &amp; Toolbar Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Region → Cluster Cascading Filter Bar (Exact <code>--ut-control-h</code> Baseline)
-          </h3>
+          <h3 className="ut-display site-example-title">Choose a region and cluster</h3>
         </div>
 
         <div className="ut-toolbar">
@@ -122,14 +108,16 @@ export function SelectShowcase() {
                 options={CLUSTERS_BY_REGION[region] ?? []}
               />
             </div>
-            <Button variant="primary">Apply Target</Button>
+            <Button variant="primary" disabled={applied === target} onClick={() => setApplied(target)}>
+              Apply Target
+            </Button>
           </div>
-          <span
+          <output
             className="ut-mono ut-muted"
-            style={{ fontSize: "0.78rem", lineHeight: "var(--ut-control-h)" }}
+            style={{ fontSize: "var(--ut-type-caption)", lineHeight: "var(--ut-control-h)" }}
           >
-            {region} / {cluster}
-          </span>
+            Applied · {applied}
+          </output>
         </div>
       </section>
     </div>

@@ -4,6 +4,61 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { CopyButton, Localization } from "utsuri";
 
+async function verifyEntry(page, widget) {
+  const trigger = widget.getByRole("button", { name: "Actions" });
+  await trigger.press("Enter");
+  await widget.getByRole("menuitem", { name: "Edit" }).press("Enter");
+  const dialog = widget.getByRole("dialog", { name: "Edit" });
+  const tag = dialog.getByRole("textbox", { name: "Topics" });
+  await tag.and(page.locator(":focus")).waitFor();
+  await tag.fill("Design");
+  await tag.press("Enter");
+  const picker = dialog.locator("input[type=file]");
+  const file = { name: "test.txt", mimeType: "text/plain", buffer: Buffer.from("test") };
+  await picker.setInputFiles(file);
+  assert.equal(await picker.evaluate((el) => el.files.length), 0);
+  for (const [lang, duplicate, size] of [
+    ["ar-EG", "هذا الوسم موجود بالفعل.", "يتجاوز الملف الحجم المسموح."],
+    ["en-US", "This tag already exists.", "A file exceeds the size limit."],
+    ["zh-TW", "這個標籤已存在。", "檔案超過大小限制。"],
+    ["ja-JP", "このタグはすでにあります。", "ファイルサイズが上限を超えています。"],
+    ["de-DE", "Dieses Tag ist bereits vorhanden.", "Eine Datei ist zu groß."],
+  ]) {
+    await widget.evaluate((el, lang) => (el.lang = lang), lang);
+    await dialog.getByRole("alert").filter({ hasText: duplicate }).waitFor({ timeout: 2000 });
+    await dialog.getByRole("status").getByText(size, { exact: true }).waitFor({ timeout: 2000 });
+    await tag.and(page.locator(":focus")).waitFor({ timeout: 2000 });
+    assert.equal(await tag.getAttribute("aria-invalid"), "true");
+    assert.equal(await tag.inputValue(), "Design");
+    assert.equal(
+      await tag.evaluate(
+        (el) => el.getRootNode().getElementById(el.getAttribute("aria-describedby")).textContent,
+      ),
+      duplicate,
+    );
+  }
+  const zone = dialog.locator(".ut-drop-zone");
+  await zone.evaluate((el) => {
+    const dataTransfer = new DataTransfer();
+    for (const name of ["a", "b"]) dataTransfer.items.add(new File(["x"], name));
+    el.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+  });
+  await zone
+    .getByRole("status")
+    .getByText("Wählen Sie jeweils nur eine Datei aus.", { exact: true })
+    .waitFor();
+  assert.equal(await picker.evaluate((el) => el.files.length), 0);
+  await picker.setInputFiles({ ...file, buffer: Buffer.from("abc") });
+  await zone.getByRole("status").getByText(file.name).waitFor();
+  await tag.fill("Research");
+  await tag.press("Enter");
+  assert.equal(await tag.getAttribute("aria-invalid"), null);
+  assert.equal(await tag.getAttribute("aria-describedby"), null);
+  await page.keyboard.press("Escape");
+  await trigger.and(page.locator(":focus")).waitFor();
+  await widget.evaluate((el) => (el.lang = "ar-EG"));
+}
+
 export async function verifyEmbedded(page, base) {
   const url = new URL("embedded.html", base).href;
   await page.goto(url);
@@ -57,6 +112,7 @@ export async function verifyEmbedded(page, base) {
       await popup.waitFor({ state: "hidden" });
     }
   }
+  await verifyEntry(page, widget);
   await verifyAvailability(page, widget);
   const replacement = widget.locator("[data-replacement]");
   for (const [reducedMotion, forcedColors, count] of [

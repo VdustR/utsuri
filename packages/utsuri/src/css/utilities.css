@@ -61,7 +61,7 @@
   .ut-mono {
     text-wrap-style: auto;
     font-family: var(--ut-font-mono);
-    font-size: 0.84em;
+    font-size: max(var(--ut-type-caption), 0.84em);
     font-variant-numeric: tabular-nums;
   }
 
@@ -238,6 +238,18 @@
     inline-size: auto;
     min-inline-size: 0;
     align-self: stretch;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    dialog.ut-native-dialog::backdrop,
+    .ut-dialog-backdrop {
+      background: var(--ut-surface-sunken);
+      backdrop-filter: none;
+    }
+  }
+
+  :root:has(body > .ut-page-header) {
+    scroll-padding-top: calc(4.5rem + var(--ut-scroll-depth));
   }
 
   .ut-page-header {
@@ -563,10 +575,6 @@
 
         :is(.ut-table, .ut-scroll-x) .ut-sticky-left:dir(rtl)::before { --_edge-direction: to left; }
         :is(.ut-table, .ut-scroll-x) .ut-sticky-right:dir(rtl)::before { --_edge-direction: to right; }
-      }
-
-      :root:has(body > .ut-page-header) {
-        scroll-padding-top: calc(4.5rem + var(--ut-scroll-depth));
       }
 
       .ut-page-header {

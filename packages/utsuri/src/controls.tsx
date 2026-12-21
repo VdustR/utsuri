@@ -3,6 +3,7 @@ import { Link } from "./link.js";
 import { guardSuggestionKey } from "./input-intelligence.js";
 import { useScrollContinuity } from "./continuity.js";
 import { glideRef } from "./optics/flip.js";
+import { renderFill } from "./progress.js";
 import { Swap } from "./swap.js";
 import { useId, type ReactNode, type CSSProperties } from "react";
 import { Autocomplete as Auto } from "@base-ui/react/autocomplete";
@@ -123,7 +124,7 @@ export function NumberField({ label, disabled, ...props }: NumberFieldProps) {
         <Numeric.Decrement className="ut-btn" aria-label={text("decrease", label)}>
           −
         </Numeric.Decrement>
-        <Numeric.Input className="ut-input" />
+        <Numeric.Input className="ut-input" aria-roledescription={text("numberField")} />
         <Numeric.Increment className="ut-btn" aria-label={text("increase", label)}>
           +
         </Numeric.Increment>
@@ -148,15 +149,24 @@ export type OTPFieldProps = Labeled &
 export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProps) {
   const { text } = useI18n();
   const id = useId();
+  const labelId = useId();
+  const firstId = useId();
+  const cellName = (position: number) => `${label}, ${text("of", position, length)}`;
   const inactive = useDisabled(disabled);
   if (!Number.isSafeInteger(length) || length < 1) throw new RangeError("Expected a positive code length.");
   return (
     <div className="ut-field">
-      <label htmlFor={id} className="ut-field-label">
+      <label htmlFor={id} id={labelId} className="ut-field-label">
         {label}
       </label>
+      {length > 1 && (
+        <span hidden id={firstId}>
+          {cellName(1)}
+        </span>
+      )}
       <OTP.Root
         {...props}
+        aria-labelledby={labelId}
         className="ut-otp"
         id={id}
         length={length}
@@ -168,7 +178,8 @@ export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProp
             key={i}
             className="ut-input"
             data-agent-secret=""
-            aria-label={i ? `${label}, ${text("of", i + 1, length)}` : undefined}
+            aria-labelledby={i === 0 && length > 1 ? firstId : undefined}
+            aria-label={i ? cellName(i + 1) : undefined}
           />
         ))}
       </OTP.Root>
@@ -191,7 +202,13 @@ export function CheckboxGroup({ label, name, options, disabled, ...props }: Chec
       </span>
       {options.map((item) => (
         <label key={item.value} className="ut-checkbox-row">
-          <Check.Root name={name} value={item.value} disabled={item.disabled} className="ut-checkbox">
+          <Check.Root
+            aria-label={item.label}
+            name={name}
+            value={item.value}
+            disabled={item.disabled}
+            className="ut-checkbox"
+          >
             <Check.Indicator className="ut-checkbox-indicator">
               <Icon name="check" size="sm" weight="bold" />
             </Check.Indicator>
@@ -297,13 +314,13 @@ export interface MeterProps {
 export function Meter({ label, value, min = 0, max = 100 }: MeterProps) {
   const { locale } = useI18n();
   return (
-    <Gauge.Root locale={locale} className="ut-progress" value={value} min={min} max={max}>
+    <Gauge.Root aria-label={label} locale={locale} className="ut-progress" value={value} min={min} max={max}>
       <div className="ut-progress-head">
         <Gauge.Label>{label}</Gauge.Label>
         <Gauge.Value className="ut-mono" />
       </div>
       <Gauge.Track className="ut-progress-track">
-        <Gauge.Indicator className="ut-progress-indicator" />
+        <Gauge.Indicator render={renderFill} className="ut-progress-indicator" />
       </Gauge.Track>
     </Gauge.Root>
   );

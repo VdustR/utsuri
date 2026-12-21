@@ -1,5 +1,17 @@
 import React, { useState } from "react";
-import { SearchInput, countGraphemes, Swap, Button, Fieldset, Icon, Input, Select, Switch } from "utsuri";
+import { searchSite, type SearchEntry } from "../data/searchIndex";
+import {
+  Link,
+  SearchInput,
+  countGraphemes,
+  Swap,
+  Button,
+  Fieldset,
+  Icon,
+  Input,
+  Select,
+  Switch,
+} from "utsuri";
 
 const bioError = "Keep theme descriptions to 80 characters or fewer for compact cards.";
 
@@ -10,19 +22,16 @@ export function InputShowcase() {
   const [bio, setBio] = useState("Quiet optical frames powered by OKLCH tokens.");
   const [locked, setLocked] = useState(false);
   const [scope, setScope] = useState("all");
+  const [match, setMatch] = useState<SearchEntry | null>();
 
   const length = countGraphemes(bio);
   const bioTooLong = length > 80;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Minimal Input & Textarea */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Standard Input (<code>--ut-control-h: 36px</code>) &amp; Textarea
           </h3>
         </div>
@@ -37,13 +46,9 @@ export function InputShowcase() {
         </div>
       </section>
 
-      {/* Tier 2: Adornments (Prefix Icon, Clear Button, Password Reveal) */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 420 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2 · Input Group Adornments
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Prefix Icon + Clearable Search &amp; Secret Reveal (<code>.ut-input-group</code>)
           </h3>
         </div>
@@ -96,7 +101,11 @@ export function InputShowcase() {
               type="button"
               className="ut-btn"
               data-variant="ghost"
-              style={{ minHeight: "var(--ut-touch-target, 28px)", padding: "0 10px", fontSize: "0.78rem" }}
+              style={{
+                minHeight: "var(--ut-touch-target, 28px)",
+                padding: "0 10px",
+                fontSize: "var(--ut-type-caption)",
+              }}
               onClick={() => setShowSecret((s) => !s)}
             >
               <Swap stateKey={showSecret} labels={{ true: "Hide", false: "Reveal" }} />
@@ -105,18 +114,14 @@ export function InputShowcase() {
         </div>
       </section>
 
-      {/* Tier 3: Character Counter, Error State & Disabled Cascade */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 420 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 3 · Validation &amp; Disabled Context
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Live Character Counter + <code>aria-invalid</code> + <code>Fieldset</code>
             </h3>
           </div>
-          <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
             <Switch aria-label="Lock textarea" checked={locked} onCheckedChange={setLocked} />
             <span>Lock</span>
           </label>
@@ -131,7 +136,7 @@ export function InputShowcase() {
               <span
                 className="ut-mono"
                 style={{
-                  fontSize: "0.74rem",
+                  fontSize: "var(--ut-type-caption)",
                   color: bioTooLong ? "var(--ut-danger)" : "var(--ut-text-subtle)",
                 }}
               >
@@ -158,39 +163,65 @@ export function InputShowcase() {
         </Fieldset>
       </section>
 
-      {/* Tier 4: Search Bar + Select + Primary CTA Toolbar Composition */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Toolbar Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Search Input + Scoped Select + Submit Button (Unified <code>36px</code> Baseline)
-          </h3>
+          <h3 className="ut-display site-example-title">Find a documentation page</h3>
         </div>
-        <div className="ut-toolbar">
+        <form
+          className="ut-toolbar"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const query = new FormData(event.currentTarget).get("query");
+            const section = scope === "all" ? undefined : scope === "pages" ? "Pages" : "Components";
+            if (typeof query === "string") setMatch(searchSite(query, section)[0] ?? null);
+          }}
+        >
           <div className="ut-toolbar-group">
             <div className="ut-input-group" style={{ flex: "1 1 220px", maxWidth: 300 }}>
               <span className="ut-input-adornment" aria-hidden="true">
                 <Icon name="magnifying-glass" size="sm" />
               </span>
-              <input type="search" placeholder="Query documentation..." aria-label="Query documentation" />
+              <input
+                type="search"
+                name="query"
+                required
+                pattern=".*\S.*"
+                onInput={() => setMatch(undefined)}
+                placeholder="Try “Checkbox”"
+                aria-label="Query documentation"
+              />
             </div>
             <div style={{ width: 165 }}>
               <Select
                 label="Search scope"
                 hideLabel
                 value={scope}
-                onValueChange={setScope}
+                onValueChange={(next) => {
+                  setScope(next);
+                  setMatch(undefined);
+                }}
                 options={[
                   { value: "all", label: "Scope: All" },
-                  { value: "tokens", label: "Scope: Tokens" },
+                  { value: "pages", label: "Scope: Pages" },
                   { value: "components", label: "Scope: Components" },
                 ]}
               />
             </div>
-            <Button variant="primary">Search</Button>
+            <Button type="submit" variant="primary">
+              Search
+            </Button>
           </div>
+        </form>
+        <div role="status">
+          {match === undefined ? (
+            "Enter a term to find the closest match."
+          ) : match === null ? (
+            "No matches. Try another term or scope."
+          ) : (
+            <>
+              Best match · <Link href={match.href}>{match.title}</Link>
+            </>
+          )}
         </div>
       </section>
     </div>

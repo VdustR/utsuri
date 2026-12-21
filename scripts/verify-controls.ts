@@ -1,6 +1,74 @@
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright-core";
 
+export async function auditKeyboardPath(page: Page) {
+  const demo = page.locator('astro-island[component-export="ComponentLiveDemo"]');
+  const failures = new Set<string>();
+  const counts = [];
+  const virtual = page.url().split("/").filter(Boolean).at(-1) === "table";
+  if (virtual) await demo.locator('tr[data-index="0"]').first().waitFor();
+  let row = 0;
+  for (const reverse of [false, true]) {
+    if (!reverse || !virtual)
+      await demo.evaluate((root, backwards) => {
+        const anchor = document.createElement("button");
+        if (backwards) root.after(anchor);
+        else root.before(anchor);
+        anchor.focus();
+        anchor.remove();
+      }, reverse);
+    let count = 0;
+    for (; count < 100; count++) {
+      await page.keyboard.press(reverse ? "Shift+Tab" : "Tab");
+      const issue = await demo.evaluate(async (root) => {
+        await new Promise(requestAnimationFrame);
+        const el = document.activeElement;
+        if (!el || !root.contains(el)) return null;
+
+        const owner = el.closest(".ut-slider-thumb, .ut-table-check") ?? el;
+        const box = owner.getBoundingClientRect();
+        if (box.width < 2 || box.height < 2) return "";
+        const center = () => {
+          const rect = owner.getBoundingClientRect();
+          return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+        };
+        let hit = center();
+        if (hit?.closest(".ut-tooltip-content")) {
+          const deadline = performance.now() + 250;
+          do {
+            await new Promise(requestAnimationFrame);
+            if (document.activeElement !== el) return "Focus moved during tooltip dismissal";
+            hit = center();
+          } while (hit?.closest(".ut-tooltip-content") && performance.now() < deadline);
+        }
+        if (owner.contains(hit)) return "";
+        return `${el.getAttribute("aria-label") || el.textContent?.trim().slice(0, 40) || el.className} behind ${hit ? hit.localName + "." + hit.getAttribute("class") : "viewport edge"}`;
+      });
+      if (issue === null) break;
+      if (virtual) {
+        const label = await page
+          .locator("tr[data-index] :focus")
+          .evaluateAll((nodes) => nodes[0]?.getAttribute("aria-label"));
+        if (label) {
+          row += reverse ? -1 : 1;
+          const expected = "Actions for utsuri-node-" + String(row).padStart(5, "0");
+          if (label !== expected) failures.add(`Expected focus on ${expected}, got ${label}`);
+          if (!reverse && row === 50) {
+            if (issue) failures.add(issue);
+            count++;
+            break;
+          }
+        }
+      }
+      if (issue) failures.add((reverse ? "Shift+Tab " : "Tab ") + issue);
+    }
+    if (count === 100) failures.add("Keyboard path did not exit the demo");
+    if (virtual && row !== (reverse ? 1 : 50)) failures.add(`Virtual table traversal ended at row ${row}`);
+    counts.push(count);
+  }
+  return { counts, failures: [...failures] };
+}
+
 export async function checkPersistentHover(target: Locator, expectBorder = false) {
   const page = target.page();
   await page.mouse.move(1, 1);
@@ -36,6 +104,10 @@ export async function verifyControl(page: Page, slug: string) {
   const focused = (control: Locator) => control.and(page.locator(":focus")).waitFor({ timeout: 1000 });
   const output = (text: string) => demo.locator("output").filter({ hasText: text }).first().waitFor();
   const input = demo.locator("input:visible").first();
+  const waitForFlip = async (lists: Locator) => {
+    await lists.first().waitFor({ state: "attached" });
+    await lists.and(page.locator(':not([data-ut-flip-bound="true"])')).first().waitFor({ state: "detached" });
+  };
   const popup = page.locator("[data-base-ui-portal]");
   const actions = async () => {
     const lock = popup.getByRole("menuitem", { name: "Lock" });
@@ -45,6 +117,184 @@ export async function verifyControl(page: Page, slug: string) {
     await output("Ready");
   };
   switch (slug) {
+    case "button": {
+      const primary = button("Primary");
+      await primary.hover();
+      await page.mouse.down();
+      await page.mouse.move(1, 1);
+      await page.mouse.up();
+      assert.equal(await demo.getByText("Clicked Primary").count(), 0);
+      await primary.press("Space");
+      await output("Clicked Primary");
+      await focused(primary);
+      break;
+    }
+    case "card":
+      await button("Inspect").press("Enter");
+      await demo.getByText("Cluster metrics opened in this demo.").first().waitFor();
+      break;
+    case "divider": {
+      const rule = demo.getByRole("separator").filter({ hasText: "Optical Tokens" });
+      assert.equal(await rule.getAttribute("aria-orientation"), "horizontal");
+      assert.equal(await rule.evaluate((el) => el.tabIndex), -1);
+      const link = demo.getByRole("link", { name: "Export" });
+      const [file] = await Promise.all([page.waitForEvent("download"), link.click()]);
+      assert.equal(file.suggestedFilename(), "color-metadata.txt");
+      assert.equal(await file.failure(), null);
+      break;
+    }
+    case "accordion": {
+      const trigger = demo.getByRole("button", { name: /How do I start/ });
+      const initial = await trigger.getAttribute("aria-expanded");
+      await trigger.press("Enter");
+      assert.notEqual(await trigger.getAttribute("aria-expanded"), initial);
+      await press("Space");
+      assert.equal(await trigger.getAttribute("aria-expanded"), initial);
+      await focused(trigger);
+      break;
+    }
+    case "segmented-control":
+    case "radio-group": {
+      const current = demo.getByRole("radio", { checked: true }).first();
+      const original = await current.elementHandle();
+      await current.press("ArrowRight");
+      await focused(current);
+      assert.equal(await original.getAttribute("aria-checked"), "false");
+      await press("ArrowLeft");
+      assert.equal(await original.getAttribute("aria-checked"), "true");
+      break;
+    }
+    case "command-palette":
+    case "dialog":
+    case "drawer":
+    case "popover": {
+      const trigger = demo.getByRole("button").first();
+      await trigger.press("Enter");
+      const panel = page.getByRole("dialog").first();
+      await panel.waitFor();
+      await dismiss();
+      await panel.waitFor({ state: "hidden" });
+      await focused(trigger);
+      break;
+    }
+    case "input": {
+      const secret = demo.locator('input[type="password"]').first();
+      await secret.fill("Example-123");
+      await button("Reveal").press("Enter");
+      await button("Hide").press("Space");
+      assert.equal(await secret.inputValue(), "Example-123");
+      await button("Clear search").click();
+      assert.equal(await demo.locator("input:focus").inputValue(), "");
+      break;
+    }
+    case "checkbox":
+    case "switch": {
+      const toggle = demo.getByRole(slug).first();
+      const before = await toggle.getAttribute("aria-checked");
+      await toggle.press("Space");
+      assert.equal(await toggle.getAttribute("aria-checked"), String(before !== "true"));
+      await toggle.hover();
+      await page.mouse.down();
+      try {
+        if (slug === "switch") {
+          const thumb = await toggle.locator(".ut-switch-thumb").evaluate(async (el) => {
+            await Promise.all(el.getAnimations().map((animation) => animation.finished));
+            return { width: el.clientWidth, pressed: el.getBoundingClientRect().width };
+          });
+          assert.equal(thumb.width, 18);
+          assert.ok(Math.abs(thumb.pressed - 22) < 0.1);
+        }
+      } finally {
+        await page.mouse.up();
+      }
+      assert.equal(await toggle.getAttribute("aria-checked"), before);
+      if (slug === "checkbox") {
+        const parent = demo.getByRole("checkbox", { name: "Select all permissions" });
+        const selected = demo
+          .locator("section")
+          .filter({ has: page.getByRole("checkbox", { name: "Select all permissions" }) })
+          .getByRole("checkbox", { checked: true });
+        assert.equal(await parent.getAttribute("aria-checked"), "mixed");
+        const mark = parent.locator("svg > g");
+        const dash = await mark.innerHTML();
+        await parent.press("Space");
+        assert.equal(await parent.getAttribute("aria-checked"), "true");
+        assert.notEqual(await mark.innerHTML(), dash);
+        assert.equal(await selected.count(), 5);
+        await parent.press("Space");
+        assert.equal(await parent.getAttribute("aria-checked"), "false");
+        assert.equal(await selected.count(), 0);
+        await demo.getByRole("checkbox", { name: "Read OKLCH tokens & presets" }).click();
+        assert.equal(await parent.getAttribute("aria-checked"), "mixed");
+        assert.equal(await mark.innerHTML(), dash);
+      }
+      break;
+    }
+    case "slider": {
+      const slider = demo.getByRole("slider", { name: "Specular Rim Opacity" });
+      await slider.press("End");
+      assert.equal(await slider.inputValue(), "100");
+      await press("Home");
+      assert.equal(await slider.inputValue(), "0");
+      break;
+    }
+    case "badge": {
+      const name = demo.getByLabel("New tag name");
+      await name.fill("Testing");
+      await button("Add Tag").click();
+      await button("Remove Testing").press("Enter");
+      await focused(button("Undo removal"));
+      await press("Enter");
+      await button("Remove Testing").waitFor();
+      break;
+    }
+    case "charts": {
+      await button("Pause").click();
+      const revenue = demo.locator('.ut-rolling-number[aria-label^="$"]');
+      const amount = async () => Number((await revenue.getAttribute("aria-label"))?.replace(/[^0-9]/g, ""));
+      const before = await amount();
+      await button("+$1,250").press("Enter");
+      assert.equal(await amount(), before + 1250);
+      await button("Resume").click();
+      break;
+    }
+    case "breadcrumb": {
+      const trail = demo.getByRole("navigation", { name: "Repository path" });
+      const current = trail.locator('[aria-current="page"]');
+      const initial = await current.innerText();
+      await button("Up One Level").press("Enter");
+      assert.notEqual(await current.innerText(), initial);
+      await button("Drill Down").press("Enter");
+      assert.equal(await current.innerText(), initial);
+      break;
+    }
+    case "color-picker": {
+      const hex = demo.getByLabel("Accent Anchor hex");
+      const initial = await hex.inputValue();
+      await hex.fill("#zz");
+      await press("Tab");
+      assert.equal(await hex.inputValue(), initial);
+      await button("Select #3a94c5").first().press("Enter");
+      await output("#3a94c5");
+      break;
+    }
+    case "virtual-list": {
+      const stream = demo.locator("[data-vlist-tier1]");
+      await button("Jump to #5,000").click();
+      await stream.getByText("EVT-05000").waitFor();
+      await button("Top").click();
+      await stream.getByText("EVT-00001").waitFor();
+      break;
+    }
+    case "progress": {
+      const bar = demo.getByRole("progressbar", { name: "Package Build" });
+      await button("Complete").press("Enter");
+      assert.equal(await bar.getAttribute("aria-valuenow"), "100");
+      await button("-20%").press("Enter");
+      assert.equal(await bar.getAttribute("aria-valuenow"), "80");
+      await verifyFill(bar);
+      break;
+    }
     case "dropdown-menu": {
       const menu = demo.getByRole("menu", { name: "Grouped preferences menu" });
       const checks = menu.getByRole("menuitemcheckbox");
@@ -122,6 +372,15 @@ export async function verifyControl(page: Page, slug: string) {
       await plain.waitFor();
       assert.equal(await plain.locator(".ut-indicator-slot").count(), 0);
       await dismiss();
+      const parent = demo.getByRole("menu", { name: "Primary nested menu" });
+      await parent.getByRole("menuitem", { name: "Export Theme" }).press("Enter");
+      const child = demo.getByRole("menu", { name: "Export Theme" });
+      await child.getByRole("menuitem", { name: "Ghostty Config" }).press("Enter");
+      await demo
+        .locator("section")
+        .filter({ has: page.getByRole("menu", { name: "Primary nested menu" }) })
+        .getByText("Selected Export Theme → Ghostty Config")
+        .waitFor();
       break;
     }
     case "toast": {
@@ -178,13 +437,11 @@ export async function verifyControl(page: Page, slug: string) {
       break;
     }
     case "timeline": {
-      const lists = demo.locator(".ut-timeline");
-      assert.ok((await lists.count()) > 0);
-      assert.equal(await demo.locator(".ut-timeline:not([data-ut-flip-bound=true])").count(), 0);
+      await waitForFlip(demo.locator(".ut-timeline"));
       break;
     }
     case "upload-queue": {
-      assert.equal(await demo.locator(".ut-upload > ul").getAttribute("data-ut-flip-bound"), "true");
+      await waitForFlip(demo.locator(".ut-upload > ul"));
       await button("Simulate first attempt failure").click();
       const file = { name: "Draft.txt", mimeType: "text/plain", buffer: Buffer.from("Example") };
       await demo.locator('input[type="file"]').setInputFiles(file);
@@ -193,9 +450,17 @@ export async function verifyControl(page: Page, slug: string) {
       await demo.getByRole("status").filter({ hasText: "Canceled" }).waitFor();
       await button("Retry Draft.txt").press("Enter");
       await demo.getByRole("status").filter({ hasText: "Complete" }).waitFor();
-      await button("Remove Draft.txt").click();
+      await focused(button("Remove Draft.txt"));
+      await button("Remove Draft.txt").press("Enter");
       assert.equal(await demo.locator("li").count(), 0);
       await focused(button("Browse files"));
+      await button("Simulate first attempt failure").click();
+      await demo.locator('input[type="file"]').setInputFiles(file);
+      await button("Cancel Draft.txt").focus();
+      await button("Browse files").focus();
+      await demo.getByRole("status").filter({ hasText: "Complete" }).waitFor();
+      await focused(button("Browse files"));
+      await button("Remove Draft.txt").click();
       await button("Try sample files").click();
       await demo.getByRole("status").filter({ hasText: "Queued" }).waitFor();
       await button("Cancel Typography.css").click();
@@ -272,7 +537,7 @@ export async function verifyControl(page: Page, slug: string) {
             has: page.getByRole("searchbox", { name, exact: true }),
           })
           .locator(".ut-table tbody");
-      assert.equal(await rows("Search services...").getAttribute("data-ut-flip-bound"), "true");
+      await waitForFlip(rows("Search services..."));
       assert.equal(await rows("Filter 10,000 nodes...").getAttribute("data-ut-flip-bound"), null);
       await search.fill("missing-service-42");
       await button("Clear filter").press("Enter");
@@ -313,7 +578,7 @@ export async function verifyControl(page: Page, slug: string) {
       break;
     }
     case "tag-input": {
-      assert.equal(await demo.locator("ul.ut-control-row").getAttribute("data-ut-flip-bound"), "true");
+      await waitForFlip(demo.locator("ul.ut-control-row"));
       const tags = () =>
         demo.locator("form").evaluate((el: HTMLFormElement) => new FormData(el).getAll("topics"));
       await input.fill("設計");
@@ -523,6 +788,11 @@ export async function verifyControl(page: Page, slug: string) {
       await popup.locator(".ut-select-content").waitFor({ state: "hidden" });
       assert.deepEqual(await capture(), initial, "Selecting a different option changed row geometry");
       await dismiss();
+      await demo.getByText("Applied · ap-east / tpe-1").waitFor();
+      const apply = button("Apply Target");
+      await apply.press("Enter");
+      await demo.getByText("Applied · ap-northeast / tyo-1").waitFor();
+      assert.ok(await apply.isDisabled());
       break;
     }
     case "combobox":
@@ -568,6 +838,7 @@ export async function verifyControl(page: Page, slug: string) {
     case "meter":
       await button("Increase Used space (GB)").click();
       assert.equal(await demo.getByRole("meter").getAttribute("aria-valuenow"), "63");
+      await verifyFill(demo.getByRole("meter"));
       break;
     case "navigation-menu":
       await button("Foundations").press("Enter");
@@ -656,5 +927,81 @@ export async function verifyControl(page: Page, slug: string) {
       await page.locator(".ut-tooltip-content").filter({ hasText: "Ctrl + K" }).waitFor();
       await dismiss();
       break;
+    default:
+      throw new Error("Missing interaction review for " + slug);
   }
+}
+
+async function verifyFill(bar: Locator) {
+  const original = await bar.getAttribute("dir");
+  try {
+    for (const direction of ["ltr", "rtl"]) {
+      const result = await bar.evaluate(async (root, dir) => {
+        root.setAttribute("dir", dir);
+        const fill = root.querySelector(".ut-progress-indicator")!;
+        await Promise.all(fill.getAnimations().map((animation) => animation.finished));
+        const track = fill.parentElement!;
+        const rect = fill.getBoundingClientRect();
+        const min = Number(root.getAttribute("aria-valuemin"));
+        const max = Number(root.getAttribute("aria-valuemax") ?? 100);
+        const value = Number(root.getAttribute("aria-valuenow"));
+        const sign = getComputedStyle(root).direction === "rtl" ? 1 : -1;
+        return {
+          width: rect.width,
+          track: track.clientWidth,
+          offset: rect.left - track.getBoundingClientRect().left - track.clientLeft,
+          expected: (sign * track.clientWidth * (max - value)) / (max - min),
+        };
+      }, direction);
+      assert.ok(result.width > 0 && Math.abs(result.width - result.track) < 1, JSON.stringify(result));
+      assert.ok(Math.abs(result.offset - result.expected) < 1, JSON.stringify(result));
+    }
+  } finally {
+    await bar.evaluate((root, dir) => {
+      if (dir === null) root.removeAttribute("dir");
+      else root.setAttribute("dir", dir);
+    }, original);
+  }
+}
+
+export async function auditForcedColors(page: Page) {
+  return page.locator('astro-island[component-export="ComponentLiveDemo"]').evaluate((demo) => {
+    if (!matchMedia("(forced-colors: active)").matches) return ["forced colors inactive"];
+    const failures = new Set<string>();
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;background:Highlight;color:HighlightText";
+    demo.append(probe);
+    const { backgroundColor, color } = getComputedStyle(probe);
+    probe.remove();
+    const visible = (selector: string) =>
+      [...demo.querySelectorAll(selector)].filter((el) => el.getClientRects().length);
+    const selected = visible(`
+      :is(.ut-btn, .ut-icon-btn, .ut-reaction)[aria-pressed=true],
+      .ut-tab[aria-selected=true], .ut-segmented-item[aria-checked=true], .ut-pagination-btn[aria-current=page],
+      :is(.ut-switch, .ut-checkbox):is([aria-checked=true], [aria-checked=mixed])
+    `);
+    for (const el of selected) {
+      const style = getComputedStyle(el);
+      if (el.matches(":disabled, [aria-disabled=true], [data-disabled]")) {
+        if (style.outlineStyle === "none")
+          failures.add("missing disabled selection outline: " + el.className);
+      } else if (
+        style.backgroundColor !== backgroundColor ||
+        style.color !== color ||
+        style.forcedColorAdjust !== "none"
+      ) {
+        failures.add("missing system selection colors: " + el.className);
+      }
+    }
+    for (const mark of visible(
+      ".ut-switch-thumb, .ut-radio-indicator, .ut-slider-indicator, .ut-progress-indicator",
+    )) {
+      if (getComputedStyle(mark).backgroundColor === getComputedStyle(mark.parentElement!).backgroundColor)
+        failures.add("invisible indicator: " + mark.className);
+    }
+    for (const el of visible(".ut-skeleton")) {
+      if (getComputedStyle(el).outlineStyle === "none") failures.add("invisible loading placeholder");
+    }
+    return [...failures];
+  });
 }

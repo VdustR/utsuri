@@ -26,7 +26,7 @@ const STATIC_PAGES: SearchEntry[] = [
     href: sitePath("/why-utsuri"),
     section: "Pages",
     summary:
-      "Why Utsuri exists: personal taste, .itermcolors color-cast harmony, OKLCH WCAG >= 4.5:1, Radix-style z-index, Ant Design Fieldset, and anti-AI-slop craft.",
+      "Why Utsuri exists: personal taste, .itermcolors color-cast harmony, OKLCH contrast checks, Radix-style z-index, Ant Design Fieldset, and anti-AI-slop craft.",
     keywords: [
       "why",
       "philosophy",
@@ -56,7 +56,7 @@ const STATIC_PAGES: SearchEntry[] = [
     href: sitePath("/tokens"),
     section: "Pages",
     summary:
-      "Live .itermcolors parser, 16 built-in presets across 9 dual-polarity pairs, OKLCH 12-step neutral/accent ramps, and WCAG >= 4.5:1 solver.",
+      "Live .itermcolors parser, 16 built-in presets across 9 dual-polarity pairs, OKLCH 12-step neutral/accent ramps, and Accessibility Inspector for WCAG AA and AAA text contrast.",
     keywords: [
       "tokens",
       "color",
@@ -200,9 +200,9 @@ export const SITE_SEARCH_INDEX: readonly SearchEntry[] = [
   ...CATEGORY_ENTRIES,
 ];
 
-export function searchSite(query: string): SearchEntry[] {
+export function searchSite(query: string, section?: SearchEntry["section"]): SearchEntry[] {
   const q = query.trim().toLowerCase();
-  if (!q) {
+  if (!q && !section) {
     return [
       ...STATIC_PAGES.slice(0, 2),
       ...STATIC_PAGES.filter((p) => p.section === "Templates"),
@@ -213,6 +213,7 @@ export function searchSite(query: string): SearchEntry[] {
   const scored: Array<{ entry: SearchEntry; score: number }> = [];
 
   for (const entry of SITE_SEARCH_INDEX) {
+    if (section && entry.section !== section) continue;
     const title = entry.title.toLowerCase();
     const summary = entry.summary.toLowerCase();
     const kw = entry.keywords.join(" ").toLowerCase();

@@ -84,16 +84,12 @@ export function CommandPaletteShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Global <code>⌘K</code> Command Palette
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Focus-trapped modal command runner with instant fuzzy filtering, keyboard shortcuts, and automatic
             focus return.
           </p>
@@ -103,7 +99,10 @@ export function CommandPaletteShowcase() {
           <Button variant="primary" onClick={() => setBasicOpen(true)}>
             <Icon name="magnifying-glass" size="sm" />
             Open Command Palette
-            <span className="ut-mono" style={{ opacity: 0.8, fontSize: "0.75rem", marginLeft: 4 }}>
+            <span
+              className="ut-mono"
+              style={{ opacity: 0.8, fontSize: "var(--ut-type-caption)", marginLeft: 4 }}
+            >
               {modKey}
             </span>
           </Button>
@@ -137,19 +136,15 @@ export function CommandPaletteShowcase() {
         />
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
-            <span className="ut-badge">Tier 2 &amp; 3 · Context-Aware Actions</span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Dynamic Role Commands &amp; Execution Log
-            </h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+            <h3 className="ut-display site-example-title">Dynamic Role Commands &amp; Execution Log</h3>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
               Toggle <strong>Admin Mode</strong> to dynamically inject privileged commands into the palette.
             </p>
           </div>
-          <label className="site-row" style={{ gap: 8, fontSize: "0.84rem" }}>
+          <label className="site-row" style={{ gap: 8, fontSize: "var(--ut-type-label)" }}>
             <Switch checked={adminMode} onCheckedChange={setAdminMode} aria-label="Toggle Admin Mode" />
             <span>Admin Mode ({adminMode ? "5 cmds" : "3 cmds"})</span>
           </label>
@@ -189,7 +184,7 @@ export function CommandPaletteShowcase() {
             gap: 4,
           }}
         >
-          <span className="ut-mono ut-muted" style={{ fontSize: "0.72rem" }}>
+          <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             RECENT EXECUTIONS
           </span>
           <span className="ut-sr-only" role="status">
@@ -199,7 +194,7 @@ export function CommandPaletteShowcase() {
             <div
               key={`${entry}-${idx}`}
               className="ut-mono"
-              style={{ fontSize: "0.8rem", opacity: idx === 0 ? 1 : 0.65 }}
+              style={{ fontSize: "var(--ut-type-caption)", opacity: idx === 0 ? 1 : 0.65 }}
             >
               {idx === 0 ? "▸ " : "  "}
               {entry}
@@ -208,16 +203,12 @@ export function CommandPaletteShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Modal Handoff Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Search Trigger Bar → Command Palette → Confirmation Dialog
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Selecting a destructive command hands off cleanly from <code>CommandPalette</code> into a
             cancel-first <code>AlertDialog</code>.
           </p>
@@ -234,7 +225,7 @@ export function CommandPaletteShowcase() {
               <Icon name="magnifying-glass" size="sm" />
               Quick jump or run action...
             </span>
-            <span className="ut-badge" style={{ fontSize: "0.7rem" }}>
+            <span className="ut-badge" style={{ fontSize: "var(--ut-type-caption)" }}>
               {modKey}
             </span>
           </button>

@@ -23,6 +23,19 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  const html = await browser.newPage({ javaScriptEnabled: false });
+  for (const [slug, role, labels] of [
+    ["progress", "progressbar", ["Package Build", "Release Pipeline"]],
+    ["meter", "meter", ["Disk usage"]],
+    ["checkbox-group", "checkbox", ["Email", "Push", "Digest"]],
+  ]) {
+    assert((await html.goto(url + "components/" + slug + "/")).ok());
+    for (const label of labels) {
+      const control = html.getByRole(role, { name: label, exact: true });
+      assert.equal(await control.count(), 1, slug + " needs a static accessible name for " + label);
+    }
+  }
+  await html.close();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
@@ -43,6 +56,61 @@ try {
   await page.locator("footer a").last().scrollIntoViewIfNeeded();
   await page.screenshot({ path: ".utsuri-snapshots/pages-" + name + ".png" });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 320, height: 740 });
+  assert((await page.goto(url + "components/input/")).ok());
+  const demo = page.locator('astro-island[component-export="ComponentLiveDemo"]:not([ssr])');
+  const query = demo.getByRole("searchbox", { name: "Query documentation" });
+  await query.fill("Checkbox");
+  await query.press("Enter");
+  const match = demo.getByRole("link", { name: "Checkbox", exact: true });
+  await match.waitFor();
+  assert.equal(await match.getAttribute("href"), "/utsuri/components/checkbox");
+  await page.evaluate(() => document.fonts.ready);
+  assert(
+    await query.evaluate((input) => {
+      const toolbar = input.closest("form").getBoundingClientRect();
+      const rect = input.getBoundingClientRect();
+      return (
+        document.documentElement.scrollWidth <= innerWidth &&
+        rect.left >= toolbar.left &&
+        rect.right <= toolbar.right
+      );
+    }),
+    "The search field must fit its toolbar at 320px",
+  );
+  await query.fill("no-such-component-42");
+  await demo.getByRole("button", { name: "Search", exact: true }).click();
+  await demo.getByText("No matches. Try another term or scope.").waitFor();
+  assert.equal(await match.count(), 0);
+  assert((await page.goto(url + "components/otp-field/")).ok());
+  const cells = demo
+    .getByRole("group", { name: "Sample verification code", exact: true })
+    .getByRole("textbox");
+  await cells.first().click();
+  await page.keyboard.type("12");
+  for (const [lang, first, third] of [
+    ["en-US", "1 of 6", "3 of 6"],
+    ["zh-TW", "第 1 位，共 6 位", "第 3 位，共 6 位"],
+    ["ja-JP", "全 6 桁中 1 桁目", "全 6 桁中 3 桁目"],
+    ["de-DE", "1 von 6", "3 von 6"],
+    ["ar-EG", "١ من ٦", "٣ من ٦"],
+  ]) {
+    await page.evaluate((tag) => {
+      document.documentElement.lang = tag;
+    }, lang);
+    for (const [index, position] of [
+      [0, first],
+      [2, third],
+    ]) {
+      await cells
+        .nth(index)
+        .and(demo.getByRole("textbox", { name: "Sample verification code, " + position, exact: true }))
+        .waitFor({ timeout: 4000 });
+    }
+    assert(await cells.nth(2).evaluate((el) => el === document.activeElement));
+    assert.equal(await cells.first().inputValue(), "1");
+    assert.equal(await cells.nth(1).inputValue(), "2");
+  }
   assert.deepEqual(errors, []);
   console.log(name, "passed", url);
 } finally {

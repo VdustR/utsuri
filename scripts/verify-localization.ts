@@ -32,16 +32,19 @@ export async function verifyLocalization(page: Page, base: string) {
   await first.locator('[data-date="2028-02-25"]').click();
   await first.getByRole("button", { name: "第 2 頁", exact: true }).click();
   const alternate = await other.locator("[data-price]").textContent();
-  for (const [label, tag, next] of [
-    ["English", "en-US", "Next page"],
-    ["日本語", "ja-JP", "次のページ"],
-    ["Deutsch", "de-DE", "Nächste Seite"],
-    ["العربية", "ar-EG", "الصفحة التالية"],
-    ["繁體中文", "zh-TW", "下一頁"],
+  for (const [label, tag, next, role] of [
+    ["English", "en-US", "Next page", "Number field"],
+    ["日本語", "ja-JP", "次のページ", "数値入力欄"],
+    ["Deutsch", "de-DE", "Nächste Seite", "Zahlenfeld"],
+    ["العربية", "ar-EG", "الصفحة التالية", "حقل رقمي"],
+    ["繁體中文", "zh-TW", "下一頁", "數字欄位"],
   ] as const) {
     await switchTo(0, label);
     await language(tag, tag === "ar-EG" ? "rtl" : "ltr");
     await first.locator("nav").getByRole("button", { name: next, exact: true }).waitFor();
+    const quantity = first.locator(".ut-stepper input:visible");
+    assert.equal(await quantity.getAttribute("aria-roledescription"), role);
+    assert.equal(await quantity.inputValue(), new Intl.NumberFormat(tag).format(3));
     assert.equal(
       await first.locator("[data-price]").textContent(),
       new Intl.NumberFormat(tag, { style: "currency", currency: "TWD", minimumFractionDigits: 2 }).format(

@@ -1,6 +1,7 @@
 ---
 import { sitePath } from "../lib/sitePath";
 import { Link } from "utsuri";
+import { SurfaceStudy } from "../components/SurfaceStudy";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -185,27 +186,18 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
     </div>
   </section>
 
-  <!-- 3. Elevation, Shadows, Blur & System Layers -->
-  <section class="ut-card">
-    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:8px;">3. Elevation, Shadows, Blur &amp; Z-Index Architecture</h2>
-    <p class="ut-muted" style="margin-bottom:14px;">
-      <strong>Light mode</strong> communicates depth with crisp multi-layer elevation shadows. <strong>Dark mode</strong> replaces muddy drop shadows with <strong>OKLCH tonal surface steps</strong> (<code>canvas → surface → surface-raised</code>) + a <strong>1px top-edge specular rim</strong> (<code>inset 0 1px 0 rgba(255,255,255,0.06–0.12)</code>) + hairline perimeter rings — inspired by Material Design 3 &amp; Apple HIG.
+  <section class="ut-card" id="surfaces">
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:8px;">3. Surfaces and elevation</h2>
+    <p class="ut-muted">
+      A single border defines each panel. Light themes use soft shadows to show depth.
+      Dark themes add a fine highlight along the top edge. Switch themes to compare the same layers.
     </p>
-
-    <div class="site-grid" style="margin-bottom:16px;">
-      <div style="padding:16px;border-radius:var(--ut-radius-md);background:var(--ut-surface-raised);box-shadow:var(--ut-shadow-sm);">
-        <strong>--ut-shadow-sm</strong>
-        <p class="ut-muted" style="font-size:0.84rem;">Tooltips, subtle raised controls</p>
-      </div>
-      <div style="padding:16px;border-radius:var(--ut-radius-md);background:var(--ut-surface-raised);box-shadow:var(--ut-shadow-md);">
-        <strong>--ut-shadow-md</strong>
-        <p class="ut-muted" style="font-size:0.84rem;">Select menus, Popovers, Dropdown Menus, Toasts</p>
-      </div>
-      <div style="padding:16px;border-radius:var(--ut-radius-md);background:var(--ut-surface-raised);box-shadow:var(--ut-shadow-lg);">
-        <strong>--ut-shadow-lg</strong>
-        <p class="ut-muted" style="font-size:0.84rem;">Dialogs, Command Palette (⌘K)</p>
-      </div>
-    </div>
+    <SurfaceStudy client:load />
+    <p>
+      Use <code>--ut-shadow-sm</code> for hints, <code>--ut-shadow-md</code> for menus and popovers,
+      and <code>--ut-shadow-lg</code> for dialogs and drawers. Keep reading surfaces opaque.
+      With reduced transparency or forced colors, the modal backdrop becomes solid.
+    </p>
 
     <div class="ut-table-wrap">
       <table class="ut-table">

@@ -41,7 +41,7 @@ export {
   type FileDropZoneProps,
   type UploadQueueHandle,
 } from "./entry.js";
-export * from "./progress.js";
+export { Progress, type ProgressProps } from "./progress.js";
 export {
   UploadQueue,
   type UploadHandler,
@@ -56,7 +56,7 @@ import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { Fieldset as BaseFieldset } from "@base-ui/react/fieldset";
 import React, { createContext, useContext, useEffect, useRef } from "react";
 import { Icon, IconSelection, IndicatorSlot, isPressed, type IconName } from "./icons/react.js";
-import { hexToRgb, oklchToRgb, rgbToHex, rgbToOklch } from "./tokens/index.js";
+import { contrastInk, hexToRgb, oklchToRgb, rgbToHex, rgbToOklch } from "./tokens/index.js";
 export { Icon, type IconProps } from "./icons/react.js";
 export {
   DataTable,
@@ -1041,6 +1041,7 @@ export function Switch({
 export type CheckboxProps = AgentAttributes &
   CheckedProps & {
     name?: string;
+    indeterminate?: boolean;
     disabled?: boolean;
     label: string;
   };
@@ -1048,6 +1049,7 @@ export type CheckboxProps = AgentAttributes &
 export function Checkbox({
   name,
   checked: controlled,
+  indeterminate,
   defaultChecked,
   onCheckedChange: notify,
   disabled,
@@ -1075,13 +1077,14 @@ export function Checkbox({
         className="ut-checkbox"
         name={name}
         checked={checked}
+        indeterminate={indeterminate}
         disabled={isDisabled}
         onCheckedChange={(next) => onCheckedChange(next === true)}
         aria-label={label}
         {...agentAttrs}
       >
         <BaseCheckbox.Indicator className="ut-checkbox-indicator">
-          <Icon name="check" size="sm" weight="bold" />
+          <Icon name={indeterminate ? "minus" : "check"} size="sm" weight="bold" />
         </BaseCheckbox.Indicator>
       </BaseCheckbox.Root>
       <span>{label}</span>
@@ -1805,46 +1808,48 @@ export function Breadcrumb({ items, "aria-label": ariaLabel }: BreadcrumbProps) 
   ariaLabel ??= text("breadcrumb");
   const disabled = useDisabled();
   return (
-    <nav className="ut-breadcrumb" aria-label={ariaLabel}>
-      {items.map((item, idx) => {
-        const isLast = idx === items.length - 1;
-        return (
-          <React.Fragment key={`${item.label}-${idx}`}>
-            {idx > 0 && (
-              <span className="ut-breadcrumb-sep" aria-hidden="true">
-                /
-              </span>
-            )}
-            {isLast ? (
-              <span aria-current="page">{item.label}</span>
-            ) : item.href ? (
-              <Link
-                href={item.href}
-                disabled={item.disabled}
-                className="ut-breadcrumb-link"
-                onClick={item.onClick}
-              >
-                {item.label}
-              </Link>
-            ) : item.disabled && !item.onClick ? (
-              <span className="ut-breadcrumb-link" role="link" aria-disabled="true">
-                {item.label}
-              </span>
-            ) : item.onClick ? (
-              <button
-                type="button"
-                className="ut-breadcrumb-link"
-                disabled={item.disabled ?? disabled}
-                onClick={item.onClick}
-              >
-                {item.label}
-              </button>
-            ) : (
-              <span>{item.label}</span>
-            )}
-          </React.Fragment>
-        );
-      })}
+    <nav aria-label={ariaLabel}>
+      <ol className="ut-breadcrumb">
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li key={`${item.label}-${idx}`}>
+              {idx > 0 && (
+                <span className="ut-breadcrumb-sep" aria-hidden="true">
+                  /
+                </span>
+              )}
+              {isLast ? (
+                <span aria-current="page">{item.label}</span>
+              ) : item.href ? (
+                <Link
+                  href={item.href}
+                  disabled={item.disabled}
+                  className="ut-breadcrumb-link"
+                  onClick={item.onClick}
+                >
+                  {item.label}
+                </Link>
+              ) : item.disabled && !item.onClick ? (
+                <span className="ut-breadcrumb-link" role="link" aria-disabled="true">
+                  {item.label}
+                </span>
+              ) : item.onClick ? (
+                <button
+                  type="button"
+                  className="ut-breadcrumb-link"
+                  disabled={item.disabled ?? disabled}
+                  onClick={item.onClick}
+                >
+                  {item.label}
+                </button>
+              ) : (
+                <span>{item.label}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }
@@ -1919,7 +1924,7 @@ export function ColorPicker({
   const lPct = Math.round(lch.L * 100);
   const cVal = Number(lch.C.toFixed(3));
   const hDeg = Math.round(lch.H);
-  const previewInk = lch.L > 0.65 ? "#171714" : "#ffffff";
+  const previewInk = contrastInk(rgb);
 
   return (
     <div ref={attach} className="ut-color-picker">
@@ -1927,7 +1932,7 @@ export function ColorPicker({
         <label className="ut-color-picker-label" htmlFor={id}>
           <span>{label}</span>
           {meta && (
-            <span className="ut-mono" style={{ fontSize: "0.74rem", opacity: 0.8 }}>
+            <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)", opacity: 0.8 }}>
               {meta}
             </span>
           )}

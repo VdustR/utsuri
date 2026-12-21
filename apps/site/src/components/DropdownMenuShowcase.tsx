@@ -77,9 +77,7 @@ export function DropdownMenuShowcase() {
   const [openSubId, setOpenSubId] = useState<string | null>("export");
   const [triangle, setTriangle] = useState<Triangle2D | null>(null);
   const [pointerInSafeZone, setPointerInSafeZone] = useState(false);
-  const [labStatus, setLabStatus] = useState(
-    "Hover Export Theme ▸, then sweep diagonally toward the submenu.",
-  );
+  const [labStatus, setLabStatus] = useState("Select a theme action or explore its submenu.");
 
   const stageRef = useRef<HTMLDivElement>(null);
   const parentMenuRef = useRef<HTMLDivElement>(null);
@@ -110,6 +108,16 @@ export function DropdownMenuShowcase() {
   }, [virtQuery]);
 
   const activeParent = NESTED_ITEMS.find((i) => i.id === openSubId);
+
+  function tracksPointer(event: React.PointerEvent) {
+    const stage = stageRef.current;
+    return (
+      stage &&
+      event.pointerType !== "touch" &&
+      getComputedStyle(stage).flexDirection === "row" &&
+      !stage.querySelector(":focus-visible")
+    );
+  }
 
   function toStagePoint(clientX: number, clientY: number): Point2D {
     const stageRect = stageRef.current?.getBoundingClientRect();
@@ -149,6 +157,7 @@ export function DropdownMenuShowcase() {
   }
 
   function handleParentPointerMove(e: React.PointerEvent, item: SubmenuItem) {
+    if (!tracksPointer(e)) return;
     const pt = toStagePoint(e.clientX, e.clientY);
     const prev = lastPtRef.current;
     const dx = prev ? pt.x - prev.x : 0;
@@ -184,7 +193,7 @@ export function DropdownMenuShowcase() {
   }
 
   function handleStagePointerMove(e: React.PointerEvent) {
-    if (!openSubId) return;
+    if (!openSubId || !tracksPointer(e)) return;
     const target = e.target as Node | null;
     if (parentMenuRef.current?.contains(target) || submenuRef.current?.contains(target)) {
       return;
@@ -214,13 +223,9 @@ export function DropdownMenuShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Minimal Action Menu */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal Menu
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Icons, Keyboard Shortcuts, FLIP Glide Highlight &amp; Danger Action
           </h3>
         </div>
@@ -257,19 +262,15 @@ export function DropdownMenuShowcase() {
               },
             ]}
           />
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.82rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {status || "Select any menu action"}
           </output>
         </div>
       </section>
 
-      {/* Tier 2: Grouped Menu with Section Labels & Checkable Items */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2 · Groups &amp; Toggles
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Section Labels (<code>.ut-menu-group-label</code>) &amp; Checkable Preferences
           </h3>
         </div>
@@ -322,19 +323,13 @@ export function DropdownMenuShowcase() {
         {reset.feedback}
       </section>
 
-      {/* Tier 3: Multi-Level Submenu + Interactive Safe Triangle Visualizer */}
-      <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <section style={{ display: "flex", flexDirection: "column", gap: 12, containerType: "inline-size" }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 3 · Multi-Level Submenu &amp; Safe Triangle
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              Move the pointer into a submenu
-            </h3>
+            <h3 className="ut-display site-example-title">Move the pointer into a submenu</h3>
           </div>
           <div className="site-row" style={{ gap: 14 }}>
-            <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+            <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
               <Switch
                 aria-label="Enable Safe Triangle"
                 checked={safeTriangleEnabled}
@@ -342,7 +337,7 @@ export function DropdownMenuShowcase() {
               />
               <span>Safe Triangle</span>
             </label>
-            <label className="site-row" style={{ gap: 6, fontSize: "0.84rem" }}>
+            <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
               <Switch
                 aria-label="Visualize Safe Triangle Overlay"
                 checked={showTriangleOverlay}
@@ -353,10 +348,10 @@ export function DropdownMenuShowcase() {
           </div>
         </div>
 
-        <p className="ut-muted" style={{ fontSize: "0.84rem", margin: 0 }}>
-          Hover <strong>Export Theme ▸</strong>, then move diagonally down-right across sibling items toward
-          the submenu. With <strong>Safe Triangle</strong> enabled, the triangle from your pointer to the
-          submenu's near corners keeps the submenu open instead of snapping shut.
+        <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
+          Select <strong>Export Theme</strong> to open its submenu. On wide screens, move diagonally across
+          sibling items toward the submenu. With <strong>Safe Triangle</strong> enabled, the triangle from
+          your pointer to the submenu's near corners keeps the submenu open instead of snapping shut.
         </p>
 
         <div
@@ -375,8 +370,10 @@ export function DropdownMenuShowcase() {
             overflow: "hidden",
           }}
           onPointerMove={handleStagePointerMove}
-          onPointerLeave={() => {
+          onFocus={clearDwell}
+          onPointerLeave={(event) => {
             clearDwell();
+            if (!tracksPointer(event)) return;
             setOpenSubId(null);
             setPointerInSafeZone(false);
             setTriangle(null);
@@ -414,6 +411,7 @@ export function DropdownMenuShowcase() {
                   onClick={() => {
                     if (item.children) {
                       setOpenSubId(item.id);
+                      setLabStatus(`${item.label} submenu open`);
                     } else {
                       menu.report(`Executed: ${item.label}`);
                     }
@@ -460,7 +458,7 @@ export function DropdownMenuShowcase() {
                   role="menuitem"
                   className="ut-menu-item"
                   style={{ border: 0, width: "100%", textAlign: "left" }}
-                  onClick={() => setStatus(`Selected ${activeParent.label} → ${sub.label}`)}
+                  onClick={() => menu.report(`Selected ${activeParent.label} → ${sub.label}`)}
                 >
                   <span>{sub.label}</span>
                   {sub.shortcut && <span className="ut-menu-shortcut">{sub.shortcut}</span>}
@@ -496,27 +494,12 @@ export function DropdownMenuShowcase() {
               ))}
             </svg>
           )}
-
-          <div
-            className="ut-mono ut-muted"
-            style={{
-              position: "absolute",
-              right: 12,
-              bottom: 10,
-              fontSize: "0.72rem",
-              padding: "3px 8px",
-              borderRadius: "var(--ut-radius-sm)",
-              background: "var(--ut-surface-sunken)",
-              border: "1px solid var(--ut-border)",
-              pointerEvents: "none",
-              zIndex: 4,
-            }}
-          >
-            {labStatus}
-          </div>
+        </div>
+        <div className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)", minBlockSize: "3lh" }}>
+          {labStatus}
         </div>
 
-        <div className="ut-muted" style={{ fontSize: "0.78rem", lineHeight: 1.55 }}>
+        <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", lineHeight: 1.55 }}>
           <strong>References:</strong> Ben Kamens (2013), <em>Breaking down Amazon's mega dropdown</em> (
           <code>jQuery-menu-aim</code>) · Accot &amp; Zhai (1997, CHI), <em>Steering Law</em> · Floating UI{" "}
           <code>safePolygon()</code> · macOS Menu Manager.
@@ -524,13 +507,9 @@ export function DropdownMenuShowcase() {
         {menu.feedback}
       </section>
 
-      {/* Tier 4: Virtualized Dropdown Menu (5,000 Items) */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Virtualized Menu (5,000 Items)
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             High-Scale Searchable Menu Powered by <code>VirtualList</code>
           </h3>
         </div>
@@ -578,7 +557,7 @@ export function DropdownMenuShowcase() {
                     type="button"
                     role="menuitem"
                     className="ut-menu-item"
-                    style={{ border: 0, width: "100%", fontSize: "0.83rem", padding: "4px 6px" }}
+                    style={{ border: 0, width: "100%", fontSize: "var(--ut-type-label)", padding: "4px 6px" }}
                     onClick={() => {
                       command.report(`Ran: ${cmd.label}`);
                       setVirtOpen(false);

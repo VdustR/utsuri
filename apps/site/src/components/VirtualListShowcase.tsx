@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
-import { SearchInput, Button, Icon, VirtualList, type VirtualListHandle } from "utsuri";
+import { isComposingKey, SearchInput, Button, Icon, VirtualList, type VirtualListHandle } from "utsuri";
 
-const FIXED_ITEMS = Array.from({ length: 10000 }, (_, i) => ({
+const LOG_ITEMS = Array.from({ length: 10000 }, (_, i) => ({
   id: i + 1,
   code: `EVT-${String(i + 1).padStart(5, "0")}`,
   message:
@@ -41,7 +41,11 @@ const TEN_THOUSAND_OPTIONS = Array.from({ length: 10000 }, (_, i) => ({
 export function VirtualListShowcase() {
   const tier1Ref = useRef<VirtualListHandle>(null);
 
-  // Tier 4: 10,000-option Virtualized Select / Combobox Popover
+  const pickerTrigger = useRef<HTMLButtonElement>(null);
+  const closePicker = () => {
+    setPickerOpen(false);
+    pickerTrigger.current?.focus();
+  };
   const [pickerOpen, setPickerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedOpt, setSelectedOpt] = useState(TEN_THOUSAND_OPTIONS[0]!);
@@ -56,16 +60,10 @@ export function VirtualListShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Fixed-Height Virtualized Feed + Imperative Jump */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 1 · Minimal Fixed-Height
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-              10,000-Row Log Stream + Imperative Scroll Jump
-            </h3>
+            <h3 className="ut-display site-example-title">10,000-Row Log Stream + Imperative Scroll Jump</h3>
           </div>
           <div className="site-row" style={{ gap: 8 }}>
             <Button onClick={() => tier1Ref.current?.scrollToIndex(0, { align: "start" })}>Top</Button>
@@ -81,26 +79,23 @@ export function VirtualListShowcase() {
         <div data-vlist-tier1="">
           <VirtualList
             listRef={tier1Ref}
-            items={FIXED_ITEMS}
+            items={LOG_ITEMS}
             height={220}
-            estimateSize={38}
+            estimateSize={40}
+            dynamicSize
             renderItem={(item) => (
               <div
                 style={{
                   display: "flex",
-                  justifyContent: "space-between",
+                  flexWrap: "wrap",
                   alignItems: "center",
-                  gap: 12,
+                  gap: "4px 12px",
                   width: "100%",
-                  fontSize: "0.85rem",
+                  fontSize: "var(--ut-type-label)",
                 }}
               >
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 10, minInlineSize: 0 }}>
-                  <code className="ut-mono ut-muted">{item.code}</code>
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {item.message}
-                  </span>
-                </span>
+                <code className="ut-mono ut-muted">{item.code}</code>
+                <span style={{ flex: "1 1 12em", overflowWrap: "anywhere" }}>{item.message}</span>
                 <span className="ut-mono ut-muted" style={{ flexShrink: 0 }}>
                   {item.ms} ms
                 </span>
@@ -110,13 +105,9 @@ export function VirtualListShowcase() {
         </div>
       </section>
 
-      {/* Tier 2: Dynamic Variable-Height Measurement */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2 · Dynamic Height
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Variable-Height Feed (1,200 Multi-Line Items via <code>measureElement</code>)
           </h3>
         </div>
@@ -130,12 +121,12 @@ export function VirtualListShowcase() {
             renderItem={(item) => (
               <div style={{ display: "flex", flexDirection: "column", gap: 4, width: "100%" }}>
                 <div className="site-row" style={{ justifyContent: "space-between" }}>
-                  <strong style={{ fontSize: "0.84rem" }}>{item.author}</strong>
-                  <span className="ut-mono ut-muted" style={{ fontSize: "0.74rem" }}>
+                  <strong style={{ fontSize: "var(--ut-type-label)" }}>{item.author}</strong>
+                  <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     #{item.id}
                   </span>
                 </div>
-                <p className="ut-muted" style={{ fontSize: "0.84rem", margin: 0 }}>
+                <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
                   {item.body}
                 </p>
               </div>
@@ -144,13 +135,9 @@ export function VirtualListShowcase() {
         </div>
       </section>
 
-      {/* Tier 3: Horizontal Virtual Strip */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 3 · Horizontal Orientation
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             2,000-Card Horizontal Strip with Scroll-Driven Fade
           </h3>
         </div>
@@ -184,8 +171,8 @@ export function VirtualListShowcase() {
                   }}
                 />
                 <div>
-                  <div style={{ fontSize: "0.82rem", fontWeight: 600 }}>{card.title}</div>
-                  <div className="ut-mono ut-muted" style={{ fontSize: "0.72rem" }}>
+                  <div style={{ fontSize: "var(--ut-type-caption)", fontWeight: 600 }}>{card.title}</div>
+                  <div className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     H {card.hue}°
                   </div>
                 </div>
@@ -195,27 +182,37 @@ export function VirtualListShowcase() {
         </div>
       </section>
 
-      {/* Tier 4: Cross-Component Composition — 10,000-Option Virtualized Select / Menu */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Cross-Component Virtualization
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Filter 10,000 options with <code>VirtualList</code>
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.84rem", marginTop: 4 }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 4 }}>
             This custom picker combines a search field and a virtual list inside a popover. Use Combobox for a
             standard filterable list.
           </p>
         </div>
 
-        <div style={{ position: "relative", maxWidth: 360 }} data-vlist-tier4="">
+        <div
+          style={{ position: "relative", maxWidth: 360 }}
+          data-vlist-tier4=""
+          onKeyDown={(event) => {
+            if (
+              pickerOpen &&
+              event.key === "Escape" &&
+              !isComposingKey(event.nativeEvent) &&
+              !event.defaultPrevented
+            ) {
+              event.preventDefault();
+              closePicker();
+            }
+          }}
+        >
           <button
             type="button"
             className="ut-select-trigger"
             aria-expanded={pickerOpen}
-            aria-haspopup="listbox"
+            ref={pickerTrigger}
             onClick={() => setPickerOpen((o) => !o)}
           >
             <span>{selectedOpt.label}</span>
@@ -244,14 +241,19 @@ export function VirtualListShowcase() {
                 autoFocus
               />
               {filteredOptions.length === 0 ? (
-                <div className="ut-muted" style={{ padding: 14, textAlign: "center", fontSize: "0.84rem" }}>
+                <div
+                  role="status"
+                  className="ut-muted"
+                  style={{ padding: 14, textAlign: "center", fontSize: "var(--ut-type-label)" }}
+                >
                   No matching options
                 </div>
               ) : (
                 <VirtualList
                   header={
-                    <span className="ut-mono ut-muted">
-                      {filteredOptions.length.toLocaleString()} matching options
+                    <span role="status" className="ut-mono ut-muted">
+                      {filteredOptions.length.toLocaleString()} matching{" "}
+                      {filteredOptions.length === 1 ? "option" : "options"}
                     </span>
                   }
                   items={filteredOptions}
@@ -263,8 +265,7 @@ export function VirtualListShowcase() {
                     return (
                       <button
                         type="button"
-                        role="option"
-                        aria-selected={isSelected}
+                        aria-current={isSelected ? "true" : undefined}
                         className="ut-menu-item"
                         style={{
                           width: "100%",
@@ -272,12 +273,12 @@ export function VirtualListShowcase() {
                           background: isSelected ? "var(--ut-accent-soft)" : undefined,
                           color: "var(--ut-text)",
                           font: "inherit",
-                          fontSize: "0.84rem",
+                          fontSize: "var(--ut-type-label)",
                           padding: "4px 6px",
                         }}
                         onClick={() => {
                           setSelectedOpt(opt);
-                          setPickerOpen(false);
+                          closePicker();
                         }}
                       >
                         <span>{opt.label}</span>

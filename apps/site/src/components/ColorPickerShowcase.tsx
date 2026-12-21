@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Button, ColorPicker, CopyButton } from "utsuri";
 
+import { contrastInk, hexToRgb } from "utsuri/tokens";
+
 const BUILTIN_SWATCHES = ["#458588", "#3a94c5", "#1e66f5", "#7aa2f7", "#268bd2", "#b57614", "#cc241d"];
 
 export function ColorPickerShowcase() {
@@ -15,16 +17,10 @@ export function ColorPickerShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 340 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            OKLCH 3-Axis Color Picker
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">OKLCH 3-Axis Color Picker</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Click the swatch to open the interactive Lightness / Chroma / Hue popover, or edit the hex value
             directly.
           </p>
@@ -37,21 +33,16 @@ export function ColorPickerShowcase() {
           onValueChange={setAccent}
           presets={BUILTIN_SWATCHES}
         />
-        <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+        <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
           Selected: {accent}
         </output>
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 560 }}>
         <div>
-          <span className="ut-badge">Tier 2 &amp; 3 · Dual-Polarity Pair</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Dark &amp; Light Anchor Comparison
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
-            Utsuri pairs distinct dark and light anchors so both polarities maintain WCAG{" "}
-            <code>&ge; 4.5:1</code> legibility.
+          <h3 className="ut-display site-example-title">Dark &amp; Light Anchor Comparison</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
+            Each preview uses black or white text, whichever has higher contrast on your chosen color.
           </p>
         </div>
 
@@ -74,7 +65,7 @@ export function ColorPickerShowcase() {
               ["--ut-border-strong" as string]: "#504945",
             }}
           >
-            <span className="ut-mono" style={{ fontSize: "0.74rem", color: "#d5c4a1" }}>
+            <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)", color: "#d5c4a1" }}>
               DARK SURFACE (#282828)
             </span>
             <ColorPicker
@@ -91,8 +82,8 @@ export function ColorPickerShowcase() {
                   padding: "4px 10px",
                   borderRadius: 6,
                   background: darkAccent,
-                  color: "#1d2021",
-                  fontSize: "0.78rem",
+                  color: contrastInk(hexToRgb(darkAccent)!),
+                  fontSize: "var(--ut-type-caption)",
                   fontWeight: 600,
                 }}
               >
@@ -119,7 +110,7 @@ export function ColorPickerShowcase() {
               ["--ut-border-strong" as string]: "#c5b99d",
             }}
           >
-            <span className="ut-mono" style={{ fontSize: "0.74rem", color: "#5c6a72" }}>
+            <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)", color: "#5c6a72" }}>
               LIGHT SURFACE (#FDF6E3)
             </span>
             <ColorPicker
@@ -136,8 +127,8 @@ export function ColorPickerShowcase() {
                   padding: "4px 10px",
                   borderRadius: 6,
                   background: lightAccent,
-                  color: "#ffffff",
-                  fontSize: "0.78rem",
+                  color: contrastInk(hexToRgb(lightAccent)!),
+                  fontSize: "var(--ut-type-caption)",
                   fontWeight: 600,
                 }}
               >
@@ -148,15 +139,9 @@ export function ColorPickerShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 560 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Token Export Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Generated CSS Custom Properties + Copy Action
-          </h3>
+          <h3 className="ut-display site-example-title">Generated CSS Custom Properties + Copy Action</h3>
         </div>
 
         <pre className="ut-code-block" style={{ margin: 0 }}>

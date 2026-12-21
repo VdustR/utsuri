@@ -1,5 +1,8 @@
+import { auditRelationships, verifyAssurance } from "./verify-assurance";
+import { verifyInspector } from "./verify-inspector";
 import { openDestructiveDialog } from "./verify-dialog";
 import { setTransparency } from "./verify-media";
+import { auditSurfaces, verifySurfaceStudy } from "./verify-surfaces";
 import { verifyLocalization } from "./verify-localization";
 import { auditLinks, verifyLinks, verifyTouchLinks } from "./verify-links";
 import { verifyInputIntelligence } from "./verify-input-intelligence";
@@ -15,9 +18,9 @@ import { auditOpticalGeometry, verifyPrecision } from "./verify-precision";
 import { CATEGORY_LABELS, COMPONENT_DOCS } from "../apps/site/src/data/components";
 import { verifyVisual } from "./verify-visual";
 import { verifyDirection } from "./verify-direction";
-import { verifyMotion, auditReducedMotion } from "./verify-motion";
+import { verifyMotion, auditMotion } from "./verify-motion";
 import { verifyLifecycle } from "./verify-lifecycle";
-import { verifyControl, checkPersistentHover } from "./verify-controls";
+import { auditForcedColors, auditKeyboardPath, verifyControl, checkPersistentHover } from "./verify-controls";
 import path from "node:path";
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -134,7 +137,11 @@ async function loadRoute(page: BrowserPage, route: string) {
 
 let icons = 0;
 let frames = 0;
+let surfaces = 0;
 async function checkPrecision(page: BrowserPage) {
+  const material = await auditSurfaces(page);
+  surfaces += material.count;
+  for (const issue of material.problems) errors.push(`[surface] ${page.url()} ${issue}`);
   const report = await auditOpticalGeometry(page);
   icons += report.icons;
   frames += report.frames;
@@ -374,6 +381,7 @@ try {
   if ((await preferences.locator("html").getAttribute("data-ut-polarity")) !== "light") {
     errors.push("[preferences] an existing preference was overwritten");
   }
+  await verifyInspector(preferences, baseUrl);
   await preferences.close();
 
   for (const scheme of ["light", "dark"] as const) {
@@ -426,6 +434,7 @@ try {
         if (scheme === "dark") {
           page.setDefaultTimeout(3500);
           try {
+            for (const failure of await auditMotion(page, false)) errors.push(`[motion] ${route} ${failure}`);
             await verifyControl(page, route.slice("/components/".length));
           } catch (error) {
             errors.push(`[interaction] ${route} ${error instanceof Error ? error.stack : String(error)}`);
@@ -651,6 +660,7 @@ try {
         await checkTableWheel(page, "[data-tier2-frame] > .ut-scroll-y", "table");
       }
       if (route === "/foundations") {
+        await verifySurfaceStudy(page);
         const comparison = page.locator("#text-wrapping");
         const slider = comparison.getByRole("slider");
         await slider.press("Home");
@@ -769,8 +779,10 @@ try {
       const emptyWidth = await searchWidth();
       await page.locator(".site-search-input").fill("no-match-123456");
       if ((await searchWidth()) !== emptyWidth) errors.push("[layout] Clear action resized search");
-      await search.locator(".ut-command-empty").waitFor();
-      const reset = await search.evaluate(async (el) => {
+      const emptyResults = page.locator(".site-search-dialog .ut-command-list");
+      await emptyResults.locator(".ut-command-empty").waitFor();
+      await search.waitFor({ state: "hidden" });
+      const reset = await emptyResults.evaluate(async (el) => {
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
         const edge = getComputedStyle(el.previousElementSibling!, "::before");
@@ -823,18 +835,19 @@ try {
     await context.close();
   }
 
-  // 2b. Windows High Contrast (forced-colors: active) Audit
   const hcCtx = await browser.newContext({
     viewport: { width: 1360, height: 920 },
     forcedColors: "active",
+    reducedMotion: "reduce",
   });
   const hcPage = await hcCtx.newPage();
   hcPage.on("pageerror", (err) => errors.push(`[forced-colors] [${hcPage.url()}] pageerror: ${err.message}`));
-  for (const route of ["/components/switch", "/components/slider", "/components/tabs"]) {
-    await hcPage.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
-    const matches = await hcPage.evaluate(() => window.matchMedia("(forced-colors: active)").matches);
-    if (!matches) {
-      errors.push(`[forced-colors] [${route}] matchMedia(forced-colors: active) returned false`);
+  for (const colorScheme of ["light", "dark"] as const) {
+    await hcPage.emulateMedia({ colorScheme });
+    for (const route of catalog) {
+      await loadRoute(hcPage, route);
+      for (const failure of await auditForcedColors(hcPage))
+        errors.push(`[forced-colors] ${colorScheme} ${route} ${failure}`);
     }
   }
   await hcCtx.close();
@@ -1088,6 +1101,12 @@ try {
       await mobilePage.screenshot({ path: path.join(SNAPSHOT_DIR, `${slug}-mobile390.png`) });
       snapshotsSaved++;
     }
+    if (route.startsWith("/components/")) {
+      const trail = await auditTargets(mobilePage, "main nav[aria-label=Breadcrumb]");
+      if (!trail.count) errors.push(`[breadcrumb] ${route} has no destinations`);
+      targetCount += trail.count;
+      for (const failure of trail.failures) errors.push(`[breadcrumb] ${route} ${failure}`);
+    }
     if (catalog.includes(route) || route.startsWith("/templates/")) {
       const result = await auditTargets(mobilePage, route.startsWith("/templates/") ? "main" : undefined);
       targetCount += result.count;
@@ -1161,7 +1180,7 @@ try {
   );
   for (const route of ROUTES) {
     await loadRoute(reducedPage, route);
-    for (const failure of await auditReducedMotion(reducedPage)) {
+    for (const failure of await auditMotion(reducedPage, true)) {
       errors.push(`[reduced-motion] [${route}] ${failure}`);
     }
     const matches = await reducedPage.evaluate(
@@ -1175,9 +1194,23 @@ try {
     }
   }
   console.log(`[reduced-motion] audited ${ROUTES.length} routes`);
+  await reducedPage.setViewportSize({ width: 390, height: 568 });
+  await verifyAssurance(reducedPage, baseUrl);
+  let stops = 0;
+  for (const route of catalog) {
+    await loadRoute(reducedPage, route);
+    for (const issue of await auditRelationships(reducedPage))
+      errors.push(`[relationships] ${route} ${issue}`);
+    const { counts, failures } = await auditKeyboardPath(reducedPage);
+    for (const count of counts) stops += count;
+    for (const failure of failures) errors.push(`[keyboard] ${route} ${failure}`);
+  }
+  console.log(`[keyboard] ${stops} forward and reverse stops across ${catalog.length} demos`);
   await reducedCtx.close();
 
-  console.log(`[precision] checked ${icons} rendered icons and ${frames} nested frames`);
+  console.log(
+    `[precision] checked ${surfaces} surfaces, ${icons} rendered icons and ${frames} nested frames`,
+  );
   await verifyPrecision(browser, baseUrl);
   const stress = await browser.newPage({ viewport: { width: 320, height: 790 } });
   await setTransparency(stress);
@@ -1307,7 +1340,7 @@ try {
           role,
           el.dataset.variant ?? "",
           el.dataset.tone ?? "",
-          isCurrent ? "cur" : "",
+          isCurrent ? "cur" : el.getAttribute("aria-checked") === "mixed" ? "mixed" : "",
         ].join("|");
         if (seen.has(sig)) continue;
         seen.add(sig);
@@ -1476,6 +1509,8 @@ try {
     "textbox",
     "searchbox",
     "spinbutton",
+    "progressbar",
+    "meter",
     "menuitem",
   ]);
   const expectedPreview: Record<string, [string, string]> = {

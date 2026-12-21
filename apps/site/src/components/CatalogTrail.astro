@@ -1,0 +1,21 @@
+---
+import { Breadcrumb } from "utsuri";
+import { CATEGORY_LABELS, type ComponentCategory } from "../data/components";
+import { sitePath } from "../lib/sitePath";
+
+interface Props {
+  category: ComponentCategory;
+  current?: string;
+}
+
+const { category, current } = Astro.props;
+---
+
+<Breadcrumb
+  items={[
+    { label: "Overview", href: sitePath("/") },
+    { label: "Components", href: sitePath("/components") },
+    { label: CATEGORY_LABELS[category], href: sitePath(`/components/${category}`) },
+    ...(current ? [{ label: current }] : []),
+  ]}
+/>

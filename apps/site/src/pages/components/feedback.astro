@@ -1,18 +1,12 @@
 ---
-import { sitePath } from "../../lib/sitePath";
+import CatalogTrail from "../../components/CatalogTrail.astro";
 import { Skeleton } from "utsuri";
 import Layout from "../../layouts/Layout.astro";
 import { FeedbackDemo } from "../../components/CategoryDemos";
 ---
 
 <Layout title="Feedback & Overlays" current="components-feedback">
-  <nav aria-label="Breadcrumb">
-    <ol class="ut-breadcrumb">
-      <li><a href={sitePath("/")}>Overview</a></li>
-      <li><a href={sitePath("/components")}>Components</a></li>
-      <li><span aria-current="page">Feedback &amp; Overlays</span></li>
-    </ol>
-  </nav>
+  <CatalogTrail category="feedback" />
 
   <article class="ut-prose">
     <h1>Feedback &amp; Overlays</h1>

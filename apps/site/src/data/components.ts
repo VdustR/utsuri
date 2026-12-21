@@ -36,14 +36,13 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
     name: "Button",
     category: "general",
     optics: "interactive",
-    summary:
-      "Triggers immediate actions with Studio Specular grazing rim, press feedback, and a single caustic click wave.",
+    summary: "Use a button to run an action, like saving a draft. Use a link to open another page.",
     variants: [
-      { name: "primary", usage: "Main page or form CTA (Ansi 4 blue/teal, WCAG >= 4.5:1)." },
+      { name: "primary", usage: "The main action in a group, such as saving changes." },
       { name: "default", usage: "Secondary actions alongside primary controls." },
       { name: "ghost", usage: "Low-emphasis toolbar or inline dismissal actions (no WebGL2 slot)." },
-      { name: "warning", usage: "Cautionary actions (true amber-yellow fill + dark ink)." },
-      { name: "danger", usage: "Irreversible destructive actions (red fill + white ink)." },
+      { name: "warning", usage: "Cautionary actions use the warning swatch with contrasting text." },
+      { name: "danger", usage: "Destructive actions use the danger swatch with contrasting text." },
       {
         name: "pending",
         usage:
@@ -71,7 +70,7 @@ export const COMPONENT_DOCS: ComponentDoc[] = [
       whenNotToUse: ["Navigating between routes — use a semantic <a> link."],
     },
     a11y: [
-      "Minimum 36px height and touch-action: manipulation for reliable mobile taps.",
+      "Standard buttons are 36px tall and expand to at least 44px for coarse pointers.",
       ":hover guarded by @media (hover: hover) to prevent sticky hover on touch devices.",
       "Transparent borders preserve visible button edges in Windows forced-colors mode.",
     ],
@@ -314,17 +313,17 @@ export function Example() {
       { name: "default item", usage: "Standard action with optional monospace shortcut." },
       { name: "danger item", usage: "Destructive action separated by a hairline divider." },
       {
-        name: "Tier 2 · Groups & Checkboxes",
+        name: "Groups & Checkboxes",
         usage:
           "MenuItemContent reserves space for the check when active is true or false. Omit active for plain actions.",
       },
       {
-        name: "Tier 3 · Multi-Level + Safe Triangle",
+        name: "Multi-Level + Safe Triangle",
         usage:
           "Nested submenus protected by computeSafeTriangle / isPointInTriangle diagonal aiming corridors.",
       },
       {
-        name: "Tier 4 · Virtualized Menu (5,000 items)",
+        name: "Virtualized Menu (5,000 items)",
         usage: "Searchable high-scale menu powered by VirtualList.",
       },
     ],
@@ -502,10 +501,14 @@ export function Example() {
     name: "Checkbox",
     category: "data-entry",
     optics: "none",
-    summary:
-      "Accessible boolean or multi-select toggle with crisp checkmark indicator and keyboard Space activation.",
+    summary: "Select individual options or show a partial selection with a dash. Press Space to toggle.",
     variants: [
       { name: "checked / unchecked", usage: "Standard boolean preference or multi-option form item." },
+      {
+        name: "indeterminate",
+        usage:
+          "Set indeterminate when some options are selected. Keep checked true only when all are selected. Update both from the selected options.",
+      },
     ],
     useCases: {
       whenToUse: ["Multi-select lists or settings that take effect upon form submission."],
@@ -623,17 +626,17 @@ export function Example() {
     summary:
       "Progressive data table scaling from simple rows to sticky headers/columns, TanStack sorting/filtering/multi-select, and 10,000-row virtualized workflows.",
     variants: [
-      { name: "Tier 1 · Data table", usage: "Sortable rows in a bounded scroll area." },
+      { name: "Data table", usage: "Sortable rows in a bounded scroll area." },
       {
-        name: "Tier 2 · Sticky Header & Columns",
+        name: "Sticky Header & Columns",
         usage: "stickyHeader, pinned columns, density (compact/default/relaxed), and data-striped.",
       },
       {
-        name: "Tier 3 · Interactive DataTable",
+        name: "Interactive DataTable",
         usage: "Sorting, search, Select filters, Checkbox multi-select with batch toolbar, and Pagination.",
       },
       {
-        name: "Tier 4 · Virtualized + Row Actions",
+        name: "Virtualized + Row Actions",
         usage: "10,000+ rows with TanStack Virtual + Sticky Header + row actions with feedback at the table.",
       },
       {
@@ -903,16 +906,16 @@ export function Example() {
       "Cross-cutting virtualization primitive (@tanstack/react-virtual) powering 10,000+ item feeds, dynamic-height logs, horizontal strips, large Select/Menu lists, and Tables.",
     variants: [
       {
-        name: "Tier 1 · Fixed-Height + Jump Ref",
-        usage: "10,000+ uniform rows with imperative scrollToIndex().",
+        name: "Measured rows with a jump ref",
+        usage: "Jump to a log entry with scrollToIndex() and measure rows as text wraps.",
       },
       {
-        name: "Tier 2 · dynamicSize",
+        name: "dynamicSize",
         usage: "Auto-measures variable-height multi-line items via measureElement.",
       },
-      { name: 'Tier 3 · orientation="horizontal"', usage: "Virtualized horizontal card strips." },
+      { name: 'orientation="horizontal"', usage: "Virtualized horizontal card strips." },
       {
-        name: "Tier 4 · Virtualized Select / Menu",
+        name: "Virtualized Select / Menu",
         usage: "Plugs into Select, Menu, CommandPalette, and Table whenever options exceed ~100 items.",
       },
     ],

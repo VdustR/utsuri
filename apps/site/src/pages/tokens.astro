@@ -1,4 +1,7 @@
 ---
+import "../styles/inspector.css";
+import {COMPONENT_DOCS} from "../data/components";
+import {sitePath} from "../lib/sitePath";
 import Layout from "../layouts/Layout.astro";
 import { ThemeEditorBody } from "../components/ThemeSettingsControls";
 ---
@@ -15,7 +18,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 1 · Source</span>
       <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">.itermcolors Anchors</h2>
-      <p class="ut-muted">Reads <code>Background</code>, <code>Foreground</code>, <code>Link Color</code>, and <code>Ansi 1–5</code>. Defaults to OS polarity: Gruvbox Medium Dark + Rosé Pine Dawn.</p>
+      <p class="ut-muted">Stores the imported XML in this browser. Charts can also use ANSI 6, 11 and 13. Defaults to OS polarity: Gruvbox Medium Dark + Rosé Pine Dawn.</p>
     </div>
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 2 · Reference</span>
@@ -30,7 +33,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 4 · Solver</span>
       <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">Perceptual Contrast</h2>
-      <p class="ut-muted">Uses OKLCH lightness (<code>L &lt; 0.74</code> → white ink) while enforcing WCAG 2.1 <code>&ge; 4.5:1</code> — avoiding the mid-tone blue black-text trap and keeping Warning truly yellow.</p>
+      <p class="ut-muted">Utsuri adjusts derived colors in OKLCH. Check custom palettes in the Accessibility Inspector below. Some backgrounds need to change to meet your contrast target.</p>
     </div>
   </section>
 
@@ -45,12 +48,21 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
       <span class="ut-badge" data-tone="accent">ColorPicker · Combobox · SegmentedControl</span>
     </div>
     <ThemeEditorBody client:load />
+    <details class="inspection inspection-directory">
+      <summary><strong>Inspect a live component</strong></summary>
+      <p>Open a preview to sample hover, press, selection and keyboard focus with your current palette.</p>
+      <div>{COMPONENT_DOCS.map(doc=><a href={sitePath(`/components/${doc.slug}/#inspect`)}>{doc.name}</a>)}</div>
+    </details>
+    <p class="ut-muted">
+      For solid token pairs in your app, import <code>inspectContrast</code> and <code>resolveTheme</code> from <code>utsuri/tokens</code>.
+      Call <code>inspectContrast(resolveTheme("gruvbox-dark"), "AAA")</code> and review each row with a suggestion.
+      Recheck shared tokens on every background before applying changes.
+    </p>
   </section>
 
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:12px;">
       <h2 class="ut-display" style="font-size:1.1rem;">Live 12-Step OKLCH Ramps</h2>
-      <span id="site-contrast" class="ut-mono ut-muted"></span>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div>
@@ -91,19 +103,19 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
               <td><strong>Canvas / Surface</strong></td>
               <td><code>--ut-canvas</code> / <code>--ut-surface</code></td>
               <td><code>--ut-text</code> / <code>--ut-text-muted</code></td>
-              <td>Guaranteed &ge; 4.5:1 on both canvas and surface</td>
+              <td>Check both surfaces in the Accessibility Inspector</td>
             </tr>
             <tr>
               <td><strong>Primary Action</strong></td>
               <td><code>--ut-accent</code></td>
               <td><code>--ut-on-accent</code></td>
-              <td>Defaults to <code>Ansi 4</code> (blue/teal); never collides with yellow warning</td>
+              <td>Uses <code>Ansi 4</code> from imported themes</td>
             </tr>
             <tr>
               <td><strong>Hyperlink</strong></td>
               <td>—</td>
               <td><code>--ut-link</code></td>
-              <td>Preserves <code>.itermcolors</code> <code>Link Color</code>, solved to &ge; 4.5:1 on canvas</td>
+              <td>Derived from Link Color. Check each link against its background.</td>
             </tr>
             <tr>
               <td><strong>Hover and keyboard highlight</strong></td>
@@ -115,7 +127,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
               <td><strong>Warning</strong></td>
               <td><code>--ut-warning</code> / <code>--ut-warning-soft</code></td>
               <td><code>--ut-on-warning</code></td>
-              <td>Stays true amber-yellow with dark ink (never crushed to mud-brown)</td>
+              <td>Keeps <code>Ansi 3</code> and chooses black or white text</td>
             </tr>
             <tr>
               <td><strong>Danger</strong></td>
@@ -136,7 +148,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
   </section>
 
   <script>
-    import type { ResolvedTheme } from "utsuri/tokens";
+    import { contrastInk, type ResolvedTheme } from "utsuri/tokens";
     import { getCurrentState, initThemeStore } from "../lib/themeStore";
 
     function renderRamp(el: HTMLElement | null, steps: ResolvedTheme["neutralRamp"]) {
@@ -144,7 +156,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
       el.innerHTML = steps
         .map(
           (s) =>
-            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:0.7rem;background:${s.hex};color:${s.L > 0.58 ? "#171714" : "#f5f5f5"}">${s.step}</div>`,
+            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:0.7rem;background:${s.hex};color:${contrastInk(s.rgb)}">${s.step}</div>`,
         )
         .join("");
     }
@@ -152,10 +164,6 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     function render(theme: ResolvedTheme) {
       renderRamp(document.getElementById("site-ramp"), theme.neutralRamp);
       renderRamp(document.getElementById("site-accent-ramp"), theme.accentRamp);
-      const readout = document.getElementById("site-contrast");
-      if (readout) {
-        readout.textContent = `text ${theme.contrast.textOnCanvas.toFixed(1)}:1 · link ${theme.contrast.linkOnCanvas.toFixed(1)}:1 · primary ${theme.contrast.onAccent.toFixed(1)}:1 · warning ${theme.contrast.onWarning.toFixed(1)}:1`;
-      }
     }
 
     initThemeStore();

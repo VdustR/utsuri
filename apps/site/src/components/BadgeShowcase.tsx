@@ -35,14 +35,10 @@ export function BadgeShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <Badge tone="accent">Tier 1 · Minimal</Badge>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Semantic Badges, Tags &amp; Avatars
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Semantic Badges, Tags &amp; Avatars</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             <code>Badge</code>, <code>Tag</code>, and <code>Avatar</code> primitives derived from OKLCH
             semantic tones.
           </p>
@@ -58,13 +54,9 @@ export function BadgeShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <Badge>Tier 2 · Avatar Stack</Badge>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Initials Avatars with Tooltip Context
-          </h3>
+          <h3 className="ut-display site-example-title">Initials Avatars with Tooltip Context</h3>
         </div>
 
         <div className="site-row" style={{ gap: 10, alignItems: "center" }}>
@@ -81,21 +73,17 @@ export function BadgeShowcase() {
               </Avatar>
             ))}
           </div>
-          <Tooltip content="4 active maintainers on main">
-            <span className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <Tooltip aria-label="+4 maintainers" content="4 active maintainers on main">
+            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               +4 maintainers
             </span>
           </Tooltip>
         </div>
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 480 }}>
         <div>
-          <Badge>Tier 3 · Interactive Tag Chips</Badge>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Add &amp; Dismiss Metadata Tags
-          </h3>
+          <h3 className="ut-display site-example-title">Add &amp; Dismiss Metadata Tags</h3>
         </div>
 
         <div className="site-row" style={{ flexWrap: "wrap", gap: 6 }}>
@@ -157,13 +145,9 @@ export function BadgeShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 520 }}>
         <div>
-          <Badge tone="accent">Tier 4 · Member Status List</Badge>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Avatar + Role Tag + Semantic Status Badge
-          </h3>
+          <h3 className="ut-display site-example-title">Avatar + Role Tag + Semantic Status Badge</h3>
         </div>
 
         <div
@@ -188,8 +172,8 @@ export function BadgeShowcase() {
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <Avatar>{m.initials}</Avatar>
                 <div>
-                  <strong style={{ fontSize: "0.9rem" }}>{m.name}</strong>
-                  <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+                  <strong style={{ fontSize: "var(--ut-type-body)" }}>{m.name}</strong>
+                  <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     {m.role}
                   </div>
                 </div>

@@ -20,16 +20,10 @@ export function SwitchShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Spring Thumb Toggle Switch
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Spring Thumb Toggle Switch</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Use <code>Switch</code> for binary settings that take effect immediately without a separate submit
             step.
           </p>
@@ -55,14 +49,12 @@ export function SwitchShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 & 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 460 }}>
         <div>
-          <span className="ut-badge">Tier 2 &amp; 3 · Dependent Sub-Controls</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Parent Switch Gating <code>Fieldset</code>
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Turning off <strong>Auto-Sync</strong> cascades <code>disabled</code> down to the child{" "}
             <code>Slider</code> and <code>Select</code> automatically.
           </p>
@@ -82,7 +74,7 @@ export function SwitchShowcase() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <strong className="ut-display">Auto-Sync Preferences</strong>
-              <p className="ut-muted" style={{ fontSize: "0.8rem" }}>
+              <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 Replicate theme changes across tabs
               </p>
             </div>
@@ -105,15 +97,9 @@ export function SwitchShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 460 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Notification Preferences Card
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Master Toggle + Granular Channels
-          </h3>
+          <h3 className="ut-display site-example-title">Master Toggle + Granular Channels</h3>
         </div>
 
         <div
@@ -134,7 +120,7 @@ export function SwitchShowcase() {
           <hr style={{ border: 0, borderTop: "1px solid var(--ut-border)", margin: 0 }} />
           <Fieldset disabled={!alertsMaster} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: "0.86rem" }}>WCAG Contrast Regression Warnings</span>
+              <span style={{ fontSize: "var(--ut-type-label)" }}>WCAG Contrast Regression Warnings</span>
               <Switch
                 checked={contrastAlert}
                 onCheckedChange={setContrastAlert}
@@ -142,7 +128,7 @@ export function SwitchShowcase() {
               />
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontSize: "0.86rem" }}>Bundle Size Budget Alerts</span>
+              <span style={{ fontSize: "var(--ut-type-label)" }}>Bundle Size Budget Alerts</span>
               <Switch checked={bundleAlert} onCheckedChange={setBundleAlert} aria-label="Bundle Alerts" />
             </div>
           </Fieldset>

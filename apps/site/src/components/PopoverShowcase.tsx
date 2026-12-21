@@ -26,16 +26,10 @@ export function PopoverShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Anchored Popover &amp; Non-Interactive Tooltip
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Anchored Popover &amp; Non-Interactive Tooltip</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Use <code>Popover</code> for rich interactive panels and <code>Tooltip</code> for brief
             keyboard/hover hints.
           </p>
@@ -51,14 +45,10 @@ export function PopoverShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Interactive Controls</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Quick Settings Popover (Switch + Slider)
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Quick Settings Popover (Switch + Slider)</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Keep secondary inspector controls tucked behind a lightweight trigger without opening a full modal
             dialog.
           </p>
@@ -76,7 +66,7 @@ export function PopoverShowcase() {
           >
             <div style={{ display: "flex", flexDirection: "column", gap: 12, margin: "8px 0" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.85rem" }}>Snap to 4px Grid</span>
+                <span style={{ fontSize: "var(--ut-type-label)" }}>Snap to 4px Grid</span>
                 <Switch checked={gridSnap} onCheckedChange={setGridSnap} aria-label="Snap to 4px Grid" />
               </div>
               <Slider
@@ -88,20 +78,16 @@ export function PopoverShowcase() {
               />
             </div>
           </Popover>
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             snap: {gridSnap ? "on" : "off"} · blur: {blurRadius}px
           </output>
         </div>
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 3 · Accessible Icon Hints</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Toolbar Actions Paired with Tooltips
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Toolbar Actions Paired with Tooltips</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Icon-only or compact actions expose keyboard shortcuts and intent on hover or focus without
             crowding the bar.
           </p>
@@ -122,16 +108,12 @@ export function PopoverShowcase() {
         </div>
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Filter Popover Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Nested <code>Select</code> + Checkboxes Inside Popover
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Demonstrates nested Portal controls inside a filter popover with live filter badge summary and
             inline confirmation.
           </p>
@@ -183,7 +165,7 @@ export function PopoverShowcase() {
               </div>
             </div>
           </Popover>
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             sort: {sortBy} · published: {String(onlyPublished)} · archived: {String(includeArchived)}
           </output>
         </div>

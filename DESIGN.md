@@ -50,6 +50,23 @@ The [base styles](packages/utsuri/src/css/base.css) and [component styles](packa
 
 The full stylesheet applies defaults to semantic HTML. The no-reset and Shadow DOM entries scope defaults to Utsuri components and content containers such as `.ut-prose` and `.ut-slide-frame`. Components own their line selection even when loaded without utilities. Dialog, drawer, and popover descriptions use `.ut-description` in React. A message (`.ut-msg-text` or `.ut-chat-bubble`) uses normal wrapping while `aria-busy="true"` and returns to `pretty` when the stream finishes. Only custom overrides need [utilities](packages/utsuri/src/css/utilities.css) such as `.ut-wrap-balance`, `.ut-wrap-pretty` or `.ut-wrap-auto` to the block that lays out the lines. Each wrapping utility permits emergency breaks inside long URLs and identifiers when wrapping is enabled. A color utility such as `.ut-muted` alone does not imply a text role.
 
+### Type roles for components
+
+[Carbon](https://carbondesignsystem.com/elements/typography/type-sets/) separates productive UI from expressive editorial content. [Radix Themes](https://www.radix-ui.com/themes/docs/theme/typography) evaluates size, leading and tracking together. Utsuri uses a small scale for repeated UI tasks. Keep the editorial display face for hierarchy and preserve each control's line box, including multiline labels and CJK fallback fonts.
+
+| Token | At the default 15px root | Choose it for |
+| --- | ---: | --- |
+| `--ut-type-caption` | 12px | Hints, errors, menu shortcuts and compact metadata |
+| `--ut-type-label` | 13px | Field labels, navigation, pagination and table cells |
+| `--ut-type-body` | 14px | Chat messages and tree rows |
+| `--ut-type-control` | 15px | Command input and popover headings |
+| `--ut-type-title` | 18px | Dialog titles and emphasized values |
+| `--ut-type-metric` | 23px | Primary numeric readouts |
+
+Prefer inherited text for controls that follow their host. When a distinct role is needed, reference the token directly. Keep compact metadata readable by shortening the label or allowing wrapping before reducing its size. The monospace utility scales with its parent but stops at the caption size. At the default root, two nested 84% reductions would otherwise turn a 13px label into 9.17px text.
+
+The catalog checks the computed size of rendered HTML text in every live demo in both desktop themes and at mobile width. The 0.8rem floor is a product decision. SVG chart labels use a separate coordinate system. Prose and slide canvases retain their own reading sizes. Review a role change with long labels, numeric readouts, keyboard focus and fallback fonts. Check line breaks, adjacent icon centers and clipping before replacing a visual reference.
+
 ## 3. Spatial Grid & Automatic Concentric Radii
 
 - **4px base grid**: `4, 8, 12, 16, 24, 32, 48px` (`--ut-space-1` .. `--ut-space-7`).
@@ -113,8 +130,24 @@ An unknown paragraph, user-generated error, additional record or larger font may
 
 ## 4. Elevation, Dark Mode Light Hierarchy, Blur & Z-Index
 
-- **Light Mode**: Communicates depth with crisp multi-layer low-opacity drop shadows (`--ut-shadow-sm/md/lg`) + hairline perimeter borders (`--ut-border`).
-- **Dark Mode**: Replaces muddy black drop shadows with **OKLCH tonal surface steps** (`--ut-canvas` → `--ut-surface` → `--ut-surface-raised`), a **1px top-edge specular rim** (`inset 0 1px 0 rgba(255, 255, 255, 0.06–0.12)`), and crisp hairline borders (Material Design 3 + Apple HIG). Hover and selection surfaces (`--ut-surface-hover`, `--ut-surface-selected`) are **100% opaque** OKLCH mixes so sticky table columns never leak underneath.
+### Surface roles
+
+Give each panel one visible edge. A real border survives forced colors. The shadow adds depth and the keyboard outline communicates focus. Keep these three decisions independent. A nested menu can sit above a dialog while casting a smaller shadow than its parent.
+
+| Role | Surface | Depth | Examples |
+| --- | --- | --- | --- |
+| Recessed | `--ut-surface-sunken` | None | Tracks, wells, grouped backgrounds |
+| Resting | `--ut-surface` | None | Cards and static sections |
+| Hint | `--ut-surface-raised` | `--ut-shadow-sm` | Tooltip, message actions |
+| Anchored or transient | `--ut-surface-raised` | `--ut-shadow-md` | Select, menu, popover, toast |
+| Modal | `--ut-surface-raised` | `--ut-shadow-lg` | Dialog, drawer, command palette |
+
+Light themes use soft contact and cast shadows. Dark themes add a narrow inset highlight and reserve cast shadows for larger elevations. Two roles may share a color at a palette limit. Keep the border visible even there. Drawers only need a border at the exposed edge. Avoid adding a second perimeter with shadow spread.
+
+Keep reading panels and sticky cells opaque. The backdrop behind a modal may blur the page. Reduced transparency and forced colors use a solid backdrop for native and portal dialogs. The same fallback applies inside a shadow root.
+
+Use the interactive study at `/foundations#surfaces` to compare a card on different backgrounds. Open the nested list, apply a choice, then cancel a second choice. Review the exposed edge, keyboard focus and placement under both themes.
+
 - **Radix-Style Stacking & Z-Index (No-Arms-Race Model)**:
   - **Root Isolation**: Components with local layers (`.ut-card`, `.ut-btn-group`, `.ut-table`) use `isolation: isolate` so internal `z-index: 1..4` never escapes.
   - **Portals**: Base UI renders overlays through portals. A container-scoped dialog keeps its portal within the preview frame.
@@ -145,10 +178,15 @@ Review every interactive control and its delegated targets. Check server output,
 
 Run the state contract, availability and token tests, the browser CSS audit and the embedded interaction checks through `bun run verify`. They reject blanket dimming, activation cues on locked controls, collapsed semantic colors, lost values and geometry changes. Compare the locked and unlocked controls in the Button composition example.
 
+### System colors
+
+In [forced colors](https://www.w3.org/TR/css-color-adjust-1/#forced-colors-properties), let the browser adapt control colors. Use Highlight and HighlightText together for selection. Where the control supplies both system colors, prevent the browser from drawing a text backplate over the selected background. Check the painted label as well as computed colors. Keep focus separate from selection and use GrayText for disabled marks. Give empty loading placeholders an inset dashed outline. The catalog compares rendered state colors to the browser’s system palette in both polarities.
+
 ## 5. Color System (`.itermcolors` → OKLCH)
 
-- Accepts any `.itermcolors` plist XML (import & export) or 16 built-in presets across 9 curated dual-polarity pairs (defaults to `device`: `Gruvbox Medium Dark` + `Rosé Pine Dawn`).
+- Import a flat XML `.itermcolors` palette with Background Color and Foreground Color, or use one of 16 presets across 9 pairs. Device mode defaults to Gruvbox Medium Dark and Rosé Pine Dawn. The editor stores the source XML locally. Export preserves untouched entries, including cursor, selection, and bright ANSI colors. Edited entries use sRGB. The preview treats RGB values as opaque sRGB without converting other color spaces.
 - Derives 12-step OKLCH neutral (`--ut-n-1..12`) and accent (`--ut-a-1..12`) ramps plus semantic tokens.
+- **First paint.** Ship the complete default palette in CSS for dark, explicit light and system light. Compare each emitted token with the [theme solver](packages/utsuri/src/tokens/theme.ts), including foregrounds and shadows. Measure solid fills with their serialized foregrounds. Move hover lightness away from the foreground and verify the rendered pair at 4.5:1 in every preset.
 - **Interaction colors**. Use the original iTerm `Link Color` for `--ut-illumination`. Missing values fall back to ANSI 4. The text link token `--ut-link` is corrected separately for text contrast. Test serialized body, muted, subtle, link, error and success text at 4.5:1 across canvas, surface, raised and sunken backgrounds. Derive `--ut-focus` from the contrast-corrected `--ut-link`. Reserve raw illumination for optical feedback. Some palettes use the same swatch for both roles. Check Gruvbox Dark to see the distinction.
   - **Transient feedback**. Use `--ut-highlight` for translucent menu, command, select and navigation rows. Use opaque `--ut-surface-hover` for tables, message rows and standalone controls. Tint pinned cells with the current row color, including striped, hovered and selected rows. Light threads, seams, pointer spotlights, glides and interactive WebGL refraction and waves share the illumination hue.
   - **Readability**. Use `--ut-highlight-text` for highlighted labels and `--ut-illumination-edge` for the leading rail. Test text at 4.5:1 and the rail at 3:1 after the spotlight, glide and row tint overlap. Recheck the theme solver when changing layer opacity.
@@ -159,7 +197,8 @@ Run the state contract, availability and token tests, the browser CSS audit and 
   - For a shared input surface, frame the entire field including adornments. Suppress the inner outline only when the owner shows focus. Independently operable buttons retain their own indicators. Keep invalid borders red. Skip disabled native controls and preserve visible focus on reachable `aria-disabled` controls.
   - In forced colors, use system indicators and distinguish focus from selection. Keep the indicator visible with reduced motion, without WebGL and without the global reset.
   - Before release, use Tab and Shift+Tab through fields and triggers, arrow through open lists and dates, then press Escape in overlays. Verify focus returns to the trigger. Check both default themes, scrolled edges, sticky headers and narrow layouts for clipping, double rings and movement. Use Gruvbox Medium Dark to distinguish focus from selection.
-- **Perceptual Solid-Fill Solver (`solveSolidFill`)**: Chooses white vs. dark ink by perceptual OKLCH lightness (`L < 0.74` → white ink; `L >= 0.74` → dark ink) while guaranteeing WCAG 2.1 `>= 4.5:1` on `accent`, `success`, `warning`, `danger`, and `info`. Warning retains a true amber-yellow fill with dark ink instead of darkening yellow to brown.
+- **Solid fills.** Keep the source color for `accent`, `success`, `warning`, `danger`, and `info`. Choose the higher contrast of black and white after rounding the fill to CSS hex. Check the Theme fidelity section of Accessibility Inspector for differences between swatches and rendered tokens. AA and AAA targets change the report only.
+- **Sparse and monochrome palettes.** Missing ANSI 1–4 colors fall back to the foreground. ANSI 5 defaults to the accent. Use ANSI 6, 11, and 13 for chart extensions when available. Never inject saturation to differentiate gray series. Use labels and data tables when colors coincide.
 - **Zero-FOUC Dual-Polarity Hydration**: `tokens.css` defines explicit `:root[data-ut-polarity="light"]` / `:host([data-ut-polarity="light"])` alongside `@media (prefers-color-scheme: light)` and `color-scheme: dark | light` so overriding OS polarity never flashes. `cacheThemeVars()` persists resolved `--ut-*` snapshots per polarity in `localStorage`, and `<head>` `preferencesScript()` synchronously restores polarity, `colorScheme`, and cached `.itermcolors` variables before first paint. Cross-document navigation uses reduced-motion-safe `@view-transition { navigation: auto; }`.
 - **`.itermcolors`-Reactive Syntax Highlighting (Shiki)**: Unified SSG + CSR highlighting via Shiki's zero-WASM JavaScript RegExp engine (`createJavaScriptRegexEngine()`) and `createCssVariablesTheme()`, mapped directly to `--shiki-token-*` OKLCH variables so code blocks re-theme instantaneously with every `.itermcolors` preset.
 
@@ -235,6 +274,12 @@ Utsuri's transition architecture is grounded in HCI and perceptual psychology re
 | **Modal / Portal** | Dialog, Drawer, Command Palette | Enter or settle token | Glide or exit token | Preserve focus and allow reversal. |
 | **Reorder and navigation** | Toast and upload queues, menu highlight, theme | 220 ms displacement, 170 ms glide, 360 ms theme | Interrupt at current position | Use local translation for keyed rows and View Transitions for the theme. |
 
+### Motion review
+
+Progress and Meter translate a full-width fill inside the track. Base UI supplies the percentage for both components. The fill starts at inline start, including when the writing direction changes. Switch stretches the thumb toward the opposite end on press without resizing its layout box. Skeleton moves a single highlight inside its bounds and stays still under reduced motion or forced colors.
+
+The catalog checks transitions on demo elements and their generated content. Name the properties, start without a delay and finish within 260ms. Rolling digits have 420ms to settle. Only loading highlights, live indicators and carets may loop. Reduced motion stops these loops and removes visible transitions. Test a reversal before the first transition finishes and check the final position against the accessible value.
+
 ## 7. Resilience, Shadow DOM & Accessibility
 
 - **Optional Reset & Host Coexistence**: `utsuri/styles.css` (full) and `utsuri/no-reset.css` (host-safe for Tailwind / legacy apps). Base element rules use zero-specificity `:where(...)`; components carry self-sufficient `box-sizing: border-box` and `font: inherit`.
@@ -276,6 +321,22 @@ Utsuri's transition architecture is grounded in HCI and perceptual psychology re
 ## 8. Catalog and component ownership
 
 The [catalog](apps/site/src/data/components.ts) owns component names, categories and routes. Search, navigation and browser audits consume the same entries. Keep changing catalog totals out of landing page copy and search titles.
+
+Lead with the component name and when to use it. Place optical behavior beside the preview title. Give each example one descriptive heading using `site-example-title`. Reserve badges for information within the example, such as a live status. Use [CatalogTrail](apps/site/src/components/CatalogTrail.astro) for category and detail pages so navigation inherits the same wrapping, focus and touch behavior as the public breadcrumb.
+
+### Quality review
+
+Review the smallest usable example in a real workflow. Record the failed interaction, its owner, and the check that prevents a repeat. A passing screenshot covers the captured state only.
+
+| Review | Acceptance | Evidence |
+| --- | --- | --- |
+| First paint | Visible labels name controls and indicators before JavaScript runs. Hydration preserves the names and values. | [Static Pages checks](apps/browser-tests/pages.mjs) and the [catalog accessibility tree](scripts/verify-site.ts) |
+| Color and input | Test the final foreground and fill at rest and on hover. Check focus and activation with a keyboard and a coarse pointer. | [Token tests](packages/utsuri/test/tokens.test.ts), [browser colors](apps/browser-tests/verify-colors.mjs) and [hit testing](scripts/verify-targets.ts) |
+| Composition | Keep separators with their destinations, avoid horizontal page scrolling at 320px and preserve full labels when text expands. Test both reading directions. | [Content stress tests](scripts/verify-content.ts) and [direction checks](scripts/verify-direction.ts) |
+| Motion and recovery | Keep focus, dimensions and user input stable during interrupted transitions, delayed responses, cancellation and retry. Check reduced motion. | [Lifecycle](scripts/verify-lifecycle.ts), [motion](scripts/verify-motion.ts) and [recovery](scripts/verify-recovery.ts) |
+| Adoption | Build a clean application from the archive. Verify server rendering, hydration, keyboard input, Shadow DOM isolation and the CSS fallback. | [Archive smoke test](scripts/pack.mjs), [embedded fixtures](apps/browser-tests/verify-embedded.mjs) and an independent consumer review |
+
+When a visual reference changes, compare the same viewport, fonts, theme and device scale. Inspect the target bounds and repeat at the same pixel origin to separate component changes from changes to the surrounding layout. Keep the original tolerance and review each changed image.
 
 Use the [Base UI component index](https://base-ui.com/react/overview/quick-start) as a functional reference. The installed package's component documents define the versioned coverage check. Utsuri provides styled React APIs and does not promise every upstream part or prop. Use `DropdownMenu` for Menu, `Divider` for Separator and `ToastViewport` for unsolicited external notifications. The editable text of `Autocomplete` may be a custom value. `Select` uses Base UI Select. `Combobox` uses Base UI Combobox and commits a listed value. `Form` supplies native submission and field validation. `useForm` provides TanStack form state.
 

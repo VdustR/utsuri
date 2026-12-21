@@ -128,7 +128,7 @@ export function TagInput({
   addLabel ??= text("add");
   undoPasteLabel ??= text("undoPaste");
   undoLabel ??= text("undoRemoval");
-  duplicateMessage ??= text("duplicate");
+  if (!duplicateMessage?.trim()) duplicateMessage = text("duplicate");
   removeLabel ??= (tag) => text("removeTag", tag);
   const inactive = useDisabled(disabled);
   const [local, setLocal] = useState(() => uniqueTags(defaultValue));
@@ -141,7 +141,7 @@ export function TagInput({
     if (edit && !canUndo) setEdit(undefined);
   }, [edit, canUndo]);
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState("");
+  const [duplicate, setDuplicate] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const errorId = useId();
   const root = useFormReset(() => {
@@ -149,11 +149,11 @@ export function TagInput({
     composing.current = false;
     setLocal(uniqueTags(defaultValue));
     setDraft("");
-    setError("");
+    setDuplicate(false);
   });
   const update = (next: string[]) => {
     if (value === undefined) setLocal(next);
-    setError("");
+    setDuplicate(false);
     input.current?.focus();
     onValueChange?.(next);
   };
@@ -161,7 +161,7 @@ export function TagInput({
     const tag = draft.trim().normalize();
     if (!tag || inactive) return;
     if (tags.includes(tag)) {
-      setError(duplicateMessage);
+      setDuplicate(true);
       input.current?.select();
       return;
     }
@@ -201,11 +201,11 @@ export function TagInput({
           ref={input}
           disabled={inactive}
           value={draft}
-          aria-invalid={!!error || undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-invalid={duplicate || undefined}
+          aria-describedby={duplicate ? errorId : undefined}
           onChange={(event) => {
             setDraft(event.currentTarget.value);
-            setError("");
+            setDuplicate(false);
           }}
           enterKeyHint="done"
           onCompositionStart={() => {
@@ -229,7 +229,7 @@ export function TagInput({
             event.preventDefault();
             const after = uniqueTags([...tags, ...parts]);
             if (after.length === tags.length) {
-              setError(duplicateMessage);
+              setDuplicate(true);
               return;
             }
             setEdit({ before: tags, after, paste: true });
@@ -255,9 +255,9 @@ export function TagInput({
         </BaseButton>
       </div>
       <Swap className="ut-field-error" reserve={[duplicateMessage]}>
-        {error && (
+        {duplicate && (
           <span role="alert" id={errorId}>
-            {error}
+            {duplicateMessage}
           </span>
         )}
       </Swap>
@@ -305,18 +305,19 @@ export function FilePicker({
   const { text, locale } = useI18n();
   browseLabel ??= text("browse");
   clearLabel ??= text("clear");
-  sizeError ??= text("sizeError");
-  multipleError ??= text("multipleError");
+  if (!sizeError?.trim()) sizeError = text("sizeError");
+  if (!multipleError?.trim()) multipleError = text("multipleError");
   const inactive = useDisabled(disabled);
   const picker = useRef<HTMLInputElement>(null);
   const browse = useRef<HTMLButtonElement>(null);
   const [dragging, setDragging] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  const [error, setError] = useState("");
+  const [issue, setIssue] = useState<"multiple" | "size">();
+  const error = issue === "multiple" ? multipleError : issue === "size" ? sizeError : undefined;
   const status = useId();
   const root = useFormReset(() => {
     setFiles([]);
-    setError("");
+    setIssue(undefined);
     onFilesChange?.([]);
   });
   useImperativeHandle(batchRef, () => ({
@@ -329,16 +330,16 @@ export function FilePicker({
     const input = picker.current;
     if (!input || inactive) return;
     const next = Array.from(list ?? []);
-    const issue =
+    const rejection =
       !multiple && next.length > 1
-        ? multipleError
+        ? "multiple"
         : maxBytes !== undefined && next.some((file) => file.size > maxBytes)
-          ? sizeError
-          : "";
-    if (onBatch || issue || !list) input.value = "";
+          ? "size"
+          : undefined;
+    if (onBatch || rejection || !list) input.value = "";
     else if (list instanceof FileList && list !== input.files) input.files = list;
-    const accepted = issue ? [] : next;
-    setError(issue);
+    const accepted = rejection ? [] : next;
+    setIssue(rejection);
     if (onBatch) {
       if (accepted.length) onBatch(accepted);
       return;

@@ -1,3 +1,4 @@
+import { contrastInk } from "./contrast.js";
 import { PRESETS, THEME_PAIRS, type Polarity, type PresetId, type ThemeSource } from "./iterm.js";
 import {
   buildRamp,
@@ -36,48 +37,16 @@ export interface ResolvedTheme {
   };
 }
 
-/**
- * Solves a solid button/badge fill + foreground pair using perceptual OKLCH
- * lightness (avoiding WCAG 2.1's mid-tone blue/red black-text trap) while
- * still guaranteeing WCAG 2.1 >= minRatio.
- */
-function solveSolidFill(sourceRgb: RgbTuple, options: { preferDarkInk?: boolean; minRatio?: number } = {}) {
-  const minRatio = options.minRatio ?? 4.5;
-  const whiteInk: RgbTuple = [1, 1, 1];
-  const darkInk: RgbTuple = [0.09, 0.09, 0.08];
-  const base = rgbToOklch(sourceRgb);
-  const useDarkInk = options.preferDarkInk ?? base.L >= 0.74;
-  const ink = useDarkInk ? darkInk : whiteInk;
-
-  let L = base.L;
-  let C = base.C;
-  const H = base.H;
-
-  if (useDarkInk && L < 0.78) {
-    // Keep bright yellows genuinely yellow instead of muddy ochre
-    L = 0.8;
-  }
-
-  const stepDir = useDarkInk ? 0.015 : -0.015;
-  for (let i = 0; i < 45; i++) {
-    const rgb = oklchToRgb({ L, C, H });
-    const ratio = contrastRatio(ink, rgb);
-    if (ratio >= minRatio) {
-      return { L, C, H, rgb, hex: rgbToHex(rgb), onRgb: ink, onHex: rgbToHex(ink), ratio };
-    }
-    L = Math.max(0.18, Math.min(0.92, L + stepDir));
-  }
-  const rgb = oklchToRgb({ L, C, H });
-  return {
-    L,
-    C,
-    H,
-    rgb,
-    hex: rgbToHex(rgb),
-    onRgb: ink,
-    onHex: rgbToHex(ink),
-    ratio: contrastRatio(ink, rgb),
-  };
+function solveSolidFill(sourceRgb: RgbTuple) {
+  const hex = rgbToHex(sourceRgb);
+  const rgb = hexToRgb(hex)!;
+  const onHex = contrastInk(rgb);
+  const ink = hexToRgb(onHex)!;
+  const ratio = contrastRatio(ink, rgb);
+  const base = rgbToOklch(rgb);
+  const L = Math.max(0, Math.min(1, base.L + (onHex === "#000000" ? 0.055 : -0.055)));
+  const hover = rgbToHex(oklchToRgb({ ...base, L }));
+  return { rgb, hex, onHex, ratio, hover: contrastRatio(ink, hexToRgb(hover)!) >= 4.5 ? hover : hex };
 }
 
 export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme {
@@ -122,11 +91,6 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
   );
 
   const accentSolid = solveSolidFill(accent);
-  const accentHoverRgb = oklchToRgb({
-    L: Math.max(0.14, Math.min(0.94, accentSolid.L + (isDark ? 0.055 : -0.055))),
-    C: accentSolid.C,
-    H: accentSolid.H,
-  });
   const highlightBase = isDark ? surfaceRaisedRgb : surfaceRgb;
   // The pointer spotlight, glide and row tint can overlap at 8% each.
   const coverage = 1 - 0.92 ** 3;
@@ -141,18 +105,20 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
   const dangerText = ensureContrast(rgbToOklch(red), highlightBase, 5.5);
   const linkChecked = ensureContrast(rgbToOklch(link), textBackdrop, 4.6);
 
-  // Warning stays genuinely yellow/amber with dark ink (never crushed to mud-brown)
-  const warningSolid = solveSolidFill(yellow, { preferDarkInk: true });
-  // Danger stays crisp red with white ink
-  const dangerSolid = solveSolidFill(red, { preferDarkInk: false });
+  const warningSolid = solveSolidFill(yellow);
+  const dangerSolid = solveSolidFill(red);
   const successSolid = solveSolidFill(green);
   const infoSolid = solveSolidFill(blue);
 
   // Derive 8-color chart palette from .itermcolors ANSI swatches in OKLCH (WCAG 1.4.11 >= 3.2:1 on canvas)
   const ensureChart = (baseRgb: RgbTuple, hueShift = 0) => {
     const o = rgbToOklch(baseRgb);
-    const shifted = { L: o.L, C: Math.max(0.06, o.C), H: (o.H + hueShift + 360) % 360 };
+    const shifted = { L: o.L, C: o.C, H: (o.H + hueShift + 360) % 360 };
     return ensureContrast(shifted, background, 3.2).hex;
+  };
+  const series = (slot: number, fallback: RgbTuple, shift: number) => {
+    const color = source.iterm?.colors[`Ansi ${slot} Color`];
+    return color ? ensureChart(color) : ensureChart(fallback, shift);
   };
   const chartColors = [
     ensureChart(accent, 0), // 1: Primary Accent (Blue/Teal)
@@ -160,9 +126,9 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
     ensureChart(yellow, 0), // 3: Yellow/Amber
     ensureChart(purple, 0), // 4: Purple/Magenta (ANSI 5)
     ensureChart(red, 0), // 5: Red/Coral
-    ensureChart(blue, -28), // 6: Cyan/Aqua extension
-    ensureChart(yellow, -34), // 7: Warm Orange extension
-    ensureChart(purple, -32), // 8: Indigo/Violet extension
+    series(6, blue, -28),
+    series(11, yellow, -34),
+    series(13, purple, -32),
   ];
 
   const cssVars: Record<string, string> = {};
@@ -214,7 +180,7 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
     "--ut-focus": linkChecked.hex,
     "--ut-success-text": ensureContrast(rgbToOklch(green), textBackdrop, 4.6).hex,
     "--ut-accent": accentSolid.hex,
-    "--ut-accent-hover": rgbToHex(accentHoverRgb),
+    "--ut-accent-hover": accentSolid.hover,
     "--ut-accent-soft": rgbToRgbaString(accentSolid.rgb, isDark ? 0.16 : 0.12),
     "--ut-on-accent": accentSolid.onHex,
     "--ut-link": linkChecked.hex,
@@ -225,9 +191,11 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
     "--ut-success": successSolid.hex,
     "--ut-success-soft": rgbToRgbaString(successSolid.rgb, 0.15),
     "--ut-on-success": successSolid.onHex,
+    "--ut-warning-hover": warningSolid.hover,
     "--ut-warning": warningSolid.hex,
     "--ut-warning-soft": rgbToRgbaString(warningSolid.rgb, isDark ? 0.15 : 0.2),
     "--ut-on-warning": warningSolid.onHex,
+    "--ut-danger-hover": dangerSolid.hover,
     "--ut-danger": dangerSolid.hex,
     "--ut-danger-soft": rgbToRgbaString(dangerSolid.rgb, 0.15),
     "--ut-on-danger": dangerSolid.onHex,
@@ -252,14 +220,14 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
       ? "inset 0 1px 3px rgba(0, 0, 0, 0.25)"
       : "inset 0 1px 2px rgba(30, 32, 48, 0.16)",
     "--ut-shadow-sm": isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 0 0 1px var(--ut-border)"
-      : "0 1px 2px rgba(30, 32, 48, 0.09), 0 5px 12px -6px rgba(30, 32, 48, 0.16), 0 0 0 1px var(--ut-border)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.09)"
+      : "0 1px 2px rgba(30, 32, 48, 0.09), 0 5px 12px -6px rgba(30, 32, 48, 0.16)",
     "--ut-shadow-md": isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 0 0 1px var(--ut-border-strong), 0 8px 20px -6px rgba(0, 0, 0, 0.28)"
-      : "0 2px 4px -1px rgba(30, 32, 48, 0.12), 0 12px 28px -8px rgba(30, 32, 48, 0.20), 0 0 0 1px var(--ut-border)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 8px 20px -6px rgba(0, 0, 0, 0.28)"
+      : "0 2px 4px -1px rgba(30, 32, 48, 0.12), 0 12px 28px -8px rgba(30, 32, 48, 0.20)",
     "--ut-shadow-lg": isDark
-      ? "inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 1px var(--ut-border-strong), 0 16px 40px -12px rgba(0, 0, 0, 0.38)"
-      : "0 4px 8px -3px rgba(30, 32, 48, 0.14), 0 24px 64px -16px rgba(30, 32, 48, 0.25), 0 0 0 1px var(--ut-border-strong)",
+      ? "inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 40px -12px rgba(0, 0, 0, 0.38)"
+      : "0 4px 8px -3px rgba(30, 32, 48, 0.14), 0 24px 64px -16px rgba(30, 32, 48, 0.25)",
   });
 
   return {

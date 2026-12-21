@@ -4,7 +4,7 @@
 
 Utsuri is in beta. Use the workspace or a local archive during this preview. Registry publishing is deferred.
 
-Use React 19 and React DOM 19. Import the stylesheet once in the app shell.
+Use React 19 and React DOM 19. For server rendering, use Node.js 22 or newer. Import the stylesheet once in the app shell.
 
 ```tsx
 import "utsuri/styles.css";
@@ -17,7 +17,7 @@ export function Actions() {
 
 Use `utsuri/no-reset.css` instead when the host owns global styles. All components come from the package root. The optional subpaths provide palette generation (`/tokens`), optics setup (`/optics`), and Shadow DOM stylesheet adoption (`/shadow`).
 
-See [design](DESIGN.md) and [styling and rendering](STYLING.md).
+See [design](DESIGN.md), [styling and rendering](STYLING.md), and [accessibility assurance](docs/accessibility.md).
 
 ## Development
 

@@ -1,3 +1,4 @@
+import { verifyFills } from "./verify-fills.mjs";
 import assert from "node:assert/strict";
 
 export async function verifyDefaults(page, base) {
@@ -83,5 +84,6 @@ export async function verifyDefaults(page, base) {
   assert.equal(await result.innerText(), "2");
   await button("Next page").click();
   assert.equal(await result.innerText(), "3");
+  await verifyFills(page);
   console.log("PASS [defaults] form entries, reset, cancellation, dynamic options, overlays and pagination");
 }

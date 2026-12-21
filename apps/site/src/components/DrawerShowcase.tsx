@@ -44,16 +44,10 @@ export function DrawerShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Right-Edge Inspector Drawer
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Right-Edge Inspector Drawer</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Default <code>side=&quot;right&quot;</code> modal sheet with scroll lock, asymmetric slide timing,
             and <code>Escape</code> focus restoration.
           </p>
@@ -72,11 +66,15 @@ export function DrawerShowcase() {
                   All text pairs solve for WCAG &ge; 4.5:1 across light and dark polarities.
                 </span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem" }}>
+              <div
+                style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--ut-type-label)" }}
+              >
                 <span className="ut-muted">Optics Engine</span>
                 <span className="ut-mono">WebGL2 · 0-FPS idle</span>
               </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem" }}>
+              <div
+                style={{ display: "flex", justifyContent: "space-between", fontSize: "var(--ut-type-label)" }}
+              >
                 <span className="ut-muted">Stacking Layer</span>
                 <span className="ut-mono">--ut-z-modal (300)</span>
               </div>
@@ -85,14 +83,10 @@ export function DrawerShowcase() {
         </div>
       </section>
 
-      {/* Tier 2 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 2 · Edge Placement</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Left, Right, and Bottom Sheets
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Left, Right, and Bottom Sheets</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             One component adapts to mobile navigation (<code>left</code>), desktop inspectors (
             <code>right</code>), and touch action sheets (<code>bottom</code>).
           </p>
@@ -138,7 +132,7 @@ export function DrawerShowcase() {
             title="Detail Inspector"
             description="Anchored to the trailing edge for contextual editing."
           >
-            <p className="ut-muted" style={{ fontSize: "0.85rem", marginTop: 8 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", marginTop: 8 }}>
               Use right-edge drawers when the user needs to preserve their scroll position in a data table or
               canvas behind the sheet.
             </p>
@@ -168,14 +162,12 @@ export function DrawerShowcase() {
         {destination.feedback}
       </section>
 
-      {/* Tier 3 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge">Tier 3 · Scrollable Form + Context Lock</span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Editor Drawer with Cascading <code>Fieldset</code>
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Combines a scrollable form body, read-only permission lock via <code>Fieldset</code>, and footer
             save actions.
           </p>
@@ -206,7 +198,7 @@ export function DrawerShowcase() {
                   background: "var(--ut-surface-sunken)",
                 }}
               >
-                <span style={{ fontSize: "0.84rem" }}>Read-Only Lock</span>
+                <span style={{ fontSize: "var(--ut-type-label)" }}>Read-Only Lock</span>
                 <Switch checked={locked} onCheckedChange={setLocked} aria-label="Toggle Read-Only Lock" />
               </div>
 
@@ -231,7 +223,7 @@ export function DrawerShowcase() {
                 />
 
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.85rem" }}>Zero-FOUC SSR Script</span>
+                  <span style={{ fontSize: "var(--ut-type-label)" }}>Zero-FOUC SSR Script</span>
                   <Switch defaultChecked aria-label="Zero-FOUC SSR Script" />
                 </div>
 
@@ -256,16 +248,10 @@ export function DrawerShowcase() {
         {service.feedback}
       </section>
 
-      {/* Tier 4 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 4 · Layered Composition
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Drawer + Portal Popovers + Nested Dialog
-          </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <h3 className="ut-display site-example-title">Drawer + Portal Popovers + Nested Dialog</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Demonstrates full multi-layer stacking: a Drawer hosting <code>Select</code>,{" "}
             <code>ColorPicker</code>, and a destructive <code>AlertDialog</code> confirmation.
           </p>
@@ -325,23 +311,19 @@ export function DrawerShowcase() {
               </div>
             </div>
           </Drawer>
-          <output className="ut-mono ut-muted" style={{ fontSize: "0.8rem" }}>
+          <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             {targetEnv} · {themeAccent}
           </output>
         </div>
         {deployment.feedback}
       </section>
 
-      {/* Tier 5 */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 5 · Container-Scoped Overlay
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Bounded App-Frame Drawer (<code>scope="container"</code>)
           </h3>
-          <p className="ut-muted" style={{ fontSize: "0.85rem" }}>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Confines the backdrop and sliding drawer strictly inside <code>.ut-app-frame</code> using{" "}
             <code>modal="trap-focus"</code> and inline positioning so outer page chrome remains unobstructed.
           </p>
@@ -360,8 +342,8 @@ export function DrawerShowcase() {
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <div>
-              <strong style={{ fontSize: "0.92rem" }}>Embedded Preview Workspace</strong>
-              <p className="ut-muted" style={{ fontSize: "0.8rem", margin: "2px 0 0" }}>
+              <strong style={{ fontSize: "var(--ut-type-body)" }}>Embedded Preview Workspace</strong>
+              <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: "2px 0 0" }}>
                 Opening the drawer below stays clipped within this rounded frame.
               </p>
             </div>
@@ -403,7 +385,7 @@ export function DrawerShowcase() {
               </nav>
             </Drawer>
           </div>
-          <p className="ut-mono ut-muted" style={{ fontSize: "0.74rem", margin: 0 }}>
+          <p className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: 0 }}>
             scope="container" · position: absolute · modal="trap-focus"
           </p>
         </div>

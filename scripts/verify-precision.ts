@@ -8,6 +8,24 @@ export async function auditOpticalGeometry(page: Page) {
     let icons = 0;
     let frames = 0;
     const number = parseFloat;
+    const floor = number(getComputedStyle(document.documentElement).fontSize) * 0.8;
+    const demo = document.querySelector('astro-island[component-export="ComponentLiveDemo"]');
+    const ink = document.createElement("span");
+    ink.style.cssText = "position:absolute;color:var(--ut-text-subtle)";
+    for (const el of demo?.querySelectorAll("*") ?? []) {
+      if (!(el instanceof HTMLElement) || el.offsetHeight <= 2 || el.offsetWidth <= 2) continue;
+      if (el.matches("input[placeholder], textarea[placeholder]")) {
+        el.after(ink);
+        const placeholder = getComputedStyle(el, "::placeholder");
+        if (placeholder.color !== getComputedStyle(ink).color || placeholder.opacity !== "1")
+          failures.add("Unexpected placeholder color or opacity on " + el.className);
+        ink.remove();
+      }
+      if (![...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+        continue;
+      const size = number(getComputedStyle(el).fontSize);
+      if (size + 0.01 < floor) failures.add(`Small text on ${el.localName}.${el.className} at ${size}px`);
+    }
     for (const glyph of document.querySelectorAll<SVGSVGElement>("svg.ut-icon")) {
       const style = getComputedStyle(glyph);
       const box = glyph.getBoundingClientRect();

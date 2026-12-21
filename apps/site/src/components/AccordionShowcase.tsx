@@ -8,15 +8,9 @@ export function AccordionShowcase() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-      {/* Tier 1: Minimal Single-Open */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 1 · Minimal
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
-            Single-Open Disclosure Accordion
-          </h3>
+          <h3 className="ut-display site-example-title">Single-Open Disclosure Accordion</h3>
         </div>
         <Accordion
           aria-label="Architecture FAQ"
@@ -37,13 +31,9 @@ export function AccordionShowcase() {
         />
       </section>
 
-      {/* Tier 2: Multi-Open, Flush Variant & Disabled Item */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Tier 2 · Flush Variant, Multiple &amp; Disabled
-          </span>
-          <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+          <h3 className="ut-display site-example-title">
             Borderless Editorial FAQ + Multi-Expand + Disabled Item
           </h3>
         </div>
@@ -76,14 +66,10 @@ export function AccordionShowcase() {
         />
       </section>
 
-      {/* Tier 3 & 4: Controlled Inspector Accordion with Nested Controls */}
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div className="site-row" style={{ justifyContent: "space-between" }}>
           <div>
-            <span className="ut-badge" data-tone="accent">
-              Tier 3 &amp; 4 · Controlled &amp; Nested Controls
-            </span>
-            <h3 className="ut-display" style={{ fontSize: "1.05rem", marginTop: 6 }}>
+            <h3 className="ut-display site-example-title">
               Inspector Panel with Expand All / Collapse All + Live Switch, Slider &amp; OKLCH ColorPicker
             </h3>
           </div>

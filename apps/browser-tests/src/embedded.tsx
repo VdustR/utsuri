@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import {
   Button,
@@ -14,7 +14,10 @@ import {
   AlertDialog,
   Calendar,
   CopyButton,
+  Dialog,
   DropdownMenu,
+  FileDropZone,
+  TagInput,
   Localization,
   Popover,
   TreeView,
@@ -79,13 +82,47 @@ function AvailabilityFixture() {
   );
 }
 
+function EntryFixture() {
+  const [open, setOpen] = useState(false);
+  const destination = useRef<HTMLElement | null>(null);
+  return (
+    <>
+      <DropdownMenu
+        trigger="Actions"
+        items={[
+          {
+            id: "edit",
+            label: "Edit",
+            onSelect(_, trigger) {
+              destination.current = trigger ?? null;
+              setOpen(true);
+            },
+          },
+        ]}
+      />
+      <Dialog
+        title="Edit"
+        open={open}
+        onOpenChange={setOpen}
+        finalFocus={destination}
+        initialFocus="input[aria-label]"
+      >
+        <form>
+          <TagInput name="topics" label="Topics" defaultValue={["Design"]} />
+          <FileDropZone name="files" label="Files" maxBytes={3} sizeError="" multipleError="" />
+        </form>
+      </Dialog>
+    </>
+  );
+}
+
 root.render(
   <Localization root={tree}>
     <CopyButton value="ID" />
     <DateExample />
     <Calendar label="Booking" name="visit" defaultValue="2028-02-29" />
     <TreeView label="Sections" items={[{ id: "a", label: "A", children: [{ id: "b", label: "B" }] }]} />
-    <DropdownMenu trigger="Actions" items={[{ label: "Next", onSelect() {} }]} />
+    <EntryFixture />
     <Popover trigger="Details" title="Booking">
       UT-204
     </Popover>

@@ -168,6 +168,7 @@ export function UploadQueue({
     string
   >;
   const [items, setItems] = useState<UploadItem[]>([]);
+  const [focusedAction, setFocusedAction] = useState<number>();
   const listener = useRef(onChange);
   useEffect(() => {
     listener.current = onChange;
@@ -207,6 +208,7 @@ export function UploadQueue({
           const busy = status === "uploading" || status === "queued";
           const primary = busy ? "cancel" : status === "pending" ? "start" : "retry";
           const complete = status === "complete";
+          const transferFocus = complete && focusedAction === id && !inactive;
           return (
             <li key={id}>
               <Progress label={file.name} value={progress} />
@@ -223,8 +225,10 @@ export function UploadQueue({
                   className="ut-btn"
                   data-variant="ghost"
                   aria-label={actions[primary] + " " + file.name}
-                  style={{ visibility: complete ? "hidden" : undefined }}
-                  disabled={inactive || complete}
+                  onFocus={() => setFocusedAction(id)}
+                  onBlur={() => setFocusedAction(undefined)}
+                  style={{ visibility: complete && !transferFocus ? "hidden" : undefined }}
+                  disabled={inactive || (complete && !transferFocus)}
                   onClick={() => (busy ? scheduler.cancel(id) : scheduler.start(id, upload))}
                 >
                   <Swap stateKey={primary} labels={actions} />
@@ -232,6 +236,7 @@ export function UploadQueue({
                 <Button
                   className="ut-btn"
                   data-variant="ghost"
+                  ref={transferFocus ? (button) => button?.focus() : undefined}
                   aria-label={copy.remove + " " + file.name}
                   style={{ visibility: busy ? "hidden" : undefined }}
                   disabled={inactive || busy}
