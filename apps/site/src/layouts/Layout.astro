@@ -206,7 +206,7 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
       </aside>
       )}
 
-      <main id="main-content" tabindex="-1" class="site-main">
+      <main id="main-content" tabindex="-1" class="site-main" data-document-edge={fullWidth ? undefined : ""}>
         <slot />
       </main>
     </div>

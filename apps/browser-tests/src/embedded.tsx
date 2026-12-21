@@ -8,6 +8,7 @@ import {
   RadioGroup,
   SegmentedControl,
   Slider,
+  ScrollArea,
   Switch,
   Tabs,
   Toggle,
@@ -23,6 +24,7 @@ import {
   TreeView,
   useLocalization,
 } from "utsuri";
+import "utsuri/no-reset.css";
 import { adoptStyles } from "utsuri/shadow";
 
 const tree = document.querySelector("#widget")!.attachShadow({ mode: "open" });
@@ -116,6 +118,15 @@ function EntryFixture() {
   );
 }
 
+function LocalPane() {
+  return (
+    <ScrollArea label="Activity" height={112} boundary="contain">
+      <div style={{ height: 600 }}>Recent activity</div>
+    </ScrollArea>
+  );
+}
+
+createRoot(document.querySelector("#plain")!).render(<LocalPane />);
 root.render(
   <Localization root={tree}>
     <CopyButton value="ID" />
@@ -129,6 +140,7 @@ root.render(
     <AlertDialog trigger="Review" title="Review" description="Continue?" />
     <AvailabilityFixture />
     <ReplacementFixture />
+    <LocalPane />
   </Localization>,
 );
 document.getElementById("dispose")!.onclick = () => root.unmount();

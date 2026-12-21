@@ -1,3 +1,4 @@
+import { verifyDocument } from "./verify-document.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright-core";
 import { resolve } from "node:path";
@@ -23,6 +24,7 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  await verifyDocument(browser, url);
   const html = await browser.newPage({ javaScriptEnabled: false });
   for (const [slug, role, labels] of [
     ["progress", "progressbar", ["Package Build", "Release Pipeline"]],

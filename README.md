@@ -17,7 +17,7 @@ export function Actions() {
 
 Use `utsuri/no-reset.css` instead when the host owns global styles. All components come from the package root. The optional subpaths provide palette generation (`/tokens`), optics setup (`/optics`), and Shadow DOM stylesheet adoption (`/shadow`).
 
-See [design](DESIGN.md), [styling and rendering](STYLING.md), and [accessibility assurance](docs/accessibility.md).
+See [Layout & Composition](docs/layout-and-composition.md), [design](DESIGN.md), [styling and rendering](STYLING.md), and [accessibility assurance](docs/accessibility.md).
 
 ## Development
 
