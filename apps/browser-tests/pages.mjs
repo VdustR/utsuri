@@ -1,4 +1,4 @@
-import { verifyMenuScroll } from "./verify-menu-scroll.mjs";
+import { verifyMenuScroll, verifyInlineSurfaces } from "./verify-menu-scroll.mjs";
 import { verifyDocument } from "./verify-document.mjs";
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright-core";
@@ -26,6 +26,10 @@ const browser = await { chromium, firefox, webkit }[name].launch(
 );
 try {
   await verifyMenuScroll(browser, url);
+  const surface = await browser.newPage();
+  await surface.goto(url);
+  await verifyInlineSurfaces(surface);
+  await surface.close();
   await verifyDocument(browser, url);
   const html = await browser.newPage({ javaScriptEnabled: false });
   for (const [slug, role, labels] of [

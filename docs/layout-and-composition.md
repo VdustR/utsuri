@@ -82,6 +82,32 @@ const disposePanel = mountActivity(shadow, ["Review requested"]);
 
 Call the corresponding cleanup function before removing a mount. The host chooses the style boundary explicitly. A shadow root alone says nothing about who owns scrolling.
 
+### Choose what an embedded overlay can affect
+
+For controls that open overlays in a shadow root, wrap the widget in the public `Localization` provider. Pass the same root to `adoptStyles`, `createRoot`, and `Localization`. Style adoption alone does not choose a portal destination.
+
+```tsx
+import { createRoot } from "react-dom/client";
+import { DropdownMenu, Localization } from "utsuri";
+import { adoptStyles } from "utsuri/shadow";
+
+export function mountActions(target: ShadowRoot, save: () => void) {
+  adoptStyles(target);
+  const root = createRoot(target);
+  root.render(
+    <Localization root={target}>
+      <DropdownMenu trigger="Actions" items={[{ id: "save", label: "Save", onSelect: save }]} />
+    </Localization>,
+  );
+  return () => root.unmount();
+}
+```
+
+- Use a visible `DropdownMenu` in this setup if the surrounding page must remain scrollable. A `ContextMenu` can still lock the document while open, even with its portal in the shadow root.
+- In ordinary DOM, set `scope="container"` on a Dialog or Drawer inside a positioned panel for a local backdrop. Keep a visible trigger and check where focus returns on dismissal.
+- Set `bindShortcut={false}` on CommandPalette when the host owns the shortcut. In ordinary DOM the default shortcut listens on the window.
+- Use `DisabledProvider` to disable a group of Utsuri controls without changing the surrounding page. For related form fields, prefer a labeled `Fieldset`.
+
 ## Check the composition
 
 Tab forward and backward across both edges. Follow a fragment link, resize the viewport, then grow and shrink the content. Check the first and last rows at narrow widths and in RTL. Scrolling one pane must leave its neighbor’s focus, position and edge effects unchanged.

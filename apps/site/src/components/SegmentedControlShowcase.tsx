@@ -108,7 +108,7 @@ export function SegmentedControlShowcase() {
           </h3>
           <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Pairs <code>SegmentedControl</code> with <code>Select</code> and <code>Button</code> in a single{" "}
-            <code>.ut-toolbar</code> driving live chart data.
+            row to update the chart.
           </p>
         </div>
 

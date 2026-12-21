@@ -126,7 +126,20 @@ function LocalPane() {
   );
 }
 
-createRoot(document.querySelector("#plain")!).render(<LocalPane />);
+const plain = createRoot(document.querySelector("#plain")!);
+plain.render(
+  <>
+    <LocalPane />
+    <SegmentedControl
+      aria-label="Layout"
+      defaultValue="list"
+      options={[
+        { value: "list", label: "List" },
+        { value: "grid", label: "Grid" },
+      ]}
+    />
+  </>,
+);
 root.render(
   <Localization root={tree}>
     <CopyButton value="ID" />
@@ -143,7 +156,10 @@ root.render(
     <LocalPane />
   </Localization>,
 );
-document.getElementById("dispose")!.onclick = () => root.unmount();
+document.getElementById("dispose")!.onclick = () => {
+  root.unmount();
+  plain.unmount();
+};
 const server = document.getElementById("server")!;
 if (server.hasChildNodes()) {
   hydrateRoot(

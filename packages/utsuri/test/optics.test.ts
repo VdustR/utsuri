@@ -16,6 +16,7 @@ import {
 describe("utsuri/optics", () => {
   test("degrades cleanly to CSS fallback in non-DOM SSR environments", () => {
     const engine = new OpticsEngine();
+    engine.setEnabled(true);
     expect(engine.isAvailable).toBe(false);
     expect(engine.isEnabled).toBe(false);
     expect(engine.totalFrames).toBe(0);

@@ -5,7 +5,7 @@ import { COMPONENT_DOCS } from "../../../apps/site/src/data/components";
 test("Every component page demonstrates a typed public React API", () => {
   const examples = new Map<string, string>();
   for (const { slug, example } of COMPONENT_DOCS) {
-    expect(example).not.toMatch(/className="ut-|utsuri\//);
+    expect(example).not.toMatch(/(?:^|[\s"'`])ut-[a-z]|utsuri\//);
     expect(example).toMatch(/^import \{ .+ \} from "utsuri";/);
     expect(example).toContain("export function ");
     examples.set(`${import.meta.dir}/${slug}.tsx`, example);

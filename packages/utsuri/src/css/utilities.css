@@ -127,8 +127,8 @@
     overscroll-behavior-x: contain;
   }
 
-  :where(dialog.ut-native-dialog, .ut-dialog-content, .ut-drawer-content, .ut-menu-content,
-    .ut-popover-content, .ut-select-content, .ut-command, .ut-sidebar-pane,
+  :where(dialog.ut-native-dialog, .ut-dialog-content, .ut-drawer-content,
+    .ut-popover-content, .ut-command, .ut-sidebar-pane,
     [data-scroll-boundary="contain"]) {
     overscroll-behavior: contain;
   }

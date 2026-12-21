@@ -48,9 +48,7 @@ export function InputShowcase() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 420 }}>
         <div>
-          <h3 className="ut-display site-example-title">
-            Prefix Icon + Clearable Search &amp; Secret Reveal (<code>.ut-input-group</code>)
-          </h3>
+          <h3 className="ut-display site-example-title">Custom search and password controls</h3>
         </div>
 
         <div className="ut-field">

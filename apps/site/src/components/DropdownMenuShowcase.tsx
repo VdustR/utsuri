@@ -270,12 +270,10 @@ export function DropdownMenuShowcase() {
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div>
-          <h3 className="ut-display site-example-title">
-            Section Labels (<code>.ut-menu-group-label</code>) &amp; Checkable Preferences
-          </h3>
+          <h3 className="ut-display site-example-title">Grouped preferences</h3>
         </div>
         <div
-          className="ut-menu-content site-inline-menu"
+          className="ut-menu-content"
           style={{
             position: "static",
             width: "max-content",
@@ -321,6 +319,10 @@ export function DropdownMenuShowcase() {
           </button>
         </div>
         {reset.feedback}
+        <p className="ut-muted">
+          This example manages its own groups and checkboxes. For persistent settings, use{" "}
+          <code>Checkbox</code> with a visible label. <code>DropdownMenu</code> displays a list of actions.
+        </p>
       </section>
 
       <section style={{ display: "flex", flexDirection: "column", gap: 12, containerType: "inline-size" }}>
@@ -384,7 +386,7 @@ export function DropdownMenuShowcase() {
           {/* Parent Menu */}
           <div
             ref={parentMenuRef}
-            className="ut-menu-content site-inline-menu"
+            className="ut-menu-content"
             style={{ position: "relative", zIndex: 2, width: 224, opacity: 1, transform: "none" }}
             role="menu"
             aria-label="Primary nested menu"
@@ -434,7 +436,7 @@ export function DropdownMenuShowcase() {
               ref={submenuRef}
               data-submenu-panel=""
               data-side="right"
-              className="ut-menu-content ut-menu-submenu site-inline-menu"
+              className="ut-menu-content ut-menu-submenu"
               style={{
                 position: "relative",
                 zIndex: 2,
@@ -528,7 +530,7 @@ export function DropdownMenuShowcase() {
 
           {virtOpen && (
             <div
-              className="ut-menu-content site-inline-menu"
+              className="ut-menu-content"
               style={{
                 position: "static",
                 marginTop: 6,

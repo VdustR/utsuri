@@ -1,3 +1,4 @@
+import { verifyInlineSurfaces } from "./verify-menu-scroll.mjs";
 import { verifyAvailability } from "./verify-availability.mjs";
 import assert from "node:assert/strict";
 import { createElement } from "react";
@@ -7,6 +8,9 @@ import { CopyButton, Localization } from "utsuri";
 async function verifyEntry(page, widget) {
   const trigger = widget.getByRole("button", { name: "Actions" });
   await trigger.press("Enter");
+  const menu = widget.getByRole("menu");
+  assert.equal(await menu.evaluate((el) => getComputedStyle(el).overscrollBehaviorY), "contain");
+  assert.notEqual(await menu.evaluate((el) => getComputedStyle(el).maxBlockSize), "none");
   await widget.getByRole("menuitem", { name: "Edit" }).press("Enter");
   const dialog = widget.getByRole("dialog", { name: "Edit" });
   const tag = dialog.getByRole("textbox", { name: "Topics" });
@@ -76,10 +80,31 @@ export async function verifyEmbedded(page, base) {
       document.querySelectorAll("[data-base-ui-portal]").length,
       getComputedStyle(document.querySelector("#host")).borderTopWidth,
     ]);
+  const plain = page.locator("#plain");
+  await plain.getByRole("radio", { name: "List" }).waitFor();
   const before = await host();
+  await verifyInlineSurfaces(page);
   assert.deepEqual(before, ["", "", "", 0, "9px"]);
   assert.equal(await widget.evaluate((el) => el.shadowRoot.adoptedStyleSheets.length), 1);
-  for (const root of [widget, page.locator("#plain")]) {
+  for (const reducedMotion of ["reduce", "no-preference"]) {
+    await page.emulateMedia({ reducedMotion });
+    await page.waitForFunction(
+      (reduced) => {
+        const roots = [document.querySelector("#plain"), document.querySelector("#widget").shadowRoot];
+        return roots.every((root) => {
+          const indicator = root.querySelector(".ut-segmented-indicator");
+          const canvas = root.querySelector(".ut-segmented > canvas");
+          const active = canvas && getComputedStyle(canvas).display !== "none";
+          if (canvas && active === reduced) return false;
+          return getComputedStyle(indicator).opacity === (active ? "0" : "1");
+        });
+      },
+      reducedMotion === "reduce",
+      { timeout: 3000 },
+    );
+    assert.deepEqual(await host(), before);
+  }
+  for (const root of [widget, plain]) {
     const pane = root.getByRole("region", { name: "Activity" });
     await pane.scrollIntoViewIfNeeded();
     const state = () =>

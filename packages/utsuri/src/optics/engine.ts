@@ -288,10 +288,10 @@ export class OpticsEngine {
   private raf: number | null = null;
   private lastFrameTime = 0;
   private enabled = false;
-  private requested = true;
+  private requested: boolean | undefined;
   private readonly motion =
     typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
-  private readonly refresh = () => this.setEnabled(this.requested);
+  private readonly refresh = () => this.updateEnabled();
   private isDark = 1;
   private ink: [number, number, number] = [0.92, 0.86, 0.7];
   private accent: [number, number, number] = [0.84, 0.6, 0.13];
@@ -323,11 +323,7 @@ export class OpticsEngine {
         }
       });
     }
-    this.setEnabled(
-      host
-        ? host.getAttribute("data-ut-optics") !== "off"
-        : document.documentElement.dataset.utOptics !== "off",
-    );
+    this.updateEnabled();
   }
 
   private syncRootFlags(): void {
@@ -423,15 +419,22 @@ export class OpticsEngine {
 
   setEnabled(on: boolean): void {
     this.requested = on;
+    this.updateEnabled();
+  }
+
+  private updateEnabled(): void {
+    if (typeof document === "undefined") return;
+    const owner = this.host ?? document.documentElement;
+    const on = this.requested ?? owner.getAttribute("data-ut-optics") !== "off";
     this.enabled = on && this.gl !== null && !this.prefersReducedMotion();
-    this.syncRootFlags();
+    if (this.requested !== undefined) this.syncRootFlags();
     this.slots.forEach((s) => {
       if (!this.enabled || document.hidden) {
         s.hover = s.targetHover = s.prox = s.targetProx = 0;
         s.clickAge = s.tabBlend = 1;
         s.ctx.clearRect(0, 0, s.canvas.width, s.canvas.height);
       }
-      s.canvas.style.display = this.enabled ? "block" : "none";
+      s.canvas.hidden = !this.enabled;
       s.dirty = true;
     });
     if (this.enabled && !document.hidden) {
@@ -456,7 +459,7 @@ export class OpticsEngine {
     // Defensive inline positioning prevents layout feedback loops even if CSS fails to load
     canvas.style.cssText =
       "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:inherit;";
-    canvas.style.display = this.enabled ? "block" : "none";
+    canvas.hidden = !this.enabled;
     el.prepend(canvas);
     const ctx = canvas.getContext("2d")!;
 
@@ -539,7 +542,7 @@ export class OpticsEngine {
       this.motion?.addEventListener("change", this.refresh);
       document.addEventListener("visibilitychange", this.refresh);
       this.refresh();
-      canvas.style.display = this.enabled ? "block" : "none";
+      canvas.hidden = !this.enabled;
     }
     this.slots.set(el, slot);
     this.observer?.observe(el);

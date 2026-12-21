@@ -324,8 +324,8 @@ export function DrawerShowcase() {
             Bounded App-Frame Drawer (<code>scope="container"</code>)
           </h3>
           <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
-            Confines the backdrop and sliding drawer strictly inside <code>.ut-app-frame</code> using{" "}
-            <code>modal="trap-focus"</code> and inline positioning so outer page chrome remains unobstructed.
+            Give the parent panel <code>position: relative</code>. The drawer and backdrop stay inside it, and
+            keyboard focus stays in the drawer until it closes.
           </p>
         </div>
 
@@ -354,7 +354,7 @@ export function DrawerShowcase() {
               scope="container"
               trigger="Open Scoped Drawer"
               title="Frame Navigation"
-              description="Confined to .ut-app-frame — outer page stays interactive."
+              description="This drawer stays inside the panel. You can still scroll the surrounding page."
             >
               <nav className="ut-nav" aria-label="Frame navigation" style={{ marginTop: 8 }}>
                 <button
@@ -386,7 +386,7 @@ export function DrawerShowcase() {
             </Drawer>
           </div>
           <p className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: 0 }}>
-            scope="container" · position: absolute · modal="trap-focus"
+            scope="container" · focus stays inside the drawer
           </p>
         </div>
       </section>
