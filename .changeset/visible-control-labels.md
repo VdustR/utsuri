@@ -35,3 +35,5 @@ Use the theme text color for avatar initials on tinted fills. Give funnel and tr
 Use `contrastInk(rgb)` from `utsuri/tokens` to choose black or white text for swatches. Increase contrast for switch thumbs, slider outlines and checkbox and radio boundaries.
 
 Keep the original solid fills and choose black or white labels for contrast. Imported themes retain their XML in `ThemeSource.iterm` for export. Charts use available ANSI colors without adding saturation to grayscale themes.
+
+Use Node.js 22 or later for server rendering. Update the upload queue to p-queue 10 and virtual scrolling to TanStack React Virtual 3.15.2. Include palette references and notices in the archive.

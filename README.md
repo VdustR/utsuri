@@ -4,7 +4,7 @@
 
 Utsuri is in beta. Use the workspace or a local archive during this preview. Registry publishing is deferred.
 
-Use React 19 and React DOM 19. Import the stylesheet once in the app shell.
+Use React 19 and React DOM 19. For server rendering, use Node.js 22 or newer. Import the stylesheet once in the app shell.
 
 ```tsx
 import "utsuri/styles.css";
