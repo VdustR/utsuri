@@ -1,5 +1,14 @@
 # utsuri
 
+## 0.0.1-beta.2
+
+### Patch Changes
+
+- 97ddfbe: Keep inline menu and option surfaces in the page scroll flow. DropdownMenu, ContextMenu, Menubar, NavigationMenu, Select, Combobox, and Autocomplete still constrain their popups automatically. If you reuse internal menu styles for a custom popup, set `data-scroll-boundary="contain"` on its scroll container to retain the height limit and scroll isolation.
+  
+  Mounting a control no longer writes optics preferences to the host document. Explicit engine settings still apply to the root, and segmented controls follow their own canvas availability.
+- fc69353: Skeleton shimmer, streaming cursors and live indicators settle after two cycles. Set `--ut-status-iterations: 0` on a local container to skip these cues. Reduced motion and forced colors keep the indicators static.
+
 ## 0.0.1-beta.1
 
 ### Patch Changes
