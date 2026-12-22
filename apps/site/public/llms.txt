@@ -27,3 +27,9 @@ Use one component entry, `utsuri`. The default palettes are Rosé Pine Dawn and 
 - `/resilience` — CJK IME, Shadow DOM, Touch & High Contrast Accessibility
 - `/components` — Component catalog (4-tier progressive showcases)
 - `/templates` — Live Interactive Templates (Marketing, E-Commerce Storefront, AI Chat, Discord/Slack Team Chat, Analytics Dashboard)
+
+## Compose motion
+
+- Try /foundations/#motion-study and read https://github.com/VdustR/utsuri/blob/main/docs/motion-composition.md for the export matrix and verification commands.
+- Use Card with a Dialog trigger, a persistent status region and a separate Stop button. Keep focus on return. Cancel stale work before retrying. The voice note is a local simulation.
+- Use public exports from `utsuri`. Avoid internal selectors. Set `--ut-status-iterations: 0` locally to skip shimmer, cursor and live-dot motion. Leave decorative motion off by default.
