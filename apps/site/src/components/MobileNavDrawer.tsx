@@ -29,9 +29,33 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
               aria-current={current === "home" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
+              Home
+            </a>
+            <a
+              className="ut-nav-link"
+              href={sitePath("/overview")}
+              aria-current={current === "overview" ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <Icon name="book-open" size="sm" selected={current === "home"} /> Overview
+                <Icon name="book-open" size="sm" selected={current === "overview"} /> Overview
               </span>
+            </a>
+            <a
+              className="ut-nav-link"
+              href={sitePath("/why-utsuri")}
+              aria-current={current === "why-utsuri" ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              Why Utsuri
+            </a>
+            <a
+              className="ut-nav-link"
+              href={sitePath("/templates")}
+              aria-current={current === "templates" ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              Templates
             </a>
             <a
               className="ut-nav-link"

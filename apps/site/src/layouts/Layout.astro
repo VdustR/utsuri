@@ -20,6 +20,7 @@ interface Props {
   fullWidth?: boolean;
   current?:
     | "home"
+    | "overview"
     | "why-utsuri"
     | "templates"
     | "foundations"
@@ -77,7 +78,7 @@ const categories: ComponentCategory[] = [
   "feedback",
 ];
 
-const iconBook = renderIconSvg("book-open", { size: "sm", selected: current === "home" });
+const iconBook = renderIconSvg("book-open", { size: "sm", selected: current === "overview" });
 const iconSparkle = renderIconSvg("sparkle", { size: "sm", selected: current === "why-utsuri" });
 const iconGrid = renderIconSvg("squares-four", { size: "sm", selected: current === "components" });
 const iconPalette = renderIconSvg("palette", { size: "sm", selected: current === "templates" });
@@ -104,6 +105,13 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
     <link rel="icon" type="image/svg+xml" href={sitePath("/utsuri.svg")} />
     {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
     {Astro.site && <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />}
+    {current === "home" && Astro.site && (
+      <>
+        <meta property="og:image" content={new URL(sitePath("/home.png"), Astro.site).href} />
+        <meta property="og:image:alt" content="Utsuri palette preview with Kanagawa Wave and its accent color." />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     <title>{title} — Utsuri</title>
     {structuredData.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema)} />
@@ -127,6 +135,7 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
           </a>
         </div>
 
+        <slot name="navigation" />
         <div class="site-row" style="gap:10px;">
           <SiteSearch client:load />
           <HeaderThemeControls client:load />
@@ -141,7 +150,8 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
         <nav class="ut-nav">
           <div class="ut-nav-group">
             <span class="ut-nav-heading">Getting Started</span>
-            <a class="ut-nav-link" href={sitePath("/")} aria-current={current === "home" ? "page" : undefined}>
+            <a class="ut-nav-link" href={sitePath("/")} aria-current={current === "home" ? "page" : undefined}>Home</a>
+            <a class="ut-nav-link" href={sitePath("/overview")} aria-current={current === "overview" ? "page" : undefined}>
               <span class="site-nav-label"><Fragment set:html={iconBook} /> Overview</span>
             </a>
             <a class="ut-nav-link" href={sitePath("/why-utsuri")} aria-current={current === "why-utsuri" ? "page" : undefined}>
@@ -220,7 +230,7 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
         </div>
         <nav class="site-footer-links" aria-label="Footer navigation">
           {[
-            ["/", "Overview"], ["/why-utsuri", "Why Utsuri"], ["/components", "Components"],
+            ["/", "Home"], ["/overview", "Overview"], ["/why-utsuri", "Why Utsuri"], ["/components", "Components"],
             ["/templates", "Templates"], ["/tokens", "Tokens"], ["/llms.txt", "llms.txt"],
           ].map(([href, label]) => (
             <a href={sitePath(href)} aria-current={pathname === (sitePath(href).replace(/\/$/, "") || "/") ? "page" : undefined}>{label}</a>

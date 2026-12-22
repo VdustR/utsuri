@@ -1,0 +1,159 @@
+---
+import { sitePath } from "../lib/sitePath";
+import Layout from "../layouts/Layout.astro";
+
+const landingJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Utsuri",
+  description:
+    "Utsuri is a React component library with adaptive color palettes, interactive charts, and subtle optical effects.",
+};
+---
+
+<Layout
+  title="Overview"
+  current="overview"
+  description={landingJsonLd.description}
+  jsonLd={landingJsonLd}
+>
+  <section class="site-hero">
+    <div class="site-row" style="gap:8px;">
+      <span class="ut-badge" data-tone="accent">Apache-2.0</span>
+      <span class="ut-tag">OKLCH</span>
+      <span class="ut-tag">.itermcolors</span>
+      <span class="ut-tag">WebGL2 0-FPS Idle</span>
+    </div>
+    <h1>Utsuri</h1>
+    <p class="ut-muted" style="font-size:1.06rem;max-width:66ch;">
+      Bring the colors of your terminal into the interface. Import an <code>.itermcolors</code> palette to shape text, surfaces, and the light that moves across each control.
+    </p>
+    <div class="site-row">
+      <a class="ut-btn" data-variant="primary" href={sitePath("/components")}>Explore Components</a>
+      <a class="ut-btn" href={sitePath("/templates")}>Browse Templates</a>
+      <a class="ut-btn" data-variant="ghost" href={sitePath("/why-utsuri")}>Why Utsuri &rarr;</a>
+    </div>
+  </section>
+
+  <!-- Proof Metrics Strip (GEO extractable summary) -->
+  <section
+    aria-label="Utsuri key specifications"
+    style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;"
+  >
+    <div class="ut-card" style="padding:14px;">
+      <div class="ut-mono ut-muted" style="font-size:0.72rem;">COLOR SCIENCE</div>
+      <strong class="ut-display" style="font-size:1.35rem;">OKLCH &ge; 4.5:1</strong>
+      <div class="ut-muted" style="font-size:0.78rem;">16 .itermcolors presets</div>
+    </div>
+    <div class="ut-card" style="padding:14px;">
+      <div class="ut-mono ut-muted" style="font-size:0.72rem;">CATALOG</div>
+      <strong class="ut-display" style="font-size:1.35rem;">React Components</strong>
+      <div class="ut-muted" style="font-size:0.78rem;">Live examples and typed APIs</div>
+    </div>
+    <div class="ut-card" style="padding:14px;">
+      <div class="ut-mono ut-muted" style="font-size:0.72rem;">GPU BUDGET</div>
+      <strong class="ut-display" style="font-size:1.35rem;">0 FPS Idle</strong>
+      <div class="ut-muted" style="font-size:0.78rem;">Auto CSS fallback</div>
+    </div>
+  </section>
+
+  <!-- Taste & Craft Pillars -->
+  <section id="design-principles" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="site-row" style="justify-content:space-between;align-items:baseline;">
+      <h2 class="ut-display" style="font-size:1.35rem;margin:0;">Design Principles</h2>
+      <a href={sitePath("/why-utsuri")} style="font-size:0.86rem;">Read the full Why Utsuri manifesto &rarr;</a>
+    </div>
+    <p class="ut-muted"><a href={sitePath("/foundations#correct-by-default")}>Correct by default</a> · Give a control its content and purpose. Utsuri handles the interaction.</p>
+    <div class="site-grid">
+      <article class="ut-card">
+        <span class="ut-badge" data-tone="accent">Color Cast &amp; OKLCH</span>
+        <h3 class="ut-display" style="font-size:1.05rem;margin:8px 0 6px;">.itermcolors Native Harmony</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Preserves the warm paper cast of Rosé Pine Dawn and earthy grit of Gruvbox in perceptually uniform OKLCH. Check text contrast in the Accessibility Inspector.
+        </p>
+      </article>
+      <article class="ut-card">
+        <span class="ut-badge">Stacking Architecture</span>
+        <h3 class="ut-display" style="font-size:1.05rem;margin:8px 0 6px;">Semantic Z-Index &amp; Portals</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Zero <code>z-index: 99999</code> wars. Every component establishes <code>isolation: isolate</code>, overlays use Base UI portals, and only 5 semantic z-tokens exist.
+        </p>
+      </article>
+      <article class="ut-card">
+        <span class="ut-badge">Interaction Physics</span>
+        <h3 class="ut-display" style="font-size:1.05rem;margin:8px 0 6px;">Asymmetric Decay, FLIP &amp; Safe Triangle</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Fast enter (<code>110ms</code>), soft leave (<code>240ms</code>), Origin-Biased FLIP dialogs, geometric Safe Triangle submenu corridors, and strict Affordance Honesty.
+        </p>
+      </article>
+      <article class="ut-card">
+        <span class="ut-badge">Pragmatic Ecosystem</span>
+        <h3 class="ut-display" style="font-size:1.05rem;margin:8px 0 6px;">Headless Giants + Cascading Fieldset</h3>
+        <p class="ut-muted" style="font-size:0.88rem;">
+          Embraces <code>@base-ui/react</code> and TanStack Table / Virtual / Form alongside Ant Design-style cascading <code>&lt;Fieldset disabled&gt;</code> across React 19.
+        </p>
+      </article>
+      <article class="ut-card">
+        <span class="ut-badge">Optical Precision</span>
+        <h3 class="ut-display" style="font-size:1.05rem;margin:8px 0 6px;"><a href={sitePath("/foundations#optical-precision")}>Align icons with their surroundings</a></h3>
+        <p class="ut-muted" style="font-size:0.88rem;">An inline icon follows the letters beside it. A toolbar icon stays centered in its button as you switch states.</p>
+      </article>
+      <article class="ut-card">
+        <span class="ut-badge">Interaction Feedback</span>
+        <h3 class="ut-display" style="font-size:1.05rem;margin:8px 0 6px;"><a href={sitePath("/why-utsuri#action-feedback")}>Keep feedback where you act</a></h3>
+        <p class="ut-muted" style="font-size:0.88rem;">Copy confirms beside the button. A failed save offers a retry in place. Toasts are reserved for events that originate elsewhere.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Live Templates Preview -->
+  <section style="display:flex;flex-direction:column;gap:12px;">
+    <div class="site-row" style="justify-content:space-between;align-items:baseline;">
+      <div>
+        <h2 class="ut-display" style="font-size:1.35rem;margin:0;">Live Templates</h2>
+        <p class="ut-muted" style="font-size:0.88rem;margin-top:4px;">
+          Choose a palette in the header to see how it looks across complete applications.
+        </p>
+      </div>
+      <a href={sitePath("/templates")} style="font-size:0.86rem;">All Templates &rarr;</a>
+    </div>
+    <div class="site-grid">
+      <a class="ut-card" href={sitePath("/templates/marketing")} style="display:flex;flex-direction:column;gap:6px;">
+        <span class="ut-tag" data-tone="accent" style="align-self:flex-start;">Marketing</span>
+        <strong class="ut-display" style="font-size:1.05rem;">SaaS Landing &amp; Pricing</strong>
+        <span class="ut-muted" style="font-size:0.84rem;">Bento architecture grid, Monthly/Annual toggle, flush FAQ accordion, and checkout modal.</span>
+      </a>
+      <a class="ut-card" href={sitePath("/templates/store")} style="display:flex;flex-direction:column;gap:6px;">
+        <span class="ut-tag" data-tone="accent" style="align-self:flex-start;">E-Commerce</span>
+        <strong class="ut-display" style="font-size:1.05rem;">Utsuri Objects Storefront</strong>
+        <span class="ut-muted" style="font-size:0.84rem;">Filterable desk hardware catalog, price slider, FLIP quick-view dialog, and live Cart Drawer.</span>
+      </a>
+      <a class="ut-card" href={sitePath("/templates/ai-chat")} style="display:flex;flex-direction:column;gap:6px;">
+        <span class="ut-tag" data-tone="accent" style="align-self:flex-start;">AI Workspace</span>
+        <strong class="ut-display" style="font-size:1.05rem;">AI Chat Companion</strong>
+        <span class="ut-muted" style="font-size:0.84rem;">Model picker, temperature popover, copyable code snippets, and live simulated streaming.</span>
+      </a>
+      <a class="ut-card" href={sitePath("/templates/analytics")} style="display:flex;flex-direction:column;gap:6px;">
+        <span class="ut-tag" data-tone="accent" style="align-self:flex-start;">Analytics</span>
+        <strong class="ut-display" style="font-size:1.05rem;">Telemetry &amp; Reports</strong>
+        <span class="ut-muted" style="font-size:0.84rem;">KPI sparklines, timeframe-synced OKLCH charts, sortable TanStack Table, and row inspector.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="ut-slide-frame" aria-label="16:9 Stage Frame preview">
+    <div class="site-row" style="justify-content:space-between;">
+      <span class="ut-badge" data-tone="accent">16:9 Stage Container (.ut-slide-frame)</span>
+      <span class="ut-mono ut-muted">Slides &amp; Video Ready</span>
+    </div>
+    <div>
+      <h2 style="font-size:clamp(1.5rem,3vw,2.4rem);margin-bottom:8px;">One visual grammar across Web Apps, Docs, and Slides.</h2>
+      <p class="ut-muted">No Starlight overrides. This entire site — search, docs, token studio, and templates — is built directly with Utsuri.</p>
+    </div>
+    <div class="site-row">
+      <span class="ut-tag">Shippori Mincho</span>
+      <span class="ut-tag">ChillDINGothic</span>
+      <span class="ut-tag">Victor Mono</span>
+    </div>
+  </section>
+</Layout>

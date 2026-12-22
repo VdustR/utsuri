@@ -13,12 +13,28 @@ export interface SearchEntry {
 const STATIC_PAGES: SearchEntry[] = [
   {
     id: "page-home",
-    title: "Overview & Landing",
+    title: "Home",
     href: sitePath("/"),
+    section: "Pages",
+    summary: "Try a terminal palette on React controls.",
+    keywords: ["home", "landing", "utsuri", "palette"],
+  },
+  {
+    id: "page-start",
+    title: "Get started with Utsuri",
+    href: sitePath("/#get-started"),
+    section: "Pages",
+    summary: "Run Utsuri locally with Bun.",
+    keywords: ["install", "setup", "bun"],
+  },
+  {
+    id: "page-overview",
+    title: "Overview",
+    href: sitePath("/overview"),
     section: "Pages",
     summary:
       "Utsuri — The Quiet Optical Frame. React components, .itermcolors OKLCH engine, and WebGL2 Studio Specular.",
-    keywords: ["home", "overview", "landing", "utsuri", "architecture", "taste"],
+    keywords: ["overview", "utsuri", "architecture", "taste"],
   },
   {
     id: "page-why",

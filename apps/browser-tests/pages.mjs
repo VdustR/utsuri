@@ -53,6 +53,32 @@ try {
     if (res.status() >= 400) errors.push(res.url());
   });
   assert((await page.goto(url)).ok());
+  await page.getByRole("link", { name: "Get started", exact: true }).click();
+  assert.equal(new URL(page.url()).hash, "#get-started");
+  assert(
+    await page
+      .locator("#get-started")
+      .getByRole("heading", { name: "Run Utsuri locally", exact: true })
+      .isVisible(),
+  );
+  assert.equal(
+    await page.locator('meta[property="og:image"]').getAttribute("content"),
+    "https://vdustr.github.io/utsuri/home.png",
+  );
+  assert((await page.request.get(url + "home.png")).ok());
+  const proof = page.getByRole("region", { name: "Palette preview" });
+  const accent = () =>
+    proof
+      .getByRole("button", { name: "Copy hex" })
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--ut-accent"));
+  const initial = await accent();
+  await page
+    .locator('astro-island[component-export="PalettePreview"]:not([ssr])')
+    .waitFor({ state: "attached" });
+  await proof.getByRole("radio", { checked: true }).focus();
+  await page.keyboard.press("ArrowRight");
+  await proof.getByRole("radio", { name: "Dawn", checked: true }).waitFor();
+  assert.notEqual(await accent(), initial);
   await page.getByRole("link", { name: "Explore Components" }).click();
   await page.locator('main a[href="/utsuri/components/button"]').first().click();
   await page
