@@ -6,6 +6,8 @@ export async function verifyStatus(browser, url) {
     reducedMotion: "no-preference",
   });
   try {
+    const now = Date.now();
+    await page.clock.install({ time: now });
     await page.goto(url + "foundations/#motion-study", { waitUntil: "domcontentloaded" });
     const timing = (skip = false) =>
       page.evaluate((skip) => {
@@ -59,8 +61,14 @@ export async function verifyStatus(browser, url) {
     await page.keyboard.press("Escape");
     await returned();
     assert.equal(await status.innerText(), "Ready to summarize.");
-    await start();
-    await stop.click();
+    await open();
+    await page.clock.pauseAt(now + 120_000);
+    await page.getByRole("button", { name: "Summarize", exact: true }).press("Enter");
+    await page.clock.runFor(500);
+    await returned();
+    await stop.press("Enter");
+    await page.clock.runFor(4000);
+    await page.clock.resume();
     await status.getByText(/Stopped/).waitFor();
     assert.deepEqual((await takeFrames())[0].slice(0, 2), ["Reading the voice note…", "none"]);
     await card.getByRole("checkbox", { name: /voice animation/ }).click();
