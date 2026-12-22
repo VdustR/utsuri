@@ -247,17 +247,12 @@ export async function auditMotion(page: Page, reduced: boolean) {
     const scope = reduce
       ? document
       : document.querySelector('astro-island[component-export="ComponentLiveDemo"]')!;
-    const loops = new Set(["ut-skeleton-shimmer", "ut-live-pulse", "ut-caret-blink"]);
     for (const el of scope.querySelectorAll('[class*="ut-"]')) {
       for (const pseudo of [null, "::before", "::after"]) {
         const style = getComputedStyle(el, pseudo);
         if (pseudo && style.content === "none") continue;
         const label = el.getAttribute("class") + (pseudo ?? "");
-        if (
-          style.animationIterationCount.includes("infinite") &&
-          style.animationName !== "none" &&
-          (reduce || !loops.has(style.animationName))
-        ) {
+        if (style.animationIterationCount.includes("infinite") && style.animationName !== "none") {
           failures.add(`loop: ${label} ${style.animationName}`);
         }
         const durations = style.transitionDuration.split(",").map((value) => parseFloat(value));

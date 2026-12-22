@@ -2,6 +2,7 @@
 import { sitePath } from "../lib/sitePath";
 import { Link } from "utsuri";
 import { SurfaceStudy } from "../components/SurfaceStudy";
+import { MotionStudy } from "../components/MotionStudy";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -103,6 +104,8 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
       Hidden form controls can still submit. Keep sensitive data out of persistent storage.</p>
     <p><a href={sitePath("/components/tabs")}>Switch tabs</a> or <a href={sitePath("/components/table")}>change a table view</a></p>
   </section>
+
+  <MotionStudy client:visible />
 
   <section id="perceived-performance" class="ut-card ut-prose">
     <h2 class="ut-display">Perceived performance</h2>

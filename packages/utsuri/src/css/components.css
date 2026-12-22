@@ -2939,7 +2939,8 @@
       position: absolute;
       inset: 0;
       background: linear-gradient(90deg, transparent, var(--ut-surface-raised), transparent);
-      animation: ut-skeleton-shimmer 1.6s ease-in-out infinite;
+      transform: translateX(-100%);
+      animation: ut-skeleton-shimmer 1.6s ease-in-out var(--ut-status-iterations, 2);
       pointer-events: none;
     }
 
@@ -4374,7 +4375,7 @@
     vertical-align: -2px;
     border-radius: 1px;
     background: var(--ut-accent);
-    animation: ut-caret-blink 0.9s steps(2, start) infinite;
+    animation: ut-caret-blink 0.9s steps(2, start) var(--ut-status-iterations, 2);
   }
 
   /* Data Visualization & Live Streaming Chart Frame (TanStack Charts + OKLCH) */
@@ -4565,7 +4566,7 @@
 
   .ut-live-dot[data-live="true"] {
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--ut-success) 26%, transparent);
-    animation: ut-live-pulse 1.8s ease-in-out infinite;
+    animation: ut-live-pulse 1.8s ease-in-out var(--ut-status-iterations, 2);
   }
 
   .ut-live-dot[data-live="false"] {
@@ -4579,7 +4580,7 @@
     50% { opacity: 0.55; transform: scale(0.86); }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .ut-live-dot[data-live="true"] {
       animation: none;
     }
@@ -4675,7 +4676,7 @@
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     .ut-stream-cursor {
       animation: none;
     }

@@ -1,3 +1,4 @@
+import { verifyStatus } from "./verify-status.mjs";
 import { verifyMenuScroll, verifyInlineSurfaces } from "./verify-menu-scroll.mjs";
 import { verifyDocument } from "./verify-document.mjs";
 import assert from "node:assert/strict";
@@ -25,6 +26,7 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  await verifyStatus(browser, url);
   await verifyMenuScroll(browser, url);
   const surface = await browser.newPage();
   await surface.goto(url);

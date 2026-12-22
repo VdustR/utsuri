@@ -484,3 +484,57 @@ body {
   gap: var(--ut-space-3);
   grid-template-columns: minmax(0, 1fr);
 }
+
+.site-motion-study {
+  display: grid;
+  gap: var(--ut-space-3);
+  justify-items: start;
+}
+
+.site-motion-study :is(h2, p) {
+  margin: 0;
+}
+
+.site-note-actions,
+.site-note-status,
+.site-note-signal {
+  display: flex;
+  align-items: center;
+  gap: var(--ut-space-2);
+}
+
+.site-note-actions {
+  flex-wrap: wrap;
+}
+
+.site-note-status {
+  min-block-size: 3lh;
+}
+
+.site-note-signal {
+  gap: 3px;
+  block-size: 1.5rem;
+}
+
+.site-note-signal i {
+  inline-size: 3px;
+  block-size: 30%;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+.site-note-signal i:nth-child(even) { block-size: 60%; }
+.site-note-signal i:nth-child(3) { block-size: 90%; }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .site-note-signal[data-active="true"] i {
+    animation: site-note-wave 420ms ease-in-out 2;
+  }
+
+  .site-note-signal i:nth-child(even) { animation-delay: 80ms; }
+  .site-note-signal i:nth-child(3) { animation-delay: 160ms; }
+}
+
+@keyframes site-note-wave {
+  50% { transform: scaleY(0.35); }
+}
