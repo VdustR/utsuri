@@ -45,6 +45,7 @@ const { chromium } = requireFromTests("playwright-core") as typeof import("playw
 const catalog = COMPONENT_DOCS.map((doc) => `/components/${doc.slug}`);
 const ROUTES = [
   "/",
+  "/overview",
   "/why-utsuri",
   "/templates",
   "/templates/marketing",
@@ -1262,6 +1263,7 @@ try {
   // Catches dead interactive controls (e.g. static .ut-tag wrapped in <a>/<button> without hover/active/focus styles)
   const INTERACTIVE_AUDIT_ROUTES = [
     "/",
+    "/overview",
     "/why-utsuri",
     "/templates",
     "/templates/marketing",
@@ -1322,7 +1324,8 @@ try {
           continue;
         if (el.classList.contains("ut-skip-link")) continue;
         // Check shared header controls once.
-        if (window.location.pathname !== "/" && el.closest("header, aside")) continue;
+        if (window.location.pathname !== "/" && el.closest("header")) continue;
+        if (window.location.pathname.replace(/\/$/, "") !== "/overview" && el.closest("aside")) continue;
 
         const rect = el.getBoundingClientRect();
         if (rect.width < 4 || rect.height < 4) continue;
