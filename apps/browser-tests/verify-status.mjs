@@ -31,11 +31,16 @@ export async function verifyStatus(browser, url) {
     const review = card.getByRole("button", { name: "Review note" });
     const status = card.getByRole("status");
     const stop = card.getByRole("button", { name: "Stop" });
-    const wave = () =>
-      card
-        .locator("i")
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationName);
+    const history = await card.evaluateHandle((el) => {
+      const status = el.querySelector('[role="status"]');
+      const bar = el.querySelector(".site-note-signal i");
+      const frames = [];
+      new MutationObserver(() => {
+        frames.push([status.textContent, getComputedStyle(bar).animationName, el.offsetHeight]);
+      }).observe(status, { subtree: true, childList: true, characterData: true });
+      return frames;
+    });
+    const takeFrames = () => history.evaluate((frames) => frames.splice(0));
     const open = async () => {
       await review.focus();
       await page.keyboard.press("Enter");
@@ -55,24 +60,26 @@ export async function verifyStatus(browser, url) {
     await returned();
     assert.equal(await status.innerText(), "Ready to summarize.");
     await start();
-    assert.equal(await wave(), "none");
     await stop.click();
     await status.getByText(/Stopped/).waitFor();
+    assert.deepEqual((await takeFrames())[0].slice(0, 2), ["Reading the voice note…", "none"]);
     await card.getByRole("checkbox", { name: /voice animation/ }).click();
     await card.getByRole("checkbox", { name: /failed request/ }).click();
     const height = await card.evaluate((el) => el.offsetHeight);
     await start();
-    assert.equal(await wave(), "site-note-wave");
-    for (const label of [/Thinking/, /Writing/, /Summary failed/]) {
-      await status.getByText(label).waitFor();
-      assert.equal(await card.evaluate((el) => el.offsetHeight), height);
-    }
+    await status.getByText(/Summary failed/).waitFor();
+    assert.deepEqual(await takeFrames(), [
+      ["Reading the voice note…", "site-note-wave", height],
+      ["Thinking…", "none", height],
+      ["Writing the summary…", "none", height],
+      ["Summary failed. Review the note to retry.", "none", height],
+    ]);
     await page.evaluate(() => (document.documentElement.dir = "rtl"));
     await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
     await card.getByRole("checkbox", { name: /failed request/ }).click();
     await start();
-    assert.equal(await wave(), "none");
     await status.getByText(/Summary ready/).waitFor();
+    assert.deepEqual((await takeFrames())[0].slice(0, 2), ["Reading the voice note…", "none"]);
     assert.equal(await stop.isDisabled(), true);
     assert.deepEqual(await timing(), [0, 0, 0]);
     await page.emulateMedia({ reducedMotion: "no-preference", forcedColors: "active" });
