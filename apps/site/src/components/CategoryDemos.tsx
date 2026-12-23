@@ -1,3 +1,4 @@
+import { copyMessages } from "./copyFeedback";
 import React, { useState } from "react";
 import {
   useActionFeedback,
@@ -22,7 +23,7 @@ import {
 
 export function NavigationDemo() {
   const [cmdOpen, setCmdOpen] = useState(false);
-  const tokens = useActionFeedback();
+  const tokens = useActionFeedback(copyMessages);
   const [log, setLog] = useState("Try Tabs, SegmentedControl, Menu, Pagination, or ⌘K");
 
   return (

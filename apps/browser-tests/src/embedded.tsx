@@ -153,6 +153,12 @@ root.render(
     <AlertDialog trigger="Review" title="Review" description="Continue?" />
     <AvailabilityFixture />
     <ReplacementFixture />
+    <Localization locale="de-DE">
+      <div data-copy-row="" style={{ display: "flex", inlineSize: "17rem" }}>
+        <CopyButton value="ID" label="Vollständige Vorgangsnummer in die Zwischenablage kopieren" />
+        <CopyButton value="URL" iconOnly label="Link kopieren" />
+      </div>
+    </Localization>
     <LocalPane />
   </Localization>,
 );

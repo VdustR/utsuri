@@ -1,7 +1,9 @@
+import { copyMessages } from "./copyFeedback";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { computeSafeTriangle, isPointInTriangle, type Point2D, type Triangle2D } from "utsuri/optics";
 import {
   SearchInput,
+  Swap,
   DropdownMenu,
   MenuItemContent,
   useActionFeedback,
@@ -9,6 +11,12 @@ import {
   Switch,
   VirtualList,
 } from "utsuri";
+
+const menuResults = {
+  idle: "Select any menu action",
+  exported: "Exported .itermcolors",
+  delete: "Requested delete",
+};
 
 const FIVE_THOUSAND_COMMANDS = Array.from({ length: 5000 }, (_, i) => ({
   id: `cmd-${i + 1}`,
@@ -250,7 +258,7 @@ export function DropdownMenuShowcase() {
                 label: "Export .itermcolors",
                 icon: <Icon name="download-simple" size="sm" />,
                 shortcut: "⌘E",
-                onSelect: () => setStatus("Exported .itermcolors"),
+                onSelect: () => setStatus(menuResults.exported),
               },
               {
                 id: "delete",
@@ -258,12 +266,14 @@ export function DropdownMenuShowcase() {
                 icon: <Icon name="trash" size="sm" />,
                 tone: "danger",
                 separatorBefore: true,
-                onSelect: () => setStatus("Requested delete"),
+                onSelect: () => setStatus(menuResults.delete),
               },
             ]}
           />
           <output className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
-            {status || "Select any menu action"}
+            <Swap reserve={[...copyMessages, ...Object.values(menuResults)]}>
+              {status || menuResults.idle}
+            </Swap>
           </output>
         </div>
       </section>

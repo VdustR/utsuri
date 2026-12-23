@@ -1,3 +1,4 @@
+import { copyMessages } from "./copyFeedback";
 import React, { useState } from "react";
 import {
   useActionFeedback,
@@ -13,9 +14,12 @@ import {
   Switch,
 } from "utsuri";
 
+const exported = "Demo preset exported.";
+const reset = "Swatches reset.";
+
 export function ButtonShowcase() {
   const actions = useActionFeedback();
-  const formats = useActionFeedback();
+  const formats = useActionFeedback([...copyMessages, exported, reset]);
   const [status, setStatus] = useState("Click any button to observe Studio Specular optics");
 
   // Tier 2: Icon swap, Ghost-Grid width lock & isolated SizeMorph pill
@@ -154,7 +158,7 @@ export function ButtonShowcase() {
           </ButtonGroup>
 
           <ButtonGroup aria-label="Split export button">
-            <Button onClick={() => formats.report("Demo preset exported.")}>
+            <Button onClick={() => formats.report(exported)}>
               <Icon name="download-simple" size="sm" /> Export
             </Button>
             <DropdownMenu
@@ -166,7 +170,7 @@ export function ButtonShowcase() {
                   id: "iterm",
                   label: "Export .itermcolors",
                   icon: <Icon name="swatches" size="sm" />,
-                  onSelect: () => formats.report("Demo preset exported."),
+                  onSelect: () => formats.report(exported),
                 },
                 {
                   id: "css",
@@ -184,7 +188,7 @@ export function ButtonShowcase() {
                   icon: <Icon name="arrow-counter-clockwise" size="sm" />,
                   tone: "danger",
                   separatorBefore: true,
-                  onSelect: () => formats.report("Swatches reset."),
+                  onSelect: () => formats.report(reset),
                 },
               ]}
             />

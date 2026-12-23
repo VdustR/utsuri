@@ -334,7 +334,7 @@ export function Example() {
     example: `import { DropdownMenu, useActionFeedback } from "utsuri";
 
 export function Example() {
-  const { copy, feedback } = useActionFeedback();
+  const { copy, feedback } = useActionFeedback(["Copying…", "Copied", "Copy failed"]);
   const onSelect = () => void copy("var(--ut-link)");
   return <>
     <DropdownMenu trigger="Actions ▾" items={[{ id: "copy", label: "Copy", shortcut: "⌘C", onSelect }]} />

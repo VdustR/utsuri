@@ -20,7 +20,13 @@ import { verifyVisual } from "./verify-visual";
 import { verifyDirection } from "./verify-direction";
 import { verifyMotion, auditMotion } from "./verify-motion";
 import { verifyLifecycle } from "./verify-lifecycle";
-import { auditForcedColors, auditKeyboardPath, verifyControl, checkPersistentHover } from "./verify-controls";
+import {
+  auditForcedColors,
+  auditKeyboardPath,
+  verifyCopyMenu,
+  verifyControl,
+  checkPersistentHover,
+} from "./verify-controls";
 import path from "node:path";
 import { existsSync, mkdirSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -878,6 +884,11 @@ try {
     await checkScrollEdges(mobilePage);
     await checkPrecision(mobilePage);
     await auditLinks(mobilePage);
+    if (route === "/components/dropdown-menu" || route === "/templates/analytics") {
+      await mobilePage.setViewportSize({ width: 320, height: 740 });
+      await verifyCopyMenu(mobilePage, route === "/templates/analytics");
+      await mobilePage.setViewportSize({ width: 390, height: 844 });
+    }
     if (route === "/foundations") await verifyTouchLinks(mobilePage);
     if (route === "/components/tabs") {
       const tabs = mobilePage.getByRole("tablist", { name: "Architecture overview tabs" }).getByRole("tab");
