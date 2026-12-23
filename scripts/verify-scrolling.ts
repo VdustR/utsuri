@@ -119,8 +119,65 @@ async function verifyNestedHeadings(page: Page) {
   }
 }
 
+export async function verifyWrappedEdges(page: Page, base: string) {
+  await page.goto(base + "/resilience");
+  await page.evaluate(() => document.fonts.ready);
+  const frame = page.locator(".ut-scroll-frame").filter({ hasText: "The center stays clear" });
+  const view = frame.locator(".ut-scroll-y");
+  await frame.evaluate((el) => (el.style.width = "360px"));
+  await view.evaluate((el) => {
+    for (const row of el.querySelectorAll("p")) {
+      row.style.background = "repeating-linear-gradient(90deg, black 0 2px, white 2px 4px)";
+      row.style.color = "transparent";
+      row.style.minHeight = "48px";
+    }
+    el.scrollTop = 72;
+  });
+  const capture = async () => {
+    const png = await view.screenshot({ scale: "css" });
+    return view.evaluate(async (el, data) => {
+      const image = new Image();
+      image.src = "data:image/png;base64," + data;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      const contrast = (y: number) => {
+        const pixels = ctx.getImageData(el.clientWidth / 2, y, 12, 1).data;
+        const red = Array.from(pixels).filter((_, i) => i % 4 === 0);
+        return Math.max(...red) - Math.min(...red);
+      };
+      return [false, true].map((bottom) =>
+        [1, 6, 12, 18, 32].map((d) => contrast(bottom ? el.clientHeight - d - 1 : d)),
+      );
+    }, png.toString("base64"));
+  };
+  const blurred = await capture();
+  await view.evaluate((el) => el.style.setProperty("--ut-scroll-blur", "0px"));
+  const tinted = await capture();
+  for (const [i, samples] of blurred.entries()) {
+    assert.ok(
+      samples.every((value, j) => !j || value > samples[j - 1]!) &&
+        samples.at(-1)! > 240 &&
+        samples[0]! < tinted[i]![0]!,
+      `Expected progressive blur at ${i ? "bottom" : "top"}: ${JSON.stringify({ blurred, tinted })}`,
+    );
+  }
+  const bounds = await view.evaluate((el) => {
+    const overlay = getComputedStyle(el, "::before");
+    return [parseFloat(overlay.width) - el.clientWidth, parseFloat(overlay.height) - el.clientHeight];
+  });
+  assert.ok(
+    bounds.every((delta) => Math.abs(delta) <= 1),
+    "The mask must fit inside the native tracks",
+  );
+}
+
 export async function verifyScrolling(page: Page, base: string) {
   await page.setViewportSize({ width: 532, height: 780 });
+  await verifyWrappedEdges(page, base);
   await page.goto(base + "/components/table");
   const code = page.locator(".ut-code-body").last();
   await code.scrollIntoViewIfNeeded();

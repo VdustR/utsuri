@@ -62,13 +62,15 @@ import Layout from "../layouts/Layout.astro";
     <div style="display:flex;flex-direction:column;gap:8px;">
       <strong style="font-size:0.9rem;">Scroll edge blur</strong>
       <div class="ut-scroll-frame">
-        <div class="ut-scroll-y" style="max-height:130px;padding:10px 12px;">
-          <p class="ut-muted">01 · At the start, the first line stays sharp.</p>
-          <p class="ut-muted">02 · Scroll down to see the text soften near the top.</p>
-          <p class="ut-muted">03 · The center stays clear as you read.</p>
-          <p class="ut-muted">04 · The scrollbar stays outside the blur.</p>
-          <p class="ut-muted">05 · Reverse direction to see the transition follow the content.</p>
-          <p class="ut-muted">06 · At the end, the last line stays sharp.</p>
+        <div class="ut-scroll-y" style="max-height:130px;">
+          <div class="ut-scroll-content" style="padding:10px 12px;">
+            <p class="ut-muted">01 · At the start, the first line stays sharp.</p>
+            <p class="ut-muted">02 · Scroll down to see the text soften near the top.</p>
+            <p class="ut-muted">03 · The center stays clear as you read.</p>
+            <p class="ut-muted">04 · The scrollbar stays outside the blur.</p>
+            <p class="ut-muted">05 · Reverse direction to see the transition follow the content.</p>
+            <p class="ut-muted">06 · At the end, the last line stays sharp.</p>
+          </div>
         </div>
       </div>
     </div>
