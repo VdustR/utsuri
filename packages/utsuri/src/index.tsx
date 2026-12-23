@@ -132,6 +132,7 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { Drawer as BaseDrawer } from "@base-ui/react/drawer";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
@@ -526,6 +527,160 @@ export type OverlayScope = "viewport" | "container";
 
 type FocusReturn = Pick<React.ComponentProps<typeof BaseDialog.Popup>, "finalFocus">;
 
+type Presentation = "center" | "sheet" | "fullscreen";
+const SheetContext = React.createContext(false);
+
+function DialogBody({ children }: { children: React.ReactNode }) {
+  const sheet = React.useContext(SheetContext);
+  return (
+    <BaseDrawer.Content className={sheet ? "ut-scroll-body ut-scroll-y" : "ut-scroll-body"}>
+      <div data-dialog-body="">{children}</div>
+    </BaseDrawer.Content>
+  );
+}
+
+const sheetStops = [0.5, 1];
+
+function ResponsiveSurface({
+  dialogTitle,
+  presentation,
+  scope,
+  open,
+  onOpenChange,
+  trigger,
+  initialFocus,
+  children,
+  ...popup
+}: React.ComponentProps<typeof Overlay> & { presentation?: Presentation; dialogTitle?: string }) {
+  const { portal, text } = useI18n();
+  const contained = scope === "container" || (scope === undefined && !!portal.container);
+  const container = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [viewport, setViewport] = React.useState<HTMLDivElement | null>(null);
+  const [mode, setMode] = React.useState<Presentation>(presentation ?? "center");
+  const [long, setLong] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(false);
+  const sheet = mode === "sheet";
+  const snaps = sheet && long;
+  React.useLayoutEffect(() => {
+    if (!viewport) return;
+    const visual = viewport.ownerDocument.defaultView?.visualViewport;
+    function measure() {
+      if (!viewport) return;
+      if (!contained && visual) {
+        Object.assign(viewport.style, {
+          top: visual.offsetTop + "px",
+          left: visual.offsetLeft + "px",
+          width: visual.width + "px",
+          height: visual.height + "px",
+        });
+      }
+      setMode(
+        presentation ??
+          (viewport.clientHeight < 480 ? "fullscreen" : viewport.clientWidth < 600 ? "sheet" : "center"),
+      );
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    visual?.addEventListener("resize", measure);
+    visual?.addEventListener("scroll", measure);
+    return () => {
+      observer.disconnect();
+      visual?.removeEventListener("resize", measure);
+      visual?.removeEventListener("scroll", measure);
+    };
+  }, [viewport, contained, presentation]);
+
+  React.useLayoutEffect(() => {
+    const el = panel.current;
+    if (!viewport || !el || !sheet) return;
+    const body = el.querySelector<HTMLElement>("[data-dialog-body]");
+    const footer = el.querySelector<HTMLElement>(".ut-scroll-footer");
+    if (!body || !footer) return;
+    const measure = () => {
+      const style = getComputedStyle(el);
+      const chrome =
+        parseFloat(style.paddingTop) +
+        parseFloat(style.paddingBottom) +
+        2 * parseFloat(style.rowGap) +
+        footer.offsetHeight +
+        (el.querySelector<HTMLElement>(".ut-dialog-title")?.offsetHeight ?? 0);
+      setLong(chrome + body.scrollHeight > viewport.clientHeight / 2 + 1);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    for (const item of [viewport, el, body, ...el.children]) observer.observe(item);
+    return () => observer.disconnect();
+  }, [viewport, sheet, snaps]);
+  return (
+    <BaseDrawer.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={(visible) => {
+        if (!visible) setExpanded(false);
+      }}
+      modal={contained ? "trap-focus" : true}
+      snapPoints={snaps ? sheetStops : undefined}
+      snapToSequentialPoints
+      snapPoint={snaps ? (expanded ? 1 : 0.5) : null}
+      onSnapPointChange={(point, details) => {
+        if (point === null && snaps && expanded && details.reason === "swipe") {
+          details.cancel();
+          setExpanded(false);
+          return;
+        }
+        if (point !== null) setExpanded(point === 1);
+      }}
+    >
+      {trigger}
+      {contained && <div ref={container} data-scope={scope} style={{ display: "contents" }} />}
+      <BaseDrawer.Portal
+        {...portal}
+        container={contained ? container : portal.container}
+        style={{ "--ut-z-overlay": "var(--ut-z-modal)" } as React.CSSProperties}
+      >
+        <BaseDrawer.Backdrop
+          className="ut-dialog-backdrop"
+          data-scope={contained ? "container" : undefined}
+        />
+        <BaseDrawer.Viewport
+          ref={setViewport}
+          className="ut-dialog-viewport"
+          data-scope={contained ? "container" : undefined}
+        >
+          <BaseDrawer.Popup
+            {...popup}
+            ref={panel}
+            data-presentation={mode}
+            data-base-ui-swipe-ignore={sheet ? undefined : ""}
+            data-snaps={snaps ? "" : undefined}
+            initialFocus={
+              initialFocus ? () => panel.current?.querySelector<HTMLElement>(initialFocus) ?? true : undefined
+            }
+          >
+            <div className="ut-scroll-header">
+              <BaseDrawer.Title className="ut-dialog-title">{dialogTitle}</BaseDrawer.Title>
+              {snaps && (
+                <button
+                  type="button"
+                  className="ut-btn ut-sheet-toggle"
+                  data-variant="ghost"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  {expanded ? text("collapseDialog") : text("expandDialog")}
+                </button>
+              )}
+            </div>
+            <SheetContext.Provider value={sheet}>{children}</SheetContext.Provider>
+          </BaseDrawer.Popup>
+        </BaseDrawer.Viewport>
+      </BaseDrawer.Portal>
+    </BaseDrawer.Root>
+  );
+}
+
 function Overlay({
   alert = false,
   scope,
@@ -625,7 +780,7 @@ type DialogOptions = {
   agentConfirm?: string;
 };
 
-export type DialogProps = DialogOptions & OverlayState;
+export type DialogProps = DialogOptions & OverlayState & { presentation?: Presentation };
 export type AlertDialogProps = OverlayState &
   Omit<DialogOptions, "initialFocus" | "scope"> & { description: string };
 
@@ -638,6 +793,7 @@ export function Dialog(props: DialogProps) {
 }
 
 function DialogSurface({
+  presentation,
   alert,
   open,
   onOpenChange,
@@ -690,10 +846,19 @@ function DialogSurface({
         } as React.CSSProperties)
       : undefined;
 
+  const body = (
+    <>
+      {description && (
+        <BaseDialog.Description className="ut-description">{description}</BaseDialog.Description>
+      )}
+      {children}
+    </>
+  );
+  const Surface = alert ? Overlay : ResponsiveSurface;
   return (
-    <Overlay
+    <Surface
+      {...(alert ? { alert } : { presentation, dialogTitle: title })}
       finalFocus={finalFocus}
-      alert={alert}
       open={open}
       onOpenChange={onOpenChange}
       scope={scope}
@@ -719,13 +884,8 @@ function DialogSurface({
         )
       }
     >
-      <BaseDialog.Title className="ut-dialog-title ut-scroll-header">{title}</BaseDialog.Title>
-      <div className="ut-scroll-body">
-        {description && (
-          <BaseDialog.Description className="ut-description">{description}</BaseDialog.Description>
-        )}
-        {children}
-      </div>
+      {alert && <BaseDialog.Title className="ut-dialog-title ut-scroll-header">{title}</BaseDialog.Title>}
+      {alert ? <div className="ut-scroll-body">{body}</div> : <DialogBody>{body}</DialogBody>}
       <div className="ut-dialog-actions ut-scroll-footer">
         <BaseDialog.Close className="ut-btn" data-cancel="">
           {cancelLabel}
@@ -740,7 +900,7 @@ function DialogSurface({
           {confirmLabel}
         </BaseDialog.Close>
       </div>
-    </Overlay>
+    </Surface>
   );
 }
 

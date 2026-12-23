@@ -1701,6 +1701,82 @@
     }
   }
 
+  [data-dialog-body] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ut-panel-gap);
+  }
+
+  .ut-scroll-body:has(> [data-dialog-body]:empty) { display: none; }
+
+  .ut-dialog-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ut-z-modal);
+    overflow: clip;
+    pointer-events: none;
+    &[data-scope="container"] { position: absolute; }
+  }
+
+  .ut-dialog-viewport > .ut-dialog-content {
+    position: absolute;
+    pointer-events: auto;
+    width: min(440px, calc(100% - 32px));
+    max-block-size: calc(100% - 32px);
+    overscroll-behavior: contain;
+    & > .ut-scroll-header { text-wrap-style: balance; }
+  }
+
+  .ut-dialog-content:is([data-presentation="sheet"], [data-presentation="fullscreen"]) {
+    inset: auto 0 0;
+    width: 100%;
+    max-block-size: 100%;
+    padding-block: max(var(--ut-panel-inset), env(safe-area-inset-top)) max(var(--ut-panel-inset), env(safe-area-inset-bottom));
+    padding-left: max(var(--ut-panel-inset), env(safe-area-inset-left));
+    padding-right: max(var(--ut-panel-inset), env(safe-area-inset-right));
+    border-radius: var(--ut-radius-lg) var(--ut-radius-lg) 0 0;
+    transform: none;
+
+    & > .ut-scroll-footer {
+      flex: none;
+      margin-top: auto;
+    }
+    & > .ut-scroll-header { flex: none; }
+    &[data-presentation="fullscreen"] {
+      height: 100%;
+      border-radius: 0;
+    }
+    &[data-presentation="sheet"] {
+      overflow: clip;
+      & > .ut-scroll-body {
+        flex: 0 1 auto;
+        min-height: 0;
+        overscroll-behavior: contain;
+      }
+      --ut-sheet-offset: max(0px, calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px)));
+      transform: translateY(var(--ut-sheet-offset));
+      &[data-snaps] {
+        height: 100%;
+        & > .ut-scroll-footer {
+          margin-bottom: var(--ut-sheet-offset);
+        }
+      }
+      &[data-swiping] { transition: none; }
+      & > .ut-scroll-header {
+        display: flex;
+        gap: var(--ut-panel-gap);
+        align-items: center;
+        justify-content: space-between;
+        touch-action: none;
+      }
+    }
+    & .ut-sheet-toggle {
+      flex: none;
+      align-self: center;
+      touch-action: none;
+    }
+  }
+
   .ut-description {
     text-wrap-style: pretty;
     overflow-wrap: anywhere;

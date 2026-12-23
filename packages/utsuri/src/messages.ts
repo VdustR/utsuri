@@ -22,6 +22,8 @@ export const messages = {
     de: "Keine Vorschläge",
     ar: "لا توجد اقتراحات",
   },
+  expandDialog: { en: "Expand", zh: "展開", ja: "展開", de: "Erweitern", ar: "توسيع" },
+  collapseDialog: { en: "Collapse", zh: "收合", ja: "折りたたむ", de: "Einklappen", ar: "طي" },
   cancel: { en: "Cancel", zh: "取消", ja: "キャンセル", de: "Abbrechen", ar: "إلغاء" },
   confirm: { en: "Confirm", zh: "確認", ja: "確認", de: "Bestätigen", ar: "تأكيد" },
   earlier: {

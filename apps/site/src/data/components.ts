@@ -954,7 +954,7 @@ export function Example() {
     category: "feedback",
     optics: "interactive",
     summary:
-      "Modal window with scroll lock, Escape dismissal, focus restoration, and Cancel-first destructive safety.",
+      "Dialog adapts to the available space, locks background scrolling in the viewport and returns focus on dismissal.",
     variants: [
       {
         name: "destructive confirmation",
@@ -968,7 +968,7 @@ export function Example() {
     },
     a11y: [
       'Viewport dialogs lock background scrolling. Use scope="container" inside a positioned panel to keep the backdrop local. Escape returns focus to the trigger.',
-      "max-block-size: calc(100dvh - 32px) ensures small screens stay scrollable.",
+      "Use Expand and Collapse to resize a long sheet without dragging.",
     ],
     example: `import { Dialog } from "utsuri";
 
@@ -989,7 +989,7 @@ export function Example() {
     ],
     useCases: {
       whenToUse: ["Richer multi-field forms or detail inspectors that benefit from full viewport height."],
-      whenNotToUse: ["Short binary yes/no confirmations — use centered Dialog."],
+      whenNotToUse: ["Short binary yes/no confirmations — use AlertDialog."],
     },
     a11y: [
       'Use scope="container" inside a positioned panel to limit the backdrop and trap focus without locking the page. This is the default inside a configured shadow root.',
