@@ -8,6 +8,7 @@ import {
   Icon,
   Input,
   Select,
+  Slider,
   Switch,
   useForm,
 } from "utsuri";
@@ -35,18 +36,8 @@ function DialogPreview() {
         Start with Dialog. It centers when there’s room, opens from the bottom in narrow spaces and fills
         short windows. Resize the frame while editing to keep your draft in view.
       </p>
+      <Slider label="Maximum frame width (px)" min={300} max={800} value={width} onValueChange={setWidth} />
       <div className="site-row" style={{ flexWrap: "wrap" }}>
-        <label>
-          Frame width{" "}
-          <input
-            type="range"
-            min="300"
-            max="800"
-            value={width}
-            onChange={(e) => setWidth(e.currentTarget.valueAsNumber)}
-          />{" "}
-          {width} px max
-        </label>
         <Select
           label="Content"
           options={[
