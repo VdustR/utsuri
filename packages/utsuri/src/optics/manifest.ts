@@ -143,6 +143,7 @@ export const OPTICS_EXEMPT_CLASSES = [
   "ut-scroll-thumb",
   "ut-field",
   "ut-field-error",
+  "ut-copy-detail",
   "ut-feedback",
   "ut-stable-text",
   "ut-field-hint",

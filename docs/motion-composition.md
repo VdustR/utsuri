@@ -73,7 +73,7 @@ Separately, Chrome with 4× CPU throttling ran both stylesheet revisions side by
 | [CommandPalette](../packages/utsuri/src/index.tsx) | command-palette | Context | Keep search focus and the current command while filtering. |
 | [ComposerInput](../packages/utsuri/src/input-intelligence.tsx) | Mixed group | Feedback | Keep draft text stable while composing. |
 | [ContextMenu](../packages/utsuri/src/index.tsx) | context-menu | Context | Preserve the active item and dismiss nested layers in order. |
-| [CopyButton](../packages/utsuri/src/index.tsx) | toast | Feedback | Report success or failure without changing the button width. |
+| [CopyButton](../packages/utsuri/src/index.tsx) | toast | Feedback | Keep the label and icon slot stable. [Show the result](../DESIGN.md#copy-feedback) with a check or warning. |
 | [DataTable](../packages/utsuri/src/data.tsx) | table | Context | Keep the row identity through sorting and filtering. |
 | [DateRangeField](../packages/utsuri/src/entry.tsx) | date-range-field | Feedback | Keep focus and the selected date distinct during navigation. |
 | [Dialog](../packages/utsuri/src/index.tsx) | dialog | Context | Return focus after dismissal even if entry is interrupted. |

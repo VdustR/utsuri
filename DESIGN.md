@@ -404,6 +404,12 @@ Choose the location by cause. Apply this to every component, template, example a
 | Unsolicited external event outside the current view | A durable inbox or event record, with an optional low-priority `ToastViewport` notice | Announce once without moving focus. Dismissal must preserve the record. |
 | Blocking problem or required decision | A persistent inline error, banner or alert dialog | Keep the explanation and next step available until resolved. |
 
+### Copy feedback
+
+Keep the action label, accessible name, focus and hit target stable. Replacing “Copy” with “Copied” changes the action people see even if the button width stays constant. For both labeled and icon-only actions, use `CopyButton`. Change only the symbol in its existing slot after the write settles. Show a check on success and a persistent warning on failure. Keep delayed progress and error details anchored outside layout. Escape dismisses the detail. Focus or hover reveals it again. Retry with the same button. Announce the localized result through one mounted status region and hide duplicate visual detail from assistive technology.
+
+For a dismissed menu, reserve space at its surviving trigger or row for every localized outcome, including pending, failure, custom success and any initial prompt. Use `useActionFeedback(reserve)` or an unkeyed `Swap` in a single status region. Test wrapping and adjacent positions at narrow and wide widths through retry and recovery. Avoid fixed widths, clipping and relying on CLS alone.
+
 ### Implementation
 
 Keep one `useActionFeedback()` instance per independent action. Render its `feedback` beside the trigger before the first interaction. For externally managed state, keep `InlineFeedback` mounted and update its content. Use one polite status region per outcome. Avoid duplicate live regions, color-only results and resizing buttons. A validation error also needs an association with its field.
@@ -478,7 +484,7 @@ Size a row for the states it can enter. A check, sorting arrow or other transien
 - Use `active: false` on an unchecked `DropdownMenu` or context menu item and `active: true` when selected. Omit the property for commands that cannot be checked. The shared `MenuItemContent` keeps the shortcut and check separate. A custom host supplies its own role, accessible state and keyboard handling.
 - Select and Combobox keep the indicator space mounted while Base UI mounts the check on demand. Autocomplete suggestions and plain commands need no empty check column. Sortable table headers reserve space in unsorted, ascending and descending states. Static headers remain unchanged.
 - Use the internal `IndicatorSlot` for a single conditional glyph. It occupies one nonshrinking `--ut-icon-sm` square at the logical end. Keep it decorative and noninteractive. The control owns the accessible state. Let the label shrink and wrap, including inside long tokens. Size the surface to its content within the available inline space. Do not clip the label or lock row height.
-- For text that changes width, reserve the widest label as in `CopyButton`. Keep progress, validation detail and new content in their own region. Give independent actions a real focusable target.
+- For controls whose action changes, reserve the widest label with `Swap`. For an unchanged action such as copy, keep its label stable and follow [Copy feedback](#copy-feedback). Keep progress, validation detail and new content in their own region. Give independent actions a real focusable target.
 
 ### Acceptance and regression
 

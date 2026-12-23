@@ -1621,9 +1621,11 @@ export interface CopyButtonProps {
 }
 
 export function CopyButton({ value, label, iconOnly, disabled, variant = "ghost" }: CopyButtonProps) {
-  const { text, copyLabels } = useI18n();
+  const { text, portal } = useI18n();
+  const icon = useRef<SVGSVGElement>(null);
+  const [dismissed, setDismissed] = React.useState(false);
   label ??= text("copy");
-  const { phase, message, pending, copy, clear, wait } = useActionFeedback();
+  const { phase, message, pending, copy, clear } = useActionFeedback();
   useEffect(() => {
     if (phase !== "success") return;
     const timer = window.setTimeout(clear, 1800);
@@ -1632,7 +1634,6 @@ export function CopyButton({ value, label, iconOnly, disabled, variant = "ghost"
   useEffect(() => {
     clear();
   }, [typeof value === "string" ? value : null, clear]);
-  const state = wait === "quiet" ? "idle" : phase;
   return (
     <>
       <Button
@@ -1640,23 +1641,43 @@ export function CopyButton({ value, label, iconOnly, disabled, variant = "ghost"
         aria-label={label}
         disabled={disabled}
         pending={pending}
-        onClick={() => void copy(typeof value === "function" ? value() : value)}
+        onFocus={() => setDismissed(false)}
+        onBlur={() => setDismissed(true)}
+        onPointerEnter={() => setDismissed(false)}
+        onClick={() => {
+          setDismissed(false);
+          void copy(typeof value === "function" ? value() : value);
+        }}
       >
-        <Icon name={phase === "success" ? "check" : phase === "error" ? "warning" : "copy"} size="sm" />
-        {iconOnly ? null : <Swap stateKey={state} labels={{ idle: label, ...copyLabels }} />}
+        <Icon
+          ref={icon}
+          name={phase === "success" ? "check" : phase === "error" ? "warning" : "copy"}
+          size="sm"
+        />
+        {!iconOnly && label}
       </Button>
-      {iconOnly ? (
-        <span
-          role="status"
-          className={phase === "error" ? "ut-field-error" : "ut-field-hint"}
-          style={{ order: 1 }}
-        >
-          <Swap stateKey={state} labels={{ idle: "", ...copyLabels }} />
-        </span>
-      ) : (
-        <span role="status" className="ut-sr-only">
-          {message}
-        </span>
+      <span role="status" aria-atomic="true" className="ut-sr-only">
+        {message}
+      </span>
+      {message && phase !== "success" && !dismissed && (
+        <BaseTooltip.Root open onOpenChange={(open) => setDismissed(!open)}>
+          <BaseTooltip.Portal {...portal}>
+            <BaseTooltip.Positioner
+              anchor={() => icon.current?.closest("button") ?? null}
+              className="ut-copy-detail"
+              sideOffset={6}
+              aria-hidden="true"
+              style={{ zIndex: "var(--ut-z-tooltip)", pointerEvents: "none" }}
+            >
+              <BaseTooltip.Popup
+                className="ut-tooltip-content"
+                style={{ maxInlineSize: "var(--available-width)" }}
+              >
+                {message}
+              </BaseTooltip.Popup>
+            </BaseTooltip.Positioner>
+          </BaseTooltip.Portal>
+        </BaseTooltip.Root>
       )}
     </>
   );

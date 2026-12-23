@@ -2238,6 +2238,8 @@
     letter-spacing: -0.015em;
   }
 
+  .ut-copy-detail[data-anchor-hidden] { visibility: hidden; }
+
   .ut-tooltip-content {
     padding: 5px 9px;
     border-radius: var(--ut-radius-sm);

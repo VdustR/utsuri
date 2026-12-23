@@ -33,16 +33,51 @@ export async function verifyFeedback(page, root, item) {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
   assert.equal(await root.getByText("Copied CSS tokens", { exact: true }).count(), 1);
   const copy = root.getByRole("button", { name: "Copy preset" });
-  const box = await copy.boundingBox();
+  const status = copy.locator(':scope + [role="status"]');
+  const layout = () =>
+    copy.evaluate((el) => {
+      const rect = (node) => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return [x, y, width, height];
+      };
+      return [
+        el.innerText,
+        rect(el),
+        rect(el.querySelector("svg")),
+        rect(el.previousElementSibling),
+        rect(el.parentElement),
+      ];
+    });
   await copy.focus();
+  const initial = await layout();
+  const icon = () => copy.locator("svg > g").innerHTML();
+  const original = await icon();
   await page.keyboard.press("Enter");
   assert.equal(await copy.getAttribute("aria-busy"), "true");
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => window.pendingWrite.count), 4);
+  await status.filter({ hasText: "Copying…" }).waitFor();
+  assert.deepEqual(await layout(), initial);
+  await page.evaluate(() => window.pendingWrite.reject(new Error("Denied")));
+  await status.filter({ hasText: "Copy failed" }).waitFor();
+  await page.locator(".ut-tooltip-content").filter({ hasText: "Copy failed" }).waitFor();
+  assert.deepEqual(await layout(), initial);
+  await page.keyboard.press("Escape");
+  await page.locator(".ut-copy-detail").waitFor({ state: "hidden" });
+  assert.equal(await status.textContent(), "Copy failed");
+  const warning = await icon();
+  assert.notEqual(warning, original);
+  await page.keyboard.press("Enter");
   await page.evaluate(() => window.pendingWrite.resolve());
-  await copy.getByText("Copied", { exact: true }).filter({ visible: true }).waitFor();
+  await status.filter({ hasText: "Copied" }).waitFor();
+  assert.notEqual(await icon(), original);
+  assert.notEqual(await icon(), warning);
+  assert.deepEqual(await layout(), initial);
+  await status.filter({ hasText: "Copied" }).waitFor({ state: "detached" });
+  assert.equal(await icon(), original);
+  assert.deepEqual(await layout(), initial);
   assert.equal(await copy.evaluate((el) => document.activeElement === el), true);
-  assert.equal((await copy.boundingBox()).width, box.width);
+
   assert.equal(await notifications.count(), 0);
   await page.evaluate(() => {
     delete navigator.clipboard;

@@ -178,6 +178,29 @@ export async function verifyEmbedded(page, base) {
     assert.deepEqual(result, [true, count, count]);
   }
   await page.emulateMedia({ forcedColors: "none" });
+  const row = widget.locator("[data-copy-row]");
+  await row.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const snapshot = () =>
+    row.evaluate((el) =>
+      Array.from(el.querySelectorAll("button"), (button) => {
+        const { x, y, width, height } = button.getBoundingClientRect();
+        return [x, y, width, height, button.innerText];
+      }),
+    );
+  const initial = await snapshot();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined }),
+  );
+  for (const button of await row.getByRole("button").all()) {
+    await button.press("Enter");
+    await widget.locator(".ut-tooltip-content").filter({ hasText: "Kopieren fehlgeschlagen" }).waitFor();
+    assert.equal(await button.evaluate((el) => el.getRootNode().activeElement === el), true);
+    assert.deepEqual(await snapshot(), initial);
+    await page.keyboard.press("Escape");
+    await widget.locator(".ut-copy-detail").waitFor({ state: "hidden" });
+  }
+  assert.equal(await row.getByRole("status").filter({ hasText: "Kopieren fehlgeschlagen" }).count(), 2);
+  await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
   await page.locator("#dispose").click();
   await widget.locator("time").waitFor({ state: "detached" });
   assert.deepEqual(await host(), before);

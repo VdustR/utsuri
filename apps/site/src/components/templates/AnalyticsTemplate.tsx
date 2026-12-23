@@ -1,3 +1,4 @@
+import { idCopied, idMessages } from "../copyFeedback";
 import React, { useMemo, useState } from "react";
 import {
   useActionFeedback,
@@ -184,7 +185,7 @@ export function AnalyticsTemplate() {
         header: "",
         enableSorting: false,
         cell: function Actions({ row }) {
-          const rowCopy = useActionFeedback();
+          const rowCopy = useActionFeedback(idMessages);
           return (
             <>
               <DropdownMenu
@@ -203,7 +204,7 @@ export function AnalyticsTemplate() {
                   {
                     id: "copy",
                     label: "Copy Endpoint ID",
-                    onSelect: () => void rowCopy.copy(row.original.id, "ID copied"),
+                    onSelect: () => void rowCopy.copy(row.original.id, idCopied),
                   },
                 ]}
               />

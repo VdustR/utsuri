@@ -1,3 +1,4 @@
+import { idCopied, idMessages } from "./copyFeedback";
 import React, { useMemo, useState } from "react";
 import {
   Swap,
@@ -237,7 +238,7 @@ export function TableShowcase() {
         header: "Actions",
         enableSorting: false,
         cell: function Actions({ row }) {
-          const rowCopy = useActionFeedback(["ID copied", "Copy failed"]);
+          const rowCopy = useActionFeedback(idMessages);
           return (
             <>
               <DropdownMenu
@@ -259,7 +260,7 @@ export function TableShowcase() {
                     label: "Copy Node ID",
                     icon: <Icon name="copy" size="sm" />,
                     onSelect: () => {
-                      void rowCopy.copy(row.original.id, "ID copied");
+                      void rowCopy.copy(row.original.id, idCopied);
                     },
                   },
                   {

@@ -1,6 +1,43 @@
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright-core";
 
+export async function verifyCopyMenu(page: Page, analytics: boolean) {
+  const trigger = page.getByRole("button", { name: analytics ? /^Actions for / : /^Actions$/ }).first();
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await trigger.focus();
+  const geometry = () =>
+    trigger.evaluate((el) => {
+      const row = el.closest("tr") ?? el.parentElement!;
+      return [el, row, row.nextElementSibling, row.querySelector("output, [role=status]")].map((node) => {
+        if (!node) return null;
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return [x, y, width, height];
+      });
+    });
+  const initial = await geometry();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async () => {} },
+    });
+  });
+  try {
+    await trigger.press("Enter");
+    const item = page.getByRole("menuitem", { name: analytics ? /Copy Endpoint ID/ : /Copy Token CSS/ });
+    await item.press("Enter");
+    await page
+      .getByRole("status")
+      .filter({ hasText: analytics ? "ID copied" : "Copied" })
+      .first()
+      .waitFor();
+    await item.waitFor({ state: "hidden" });
+    await trigger.and(page.locator(":focus")).waitFor();
+    assert.deepEqual(await geometry(), initial);
+  } finally {
+    await page.evaluate(() => Reflect.deleteProperty(navigator, "clipboard"));
+  }
+}
+
 export async function auditKeyboardPath(page: Page) {
   const demo = page.locator('astro-island[component-export="ComponentLiveDemo"]');
   const failures = new Set<string>();
@@ -721,9 +758,10 @@ export async function verifyControl(page: Page, slug: string) {
         });
       });
       await copy.click();
-      await copy.getByText("Copy failed", { exact: true }).filter({ visible: true }).waitFor();
+      await page.locator(".ut-tooltip-content").filter({ hasText: "Copy failed" }).waitFor();
       await copy.click();
-      await copy.getByText("Copied", { exact: true }).filter({ visible: true }).waitFor();
+      await copy.locator(':scope + [role="status"]').filter({ hasText: "Copied" }).waitFor();
+      assert.equal(await copy.innerText(), "Copy code");
       assert.equal(
         await page.locator("body").getAttribute("data-copied"),
         await page.locator(".ut-code-body code").textContent(),
