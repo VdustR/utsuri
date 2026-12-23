@@ -13,6 +13,12 @@ Rich interfaces should take little code to use. A developer who knows the conten
 
 The catalog test checks actual examples. The defaults fixture tests interaction and form results. Reviewers decide which choices require product knowledge. No extra consumer configuration is required to satisfy these checks.
 
+### Make the simplest example work in common situations
+
+Let people choose a component by what they want to do. The component should handle available space, input methods and accessibility by default. Reserve overrides for decisions that require product knowledge. If callers need to memorize when to switch components or repeat a breakpoint, move that decision into the component.
+
+For example, Dialog measures its viewport or containing panel. Below 480 CSS pixels of height it fills the space. Otherwise, below 600 pixels of width it opens as a bottom sheet. Short content fits naturally. Longer content starts halfway up and offers both dragging and a button to change height. In wider spaces the dialog centers. Keep the same controls mounted through these changes. AlertDialog stays centered for explicit decisions.
+
 ### One source for each decision
 
 - **Changing labels.** Write each finite set of strings once. Give `Swap` a state key and a label map. The same map determines visible text and reserved space. Keep only the current value in the accessibility tree. For unpredictable text, allow wrapping and use `reserve` only for safe representative strings. Keep icons and rich content in children. Never render extra controls for measurement.

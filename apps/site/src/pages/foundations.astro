@@ -16,9 +16,10 @@ import Layout from "../layouts/Layout.astro";
 
   <section id="correct-by-default" class="ut-card ut-prose">
     <h2 class="ut-display">Correct by default</h2>
+    <p>Choose a component for the task. Its simplest use should cover common layouts, input methods and accessibility needs. Override a default only when the task requires it.</p>
     <p>Start with the content and the action. A checkbox needs a label. Give it a name to submit it with a form and use <code>defaultChecked</code> to start checked.</p>
     <p><code>{'<Checkbox label="Email updates" name="updates" defaultChecked />'}</code></p>
-    <p>To observe changes, add <code>onCheckedChange</code>. Pass <code>checked</code> as well when another control needs to change it. A <a href={sitePath("/components/dialog")}>dialog</a> with its own trigger can open and close on its own.</p>
+    <p>To observe changes, add <code>onCheckedChange</code>. Pass <code>checked</code> as well when another control needs to change it. A <a href={sitePath("/components/dialog")}>dialog</a> with its own trigger manages focus and adapts to the space available. You don’t need a breakpoint or a separate mobile component.</p>
     <p>Write each changing label once. <code>{'<Swap stateKey={saved} labels={{ true: "Saved", false: "Save" }} />'}</code> reserves both widths before the first click.</p>
     <p>Start a <a href={sitePath("/components/table")}>table</a> with rows and columns or a <a href={sitePath("/components/charts")}>chart</a> with a data series. Add virtualization or live updates when the data calls for them.</p>
   </section>

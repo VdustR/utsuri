@@ -8,6 +8,7 @@ import {
   Icon,
   Input,
   Select,
+  Slider,
   Switch,
   useForm,
 } from "utsuri";
@@ -23,6 +24,84 @@ const REGION_OPTIONS = [
   { value: "us-west-2", label: "Oregon (us-west-2)" },
   { value: "eu-central-1", label: "Frankfurt (eu-central-1)" },
 ];
+
+function DialogPreview() {
+  const [width, setWidth] = useState(360);
+  const [length, setLength] = useState("long");
+  const [layout, setLayout] = useState<"auto" | "center" | "sheet" | "fullscreen">("auto");
+  return (
+    <section style={{ display: "grid", gap: 12, minWidth: 0 }}>
+      <h3 className="ut-display site-example-title">One dialog, different spaces</h3>
+      <p>
+        Start with Dialog. It centers when there’s room, opens from the bottom in narrow spaces and fills
+        short windows. Resize the frame while editing to keep your draft in view.
+      </p>
+      <Slider label="Maximum frame width (px)" min={300} max={800} value={width} onValueChange={setWidth} />
+      <div className="site-row" style={{ flexWrap: "wrap" }}>
+        <Select
+          label="Content"
+          options={[
+            { label: "Short", value: "short" },
+            { label: "Long", value: "long" },
+          ]}
+          value={length}
+          onValueChange={setLength}
+        />
+        <Select
+          label="Presentation"
+          options={["auto", "center", "sheet", "fullscreen"].map((value) => ({ value, label: value }))}
+          value={layout}
+          onValueChange={(v) => {
+            if (v === "auto" || v === "center" || v === "sheet" || v === "fullscreen") setLayout(v);
+          }}
+        />
+      </div>
+      <p>
+        Drag the title or press Enter on Expand or Collapse. Tab through the controls and press Escape to
+        return to the trigger.
+      </p>
+      <div
+        style={{
+          position: "relative",
+          isolation: "isolate",
+          width: "100%",
+          maxWidth: width,
+          height: 560,
+          overflow: "hidden",
+          border: "1px solid var(--ut-border-strong)",
+          borderRadius: "var(--ut-radius-lg)",
+          display: "grid",
+          placeItems: "center",
+          background: "var(--ut-surface-sunken)",
+        }}
+      >
+        <Dialog
+          scope="container"
+          {...(layout === "auto" ? {} : { presentation: layout })}
+          trigger="Edit project"
+          title="Project settings"
+        >
+          <label>
+            Project name
+            <Input defaultValue="Studio" />
+          </label>
+          {length === "long" &&
+            Array.from({ length: 12 }, (_, i) => (
+              <label key={i}>
+                Milestone {i + 1}
+                <Input />
+              </label>
+            ))}
+        </Dialog>
+      </div>
+      <p>
+        Omit <code>presentation</code> for automatic sizing. To keep the previous centered layout, set{" "}
+        <code>presentation="center"</code>. Choose <code>"sheet"</code> or <code>"fullscreen"</code> only when
+        the task calls for it. AlertDialog stays centered.
+      </p>
+    </section>
+  );
+}
 
 export function DialogShowcase() {
   const release = useActionFeedback();
@@ -53,7 +132,7 @@ export function DialogShowcase() {
         <div>
           <h3 className="ut-display site-example-title">Standard Modal Dialog</h3>
           <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
-            Centered modal with translucent backdrop, scroll lock, <code>Escape</code> dismissal, and
+            Adaptive modal with translucent backdrop, scroll lock, <code>Escape</code> dismissal, and
             automatic focus restoration to the trigger.
           </p>
         </div>
@@ -273,6 +352,7 @@ export function DialogShowcase() {
         </div>
         {cluster.feedback}
       </section>
+      <DialogPreview />
     </div>
   );
 }
