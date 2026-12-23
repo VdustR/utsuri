@@ -1,5 +1,11 @@
 # utsuri
 
+## 0.0.1-beta.5
+
+### Patch Changes
+
+- bc111e1: Dialog now adapts to its available space. Omit presentation for automatic layout or set presentation="center" to retain the previous layout. Use "sheet" or "fullscreen" to fix the layout for a specific task. AlertDialog stays centered.
+
 ## 0.0.1-beta.4
 
 ### Patch Changes
