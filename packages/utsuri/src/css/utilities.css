@@ -345,6 +345,7 @@
       @supports (container-type: scroll-state) {
         /* A shared grid cell keeps the overlay inside the native tracks, even on a two-axis scrollport. */
         .ut-scroll-viewport:has(> .ut-scroll-content),
+        .ut-scroll-y:has(> .ut-scroll-content:only-child),
         :is(.ut-scroll-x, .ut-scroll-y, .ut-table-wrap):has(> .ut-table),
         .ut-scroll-frame > :is(.ut-scroll-x, .ut-scroll-y):has(> div:only-child) {
           display: grid;
@@ -412,7 +413,11 @@
         /* An unoccupied edge needs no placeholder bar. */
         :has(> :is(.ut-scroll-body, .ut-drawer-body, .ut-command-list, .ut-select-list)),
         .ut-sidebar-pane:has(> .ut-nav),
-        .ut-scroll-y:not(:has(> .ut-table), .ut-scroll-frame > :has(> div:only-child), .ut-scroll-header + *) {
+        .ut-scroll-y:not(
+          :has(> .ut-table, > .ut-scroll-content:only-child),
+          .ut-scroll-frame > :has(> div:only-child),
+          .ut-scroll-header + *
+        ) {
           container-type: scroll-state;
           &:is(.ut-scroll-y):not(:has(> .ut-scroll-body)) {
             --_bar-pad: 0px;
