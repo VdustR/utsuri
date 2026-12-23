@@ -1,5 +1,11 @@
 # utsuri
 
+## 0.0.1-beta.3
+
+### Patch Changes
+
+- 71726f9: Keep scroll edge blur aligned with the viewport for padded content. For custom vertical scroll frames, move padding from `.ut-scroll-y` to a single `.ut-scroll-content` child around the rows. Keep the height limit on the scroller. Unpadded lists need no changes.
+
 ## 0.0.1-beta.2
 
 ### Patch Changes
