@@ -1,3 +1,4 @@
+import { verifyFont } from "./verify-font.mjs";
 import { verifyReading } from "./verify-reading.mjs";
 import { verifyDialog } from "./verify-dialog.mjs";
 import { verifyStatus } from "./verify-status.mjs";
@@ -28,6 +29,7 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  await verifyFont(browser, url);
   await verifyReading(browser, url);
   await verifyDialog(browser, url);
   await verifyStatus(browser, url);

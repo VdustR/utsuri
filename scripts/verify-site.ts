@@ -479,6 +479,30 @@ try {
       }
       if (route === "/foundations" && !(await page.locator("#optical-precision").count()))
         errors.push("Missing optical precision section");
+      const uncovered = await page.evaluate(() => {
+        const ranges = [...document.fonts]
+          .filter((face) => face.family.includes("Shippori Mincho"))
+          .flatMap((face) => face.unicodeRange.split(","))
+          .map((range) =>
+            range
+              .trim()
+              .slice(2)
+              .split("-")
+              .map((point) => parseInt(point, 16)),
+          );
+        const missing = new Set<string>();
+        for (const el of document.querySelectorAll("main .ut-display, main :is(h1, h2, h3)")) {
+          if (!getComputedStyle(el).fontFamily.includes("Shippori")) continue;
+          for (const char of el.textContent.match(
+            /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu,
+          ) ?? []) {
+            const point = char.codePointAt(0)!;
+            if (!ranges.some(([from = 0, to = from]) => point >= from && point <= to)) missing.add(char);
+          }
+        }
+        return [...missing].join("");
+      });
+      if (uncovered) errors.push(`[font] ${route} heading subset lacks ${uncovered}`);
       const textLen = await page.evaluate(() => document.body.innerText.trim().length);
       if (textLen < 40) {
         errors.push(`[${scheme}] [${route}] unexpectedly empty body (${textLen} chars)`);

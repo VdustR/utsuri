@@ -1,0 +1,30 @@
+/* Website only. See ../fonts/README.md for the source, coverage and loading strategy. */
+@font-face {
+  font-family: "Shippori Mincho";
+  font-weight: 700;
+  font-display: block;
+  src: url("../fonts/shippori-mincho-latin-700.woff2?inline") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2015, U+2018-201F, U+2022, U+2026, U+2032, U+2033, U+20AC, U+2122, U+2190-2193, U+2212;
+}
+
+@font-face {
+  font-family: "Shippori Mincho";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/shippori-mincho-han-700.woff2") format("woff2");
+  unicode-range: U+4E2D, U+5149, U+5167, U+5247, U+52D5, U+5370, U+5617, U+5B78, U+5B89, U+5BB9, U+5BDF, U+6392, U+65B7, U+6846, U+6975, U+6DF7, U+7248, U+756B, U+7684, U+7A84, U+7A97, U+7AEF, U+7E2E, U+81EA, U+8207, U+82F1, U+884C, U+898F, U+8996, U+89C0, U+8A66, U+8DD1, U+9632, U+975C, U+FF08, U+FF09;
+}
+
+@font-face {
+  font-family: "Utsuri Signature";
+  font-weight: 600;
+  font-display: block;
+  src: url("../fonts/shippori-mincho-signature-600.woff2?inline") format("woff2");
+  unicode-range: U+3046, U+3064, U+308A;
+}
+
+:root {
+  --ut-font-display:
+    "Shippori Mincho", "Songti TC", "Hiragino Mincho ProN",
+    "Yu Mincho", "Noto Serif CJK TC", Georgia, serif;
+}
