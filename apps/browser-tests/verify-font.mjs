@@ -33,7 +33,11 @@ export async function verifyFont(browser, url) {
     await page.addInitScript(trace);
     for (const path of ["", "why-utsuri/", ""]) {
       await page.goto(url + path);
-      await page.evaluate(() => document.fonts.ready);
+      await page.waitForFunction(() => window.heights.length > 0);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const heights = await page.evaluate(() => window.heights);
       assert.equal(heights.length, 1, `${path || "home"} title changed height at ${width}px: ${heights}`);
       assert.deepEqual(await page.evaluate(embedded), ["loaded", "loaded"]);
