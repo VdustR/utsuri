@@ -20,6 +20,7 @@ import { verifyVisual } from "./verify-visual";
 import { verifyDirection } from "./verify-direction";
 import { verifyMotion, auditMotion } from "./verify-motion";
 import { verifyLifecycle } from "./verify-lifecycle";
+import { verifyType } from "./verify-type";
 import {
   auditForcedColors,
   auditKeyboardPath,
@@ -1231,6 +1232,7 @@ try {
     `[precision] checked ${surfaces} surfaces, ${icons} rendered icons and ${frames} nested frames`,
   );
   await verifyPrecision(browser, baseUrl);
+  await verifyType(browser, baseUrl);
   const stress = await browser.newPage({ viewport: { width: 320, height: 790 } });
   await setTransparency(stress);
   stress.on("pageerror", (error) => errors.push(`[content] ${stress.url()} ${error.message}`));

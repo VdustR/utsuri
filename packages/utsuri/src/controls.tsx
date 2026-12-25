@@ -14,6 +14,7 @@ import { Field as BaseField } from "@base-ui/react/field";
 import { Meter as Gauge } from "@base-ui/react/meter";
 import { NavigationMenu as Nav } from "@base-ui/react/navigation-menu";
 import { NumberField as Numeric } from "@base-ui/react/number-field";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { OTPField as OTP } from "@base-ui/react/otp-field";
 import { PreviewCard as Preview } from "@base-ui/react/preview-card";
 import { ScrollArea as Scroll } from "@base-ui/react/scroll-area";
@@ -164,25 +165,28 @@ export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProp
           {cellName(1)}
         </span>
       )}
-      <OTP.Root
-        {...props}
-        aria-labelledby={labelId}
-        className="ut-otp"
-        id={id}
-        length={length}
-        disabled={inactive}
-        data-agent-secret=""
-      >
-        {Array.from({ length }, (_, i) => (
-          <OTP.Input
-            key={i}
-            className="ut-input"
-            data-agent-secret=""
-            aria-labelledby={i === 0 && length > 1 ? firstId : undefined}
-            aria-label={i ? cellName(i + 1) : undefined}
-          />
-        ))}
-      </OTP.Root>
+      <DirectionProvider direction="ltr">
+        <OTP.Root
+          {...props}
+          dir="ltr"
+          aria-labelledby={labelId}
+          className="ut-otp"
+          id={id}
+          length={length}
+          disabled={inactive}
+          data-agent-secret=""
+        >
+          {Array.from({ length }, (_, i) => (
+            <OTP.Input
+              key={i}
+              className="ut-input"
+              data-agent-secret=""
+              aria-labelledby={i === 0 && length > 1 ? firstId : undefined}
+              aria-label={i ? cellName(i + 1) : undefined}
+            />
+          ))}
+        </OTP.Root>
+      </DirectionProvider>
     </div>
   );
 }

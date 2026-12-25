@@ -332,16 +332,20 @@ function TeamSidebarContent({
             KS
           </span>
           <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <strong className="ut-display" style={{ fontSize: "0.92rem", lineHeight: 1.15 }}>
+            <strong className="ut-display" style={{ fontSize: "var(--ut-type-body)", lineHeight: 1.15 }}>
               Utsuri Studio
             </strong>
-            <span className="ut-mono ut-muted" style={{ fontSize: "0.66rem" }}>
+            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               4 members · 2 online
             </span>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span className="ut-badge" data-tone="success" style={{ fontSize: "0.65rem" }}>
+          <span
+            className="ut-badge"
+            data-tone="success"
+            style={{ flex: "none", fontSize: "var(--ut-type-caption)" }}
+          >
             Live
           </span>
           {!isCompact && (
@@ -394,7 +398,7 @@ function TeamSidebarContent({
                   <span
                     className="ut-badge"
                     data-tone="accent"
-                    style={{ fontSize: "0.66rem", padding: "0 6px" }}
+                    style={{ fontSize: "var(--ut-type-caption)", padding: "0 6px" }}
                   >
                     {ch.unread}
                   </span>
@@ -438,7 +442,7 @@ function TeamSidebarContent({
                   <span
                     className="ut-badge"
                     data-tone="accent"
-                    style={{ fontSize: "0.66rem", padding: "0 6px" }}
+                    style={{ fontSize: "var(--ut-type-caption)", padding: "0 6px" }}
                   >
                     {ch.unread}
                   </span>
@@ -465,8 +469,8 @@ function TeamSidebarContent({
             <span className="ut-avatar-status" data-status="online" />
           </span>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <strong style={{ fontSize: "0.8rem" }}>VdustR</strong>
-            <span className="ut-mono ut-muted" style={{ fontSize: "0.66rem" }}>
+            <strong style={{ fontSize: "var(--ut-type-caption)" }}>VdustR</strong>
+            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               Active · In flow
             </span>
           </div>
@@ -688,14 +692,14 @@ export function TeamChatTemplate() {
               flexWrap: "wrap",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flex: "1 1 16rem", minWidth: 0 }}>
               <TeamSidebarTrigger />
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <strong className="ut-display" style={{ fontSize: "1rem" }}>
                     {activeChannel.kind === "channel" ? `# ${activeChannel.name}` : activeChannel.name}
                   </strong>
-                  <span className="ut-tag ut-mono" style={{ fontSize: "0.68rem" }}>
+                  <span className="ut-tag ut-mono" style={{ fontSize: "var(--ut-type-caption)" }}>
                     {activeChannel.messages.length} msgs
                   </span>
                 </div>
@@ -703,7 +707,7 @@ export function TeamChatTemplate() {
                   className="ut-muted"
                   style={{
                     margin: "2px 0 0",
-                    fontSize: "0.76rem",
+                    fontSize: "var(--ut-type-caption)",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -738,7 +742,7 @@ export function TeamChatTemplate() {
                   onValueChange={setSearchQuery}
                   placeholder="Search channel..."
                   aria-label="Search messages in channel"
-                  style={{ fontSize: "0.8rem" }}
+                  style={{ fontSize: "var(--ut-type-caption)" }}
                 />
               </div>
             </div>
@@ -749,7 +753,7 @@ export function TeamChatTemplate() {
             <div style={{ padding: "14px 4px 12px", display: "flex", flexDirection: "column", gap: 4 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 16px 8px" }}>
                 <span style={{ flex: 1, height: 1, background: "var(--ut-border)" }} />
-                <span className="ut-mono ut-muted" style={{ fontSize: "0.68rem" }}>
+                <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                   TODAY
                 </span>
                 <span style={{ flex: 1, height: 1, background: "var(--ut-border)" }} />
@@ -758,7 +762,7 @@ export function TeamChatTemplate() {
               {visibleMessages.length === 0 ? (
                 <div className="ut-empty-state" style={{ margin: "16px" }}>
                   <strong className="ut-display">No matching messages</strong>
-                  <span className="ut-muted" style={{ fontSize: "0.82rem" }}>
+                  <span className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
                     Clear the search or pinned filter to see the full channel feed.
                   </span>
                 </div>
@@ -780,7 +784,7 @@ export function TeamChatTemplate() {
                             data-variant="ghost"
                             aria-label={`React with ${emoji}`}
                             onClick={() => toggleReaction(msg.id, emoji)}
-                            style={{ width: 26, height: 26, fontSize: "0.78rem" }}
+                            style={{ width: 26, height: 26, fontSize: "var(--ut-type-caption)" }}
                           >
                             {emoji}
                           </button>
@@ -791,7 +795,7 @@ export function TeamChatTemplate() {
                           data-variant="ghost"
                           style={{
                             padding: "2px 7px",
-                            fontSize: "0.72rem",
+                            fontSize: "var(--ut-type-caption)",
                             minHeight: "var(--ut-touch-target, 26px)",
                           }}
                           onClick={(event) => openThread(msg.id, event.currentTarget)}
@@ -804,7 +808,7 @@ export function TeamChatTemplate() {
                           data-variant="ghost"
                           style={{
                             padding: "2px 7px",
-                            fontSize: "0.72rem",
+                            fontSize: "var(--ut-type-caption)",
                             minHeight: "var(--ut-touch-target, 26px)",
                           }}
                           aria-pressed={Boolean(msg.pinned)}
@@ -828,18 +832,21 @@ export function TeamChatTemplate() {
                       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5 }}>
                         {!compact && (
                           <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-                            <strong style={{ fontSize: "0.88rem" }}>{author.name}</strong>
-                            <span className="ut-tag" style={{ fontSize: "0.66rem", padding: "0 6px" }}>
+                            <strong style={{ fontSize: "var(--ut-type-body)" }}>{author.name}</strong>
+                            <span
+                              className="ut-tag"
+                              style={{ fontSize: "var(--ut-type-caption)", padding: "0 6px" }}
+                            >
                               {author.role}
                             </span>
-                            <span className="ut-mono ut-muted" style={{ fontSize: "0.7rem" }}>
+                            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                               {msg.time}
                             </span>
                             {msg.pinned && (
                               <span
                                 className="ut-mono ut-muted"
                                 style={{
-                                  fontSize: "0.68rem",
+                                  fontSize: "var(--ut-type-caption)",
                                   display: "inline-flex",
                                   alignItems: "center",
                                   gap: 3,
@@ -852,7 +859,12 @@ export function TeamChatTemplate() {
                         )}
 
                         <p
-                          style={{ margin: 0, fontSize: "0.9rem", lineHeight: 1.55, color: "var(--ut-text)" }}
+                          style={{
+                            margin: 0,
+                            fontSize: "var(--ut-type-body)",
+                            lineHeight: 1.55,
+                            color: "var(--ut-text)",
+                          }}
                         >
                           {msg.text}
                         </p>
@@ -877,12 +889,12 @@ export function TeamChatTemplate() {
                           >
                             <span
                               className="ut-mono"
-                              style={{ fontSize: "0.7rem", color: "var(--ut-accent)" }}
+                              style={{ fontSize: "var(--ut-type-caption)", color: "var(--ut-accent)" }}
                             >
                               {msg.card.badge}
                             </span>
-                            <strong style={{ fontSize: "0.84rem" }}>{msg.card.title}</strong>
-                            <span className="ut-mono ut-muted" style={{ fontSize: "0.72rem" }}>
+                            <strong style={{ fontSize: "var(--ut-type-label)" }}>{msg.card.title}</strong>
+                            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                               {msg.card.subtitle}
                             </span>
                           </div>
@@ -912,7 +924,7 @@ export function TeamChatTemplate() {
                                 style={{
                                   minHeight: "var(--ut-touch-target, 24px)",
                                   color: "var(--ut-accent)",
-                                  fontSize: "0.76rem",
+                                  fontSize: "var(--ut-type-caption)",
                                   fontWeight: 600,
                                   padding: "2px 8px",
                                 }}
@@ -935,7 +947,7 @@ export function TeamChatTemplate() {
             <div
               role="status"
               className="ut-mono ut-muted"
-              style={{ fontSize: "0.72rem", minHeight: "1lh", marginBottom: 6 }}
+              style={{ fontSize: "var(--ut-type-caption)", minHeight: "1lh", marginBottom: 6 }}
             >
               {typingAuthor && `${typingAuthor} is typing…`}
             </div>
@@ -1004,10 +1016,13 @@ export function TeamChatTemplate() {
               }}
             >
               <div>
-                <strong className="ut-display" style={{ fontSize: "0.94rem" }}>
+                <strong className="ut-display" style={{ fontSize: "var(--ut-type-body)" }}>
                   Thread
                 </strong>
-                <span className="ut-mono ut-muted" style={{ fontSize: "0.7rem", marginLeft: 8 }}>
+                <span
+                  className="ut-mono ut-muted"
+                  style={{ fontSize: "var(--ut-type-caption)", marginLeft: 8 }}
+                >
                   #{activeChannel.name}
                 </span>
               </div>
@@ -1042,12 +1057,12 @@ export function TeamChatTemplate() {
                       </span>
                       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                         <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                          <strong style={{ fontSize: "0.84rem" }}>{parentAuthor.name}</strong>
-                          <span className="ut-mono ut-muted" style={{ fontSize: "0.68rem" }}>
+                          <strong style={{ fontSize: "var(--ut-type-label)" }}>{parentAuthor.name}</strong>
+                          <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                             {activeThreadMsg.time}
                           </span>
                         </div>
-                        <p style={{ margin: 0, fontSize: "0.84rem", lineHeight: 1.5 }}>
+                        <p style={{ margin: 0, fontSize: "var(--ut-type-label)", lineHeight: 1.5 }}>
                           {activeThreadMsg.text}
                         </p>
                       </div>
@@ -1057,7 +1072,7 @@ export function TeamChatTemplate() {
 
                 {/* Thread Replies */}
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <span className="ut-mono ut-muted" style={{ fontSize: "0.7rem" }}>
+                  <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                     {activeThreadMsg.replies.length}{" "}
                     {activeThreadMsg.replies.length === 1 ? "REPLY" : "REPLIES"}
                   </span>
@@ -1070,12 +1085,14 @@ export function TeamChatTemplate() {
                         </span>
                         <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                           <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                            <strong style={{ fontSize: "0.82rem" }}>{repAuthor.name}</strong>
-                            <span className="ut-mono ut-muted" style={{ fontSize: "0.68rem" }}>
+                            <strong style={{ fontSize: "var(--ut-type-label)" }}>{repAuthor.name}</strong>
+                            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                               {rep.time}
                             </span>
                           </div>
-                          <p style={{ margin: 0, fontSize: "0.84rem", lineHeight: 1.5 }}>{rep.text}</p>
+                          <p style={{ margin: 0, fontSize: "var(--ut-type-label)", lineHeight: 1.5 }}>
+                            {rep.text}
+                          </p>
                         </div>
                       </div>
                     );
@@ -1101,7 +1118,7 @@ export function TeamChatTemplate() {
                   onChange={(e) => setThreadDraft(e.target.value)}
                   placeholder="Reply in thread…"
                   aria-label="Reply in thread"
-                  style={{ fontSize: "0.84rem", minHeight: "var(--ut-touch-target, 34px)" }}
+                  style={{ fontSize: "var(--ut-type-label)", minHeight: "var(--ut-touch-target, 34px)" }}
                 />
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
                   <Button variant="primary" type="submit" disabled={!threadDraft.trim()}>

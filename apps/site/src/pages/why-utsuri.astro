@@ -69,54 +69,48 @@ const faqJsonLd = {
   </section>
 
   <!-- 6 Core Taste & Engineering Pillars -->
-  <section style="display:flex;flex-direction:column;gap:14px;">
-    <h2 class="ut-display" style="font-size:1.3rem;margin:0;">Six Engineering &amp; Aesthetic Convictions</h2>
+  <section>
+    <h2 class="ut-display" style="font-size:1.5rem;margin:0 0 20px;">Six Engineering &amp; Aesthetic Convictions</h2>
 
-    <div class="site-three-col">
-      <article class="ut-card">
-        <span class="ut-mono ut-muted" style="font-size:0.74rem;">01 · COLOR CAST HARMONY</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Native <code>.itermcolors</code> Compatibility</h3>
-        <p class="ut-muted" style="font-size:0.88rem;">
+    <div class="convictions">
+      <article>
+        <h3 class="ut-display">Native <code>.itermcolors</code> Compatibility</h3>
+        <p class="ut-muted">
           Engineers spend hours tuning terminal color schemes because they are restful for 10-hour sessions. Utsuri imports any <code>.itermcolors</code> file directly and preserves its subtle color cast — warm paper for Rosé Pine Dawn, toasted charcoal for Gruvbox Dark — across every surface, border, and chart.
         </p>
       </article>
 
-      <article class="ut-card">
-        <span class="ut-mono ut-muted" style="font-size:0.74rem;">02 · PERCEPTUAL MATH</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">OKLCH Ramps and Contrast Checks</h3>
-        <p class="ut-muted" style="font-size:0.88rem;">
+      <article>
+        <h3 class="ut-display">OKLCH Ramps and Contrast Checks</h3>
+        <p class="ut-muted">
           Utsuri derives ramps and semantic colors in <strong>OKLCH</strong>. Some backgrounds limit text contrast. Use the <a href={sitePath("/tokens")}>Accessibility Inspector</a> to preview changes without editing the palette.
         </p>
       </article>
 
-      <article class="ut-card">
-        <span class="ut-mono ut-muted" style="font-size:0.74rem;">03 · STACKING DISCIPLINE</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Semantic Z-Index &amp; Portals</h3>
-        <p class="ut-muted" style="font-size:0.88rem;">
+      <article>
+        <h3 class="ut-display">Semantic Z-Index &amp; Portals</h3>
+        <p class="ut-muted">
           Dialogs, Drawers, Selects, and Popovers render through Base UI portals — so a Select inside a Dialog inside a Drawer never clips behind a sticky table header. Document chrome shares just 5 semantic tokens: <code>sticky (20)</code>, <code>overlay (40)</code>, <code>modal (60)</code>, <code>toast (80)</code>, <code>tooltip (90)</code>.
         </p>
       </article>
 
-      <article class="ut-card">
-        <span class="ut-mono ut-muted" style="font-size:0.74rem;">04 · STATE ARCHITECTURE</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Ant Design-Style Cascading <code>Fieldset</code></h3>
-        <p class="ut-muted" style="font-size:0.88rem;">
+      <article>
+        <h3 class="ut-display">Ant Design-Style Cascading <code>Fieldset</code></h3>
+        <p class="ut-muted">
           Lock an entire form, inspector drawer, or toolbar with one <code>&lt;Fieldset disabled&gt;</code> — while any child can still opt out via explicit <code>disabled=&#123;false&#125;</code> (such as an "Unlock" button), implemented identically in React 19.
         </p>
       </article>
 
-      <article class="ut-card">
-        <span class="ut-mono ut-muted" style="font-size:0.74rem;">05 · OPTICAL &amp; MOTION GRAMMAR</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Asymmetric Decay, FLIP &amp; Safe Triangle</h3>
-        <p class="ut-muted" style="font-size:0.88rem;">
+      <article>
+        <h3 class="ut-display">Asymmetric Decay, FLIP &amp; Safe Triangle</h3>
+        <p class="ut-muted">
           Hover enters briskly (<code>110ms</code>) and decays softly (<code>240ms</code>). Dialogs emerge via <strong>Origin-Biased FLIP</strong> from their trigger without distorting typography. Nested submenus use a geometric <strong>Safe Triangle</strong> corridor so diagonal pointer travel never slams menus shut.
         </p>
       </article>
 
-      <article class="ut-card">
-        <span class="ut-mono ut-muted" style="font-size:0.74rem;">06 · ANTI-NIH PRAGMATISM</span>
-        <h3 class="ut-display" style="font-size:1.08rem;margin:6px 0;">Stand on Headless Giants (Apache-2.0 / MIT)</h3>
-        <p class="ut-muted" style="font-size:0.88rem;">
+      <article>
+        <h3 class="ut-display">Stand on Headless Giants (Apache-2.0 / MIT)</h3>
+        <p class="ut-muted">
           Instead of claiming "zero dependencies" and shipping buggy tables or broken IME dropdowns, Utsuri builds thin, cohesive surfaces over <code>@base-ui/react</code>, <code>@tanstack/react-table</code>, <code>@tanstack/react-virtual</code>, <code>@tanstack/react-form</code>, and official <code>@phosphor-icons/core</code>.
         </p>
       </article>
@@ -193,19 +187,19 @@ const faqJsonLd = {
     <div style="display:flex;flex-direction:column;gap:10px;">
       <details class="ut-card" open>
         <summary class="ut-display" style="cursor:pointer;font-weight:600;">Can I render components on the server?</summary>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.9rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-body);">
           Yes. Load <code>utsuri/styles.css</code> once, render React on the server, and hydrate interactive components in the browser.
         </p>
       </details>
       <details class="ut-card">
         <summary class="ut-display" style="cursor:pointer;font-weight:600;">How do I import my own .itermcolors palette?</summary>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.9rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-body);">
           Open the <a href={sitePath("/tokens")}>Color &amp; Tokens Studio</a> (or click the palette icon in the top-right header) to switch between 16 built-in presets, upload any <code>.itermcolors</code> file, edit individual swatches in OKLCH, and export back to <code>.itermcolors</code> or CSS variables.
         </p>
       </details>
       <details class="ut-card">
         <summary class="ut-display" style="cursor:pointer;font-weight:600;">Is every dependency Apache-2.0 / MIT compatible?</summary>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.9rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-body);">
           Yes. Utsuri enforces Apache-2.0 license purity: every runtime dependency is Apache-2.0, MIT, BSD, ISC, OFL-1.1, or CC0-1.0.
         </p>
       </details>
@@ -217,3 +211,17 @@ const faqJsonLd = {
     <a class="ut-btn" href={sitePath("/tokens")}>Open .itermcolors Studio</a>
   </section>
 </Layout>
+
+<style>
+  .convictions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 36px clamp(32px, 5vw, 64px);
+    padding-block-end: 16px;
+  }
+
+  .convictions h3 {
+    font-size: 1.15rem;
+    margin-block-end: 8px;
+  }
+</style>

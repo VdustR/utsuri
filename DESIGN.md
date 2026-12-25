@@ -46,6 +46,8 @@ See [styling and rendering](STYLING.md) for the StyleX evaluation and rendering 
 
 Use `--ut-font-display` (Shippori Mincho) for editorial hierarchy, `--ut-font-sans` (ChillDINGothic) for UI and reading text, and `--ut-font-mono` (Victor Mono) with tabular numerals for code and numeric readouts. Choose wrapping by the role of the text.
 
+These names are preferences. Neither the package nor the catalog downloads a font. A reader sees each design font only when it is installed on their device and the browser allows access to it. Other readers get the next available system font, such as Songti TC, PingFang TC or Menlo on macOS. An application that needs a specific face should load it and set the matching token. Review a change with both the local fonts and the fallbacks, because the author's device can hide a difference in width or weight.
+
 | Role | Default | Examples |
 | --- | --- | --- |
 | Short headings | `balance` distributes text across lines of similar length. | Headings, `.ut-display`, dialog and popover titles, accordion triggers, toast titles |
@@ -68,6 +70,10 @@ The full stylesheet applies defaults to semantic HTML. The no-reset and Shadow D
 | `--ut-type-control` | 15px | Command input and popover headings |
 | `--ut-type-title` | 18px | Dialog titles and emphasized values |
 | `--ut-type-metric` | 23px | Primary numeric readouts |
+
+Titles use `--ut-leading-title` and `--ut-tracking-title`. Chinese, Japanese and Korean titles get more leading and no negative tracking wherever `lang` is set. Title lines round to whole pixels because a fractional scroll range can absorb the first wheel step at a boundary. Reading text stops at `--ut-measure`. Tables, examples and code can use the full width. Leave more space above a heading than below it.
+
+The default root size is 93.75%, which is 15px at the browser default. It follows a reader's larger font preference. Inline code, `kbd`, `samp` and `pre` use the monospace token at 0.9em with the caption size as a floor. Mixed Chinese and Latin text uses [`text-autospace`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-autospace) where supported. Code and inputs opt out. Arabic, Persian, Hebrew and Urdu use system fonts because ChillDINGothic draws their brackets backwards.
 
 Prefer inherited text for controls that follow their host. When a distinct role is needed, reference the token directly. Keep compact metadata readable by shortening the label or allowing wrapping before reducing its size. The monospace utility scales with its parent but stops at the caption size. At the default root, two nested 84% reductions would otherwise turn a 13px label into 9.17px text.
 

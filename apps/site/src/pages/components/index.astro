@@ -30,7 +30,7 @@ const categories: ComponentCategory[] = [
       return (
         <div class="ut-card" style="display:flex;flex-direction:column;gap:12px;">
           <div class="site-row" style="justify-content:space-between;">
-            <h2 class="ut-display" style="font-size:1.1rem;margin:0;">
+            <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:0;">
               <a href={sitePath(`/components/${cat}`)}>{CATEGORY_LABELS[cat]}</a>
             </h2>
             <span class="ut-badge" data-tone="accent">{docs.length} pages</span>

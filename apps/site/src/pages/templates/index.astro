@@ -62,8 +62,8 @@ const TEMPLATES = [
       <article class="ut-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
         <div style="display:flex;flex-direction:column;gap:8px;">
           <span class="ut-badge" data-tone="accent" style="align-self:flex-start;">{tpl.badge}</span>
-          <h2 class="ut-display" style="font-size:1.15rem;margin:0;">{tpl.title}</h2>
-          <p class="ut-muted" style="font-size:0.88rem;margin:0;">{tpl.summary}</p>
+          <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:0;">{tpl.title}</h2>
+          <p class="ut-muted" style="font-size:var(--ut-type-body);margin:0;">{tpl.summary}</p>
           <div class="site-row" style="gap:6px;flex-wrap:wrap;padding-top:4px;">
             {tpl.tags.map((tag) => (
               <span class="ut-tag">{tag}</span>

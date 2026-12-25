@@ -78,7 +78,7 @@ const templates = [
     font-size: 1.0625rem;
     line-height: 1.65;
   }
-  nav.site-row { gap: 8px clamp(12px, 3vw, 24px); font-size: 0.94rem; }
+  nav.site-row { gap: 8px clamp(12px, 3vw, 24px); font-size: var(--ut-type-body); }
   .spread {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -123,9 +123,9 @@ const templates = [
     width: 100%;
     justify-content: space-between;
     padding-inline: clamp(14px, 2.5vw, 32px);
-    font-size: 0.94rem;
+    font-size: var(--ut-type-body);
   }
-  .opening :global(.palette-preview .ut-mono) { font-size: 0.75rem; }
+  .opening :global(.palette-preview .ut-mono) { font-size: var(--ut-type-caption); }
   @media (max-width: 860px) {
     nav.site-row { display: none; }
   }

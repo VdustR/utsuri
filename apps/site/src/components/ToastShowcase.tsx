@@ -7,14 +7,14 @@ export function ToastShowcase() {
   return (
     <div style={{ display: "grid", gap: 24 }}>
       <section>
-        <h3 className="ut-display">Feedback at the control</h3>
+        <h3 className="ut-display site-example-title">Feedback at the control</h3>
         <div className="site-row">
           <code>var(--ut-link)</code>
           <CopyButton value="var(--ut-link)" label="Copy token" />
         </div>
       </section>
       <section>
-        <h3 className="ut-display">Keep a failed action available</h3>
+        <h3 className="ut-display site-example-title">Keep a failed action available</h3>
         <div className="site-row">
           <Checkbox
             label="Simulate an offline save"
@@ -52,7 +52,7 @@ export function ToastShowcase() {
         {action.feedback}
       </section>
       <section>
-        <h3 className="ut-display">Incoming events</h3>
+        <h3 className="ut-display site-example-title">Incoming events</h3>
         <p>
           Show a brief notification for an unsolicited update outside the current view. Keep it in the inbox.
           A server response to your save still belongs beside Save.

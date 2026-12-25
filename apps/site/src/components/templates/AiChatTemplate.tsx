@@ -180,7 +180,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
             borderRadius: 4,
             background: "var(--ut-surface-sunken)",
             border: "1px solid var(--ut-border)",
-            fontSize: "0.84em",
+            fontSize: "max(var(--ut-type-caption), 0.84em)",
           }}
         >
           {tok.slice(1, -1)}
@@ -391,7 +391,7 @@ function AiSidebarContent({
               onValueChange={onThreadQueryChange}
               placeholder="Search chats..."
               aria-label="Search conversation history"
-              style={{ fontSize: "0.82rem" }}
+              style={{ fontSize: "var(--ut-type-label)" }}
             />
           </div>
         </div>
@@ -440,7 +440,7 @@ function AiSidebarContent({
                     >
                       <span
                         style={{
-                          fontSize: "0.83rem",
+                          fontSize: "var(--ut-type-label)",
                           fontWeight: active ? 600 : 500,
                           overflow: "hidden",
                           textOverflow: "ellipsis",
@@ -449,7 +449,7 @@ function AiSidebarContent({
                       >
                         {t.title}
                       </span>
-                      <span className="ut-mono ut-muted" style={{ fontSize: "0.68rem" }}>
+                      <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                         {t.messages.length} msgs · {t.updated}
                       </span>
                     </button>
@@ -504,8 +504,8 @@ function AiSidebarContent({
           <span className="ut-avatar-status" data-status="online" />
         </span>
         <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-          <strong style={{ fontSize: "0.8rem" }}>VdustR</strong>
-          <span className="ut-mono ut-muted" style={{ fontSize: "0.68rem" }}>
+          <strong style={{ fontSize: "var(--ut-type-caption)" }}>VdustR</strong>
+          <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             Utsuri AI Workspace
           </span>
         </div>
@@ -770,7 +770,7 @@ export function AiChatTemplate() {
                 type="button"
                 className="ut-btn ai-workspace-btn"
                 data-variant="ghost"
-                style={{ fontSize: "0.78rem", padding: "5px 9px" }}
+                style={{ fontSize: "var(--ut-type-caption)", padding: "5px 9px" }}
                 onClick={() => {
                   const next: WorkspaceTarget = workspaceTarget === "local" ? "worktree" : "local";
                   setApprovalMode("ask");
@@ -778,14 +778,14 @@ export function AiChatTemplate() {
                 }}
               >
                 <Icon name="squares-four" size="sm" />
-                <span className="ut-mono" style={{ fontSize: "0.74rem" }}>
+                <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)" }}>
                   <Swap stateKey={workspaceTarget} labels={workspaceLabels} />
                 </span>
               </button>
 
               <Popover
                 trigger={
-                  <span className="site-row ut-mono" style={{ gap: 6, fontSize: "0.74rem" }}>
+                  <span className="site-row ut-mono" style={{ gap: 6, fontSize: "var(--ut-type-caption)" }}>
                     <span
                       aria-hidden="true"
                       style={{
@@ -819,7 +819,10 @@ export function AiChatTemplate() {
                     label={`${contextTokensK.toFixed(1)}k / 200k tokens (${contextPct}%)`}
                     value={contextPct}
                   />
-                  <div className="ut-mono ut-muted" style={{ fontSize: "0.74rem", display: "grid", gap: 4 }}>
+                  <div
+                    className="ut-mono ut-muted"
+                    style={{ fontSize: "var(--ut-type-caption)", display: "grid", gap: 4 }}
+                  >
                     <div style={{ display: "flex", justifyContent: "space-between" }}>
                       <span>System &amp; AGENTS.md</span>
                       <span>2.1k</span>
@@ -845,7 +848,7 @@ export function AiChatTemplate() {
                 type="button"
                 className="ut-btn ai-approval-btn"
                 data-variant="ghost"
-                style={{ fontSize: "0.78rem", padding: "5px 9px" }}
+                style={{ fontSize: "var(--ut-type-caption)", padding: "5px 9px" }}
                 onClick={() => {
                   const next = approvalMode === "ask" ? "auto-safe" : "ask";
                   setApprovalMode(next);
@@ -877,7 +880,7 @@ export function AiChatTemplate() {
                     step={5}
                   />
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span style={{ fontSize: "0.84rem" }}>Cite Primary Sources</span>
+                    <span style={{ fontSize: "var(--ut-type-label)" }}>Cite Primary Sources</span>
                     <Switch
                       checked={citeSources}
                       onCheckedChange={setCiteSources}
@@ -920,7 +923,7 @@ export function AiChatTemplate() {
                     <h2 className="ut-display" style={{ fontSize: "1.65rem", margin: "0 0 6px" }}>
                       What are we crafting today?
                     </h2>
-                    <p className="ut-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
+                    <p className="ut-muted" style={{ margin: 0, fontSize: "var(--ut-type-body)" }}>
                       Ask Utsuri Assistant about OKLCH contrast math, Portal stacking, or WebGL2 optics.
                     </p>
                   </div>
@@ -949,8 +952,13 @@ export function AiChatTemplate() {
                           gap: 4,
                         }}
                       >
-                        <strong style={{ fontSize: "0.86rem", color: "var(--ut-text)" }}>{item.title}</strong>
-                        <span className="ut-muted" style={{ fontSize: "0.78rem", lineHeight: 1.45 }}>
+                        <strong style={{ fontSize: "var(--ut-type-label)", color: "var(--ut-text)" }}>
+                          {item.title}
+                        </strong>
+                        <span
+                          className="ut-muted"
+                          style={{ fontSize: "var(--ut-type-caption)", lineHeight: 1.45 }}
+                        >
                           {item.desc}
                         </span>
                       </button>
@@ -969,7 +977,11 @@ export function AiChatTemplate() {
                         {msg.attachments && msg.attachments.length > 0 && (
                           <div className="site-row" style={{ gap: 6 }}>
                             {msg.attachments.map((file) => (
-                              <span key={file} className="ut-tag ut-mono" style={{ fontSize: "0.72rem" }}>
+                              <span
+                                key={file}
+                                className="ut-tag ut-mono"
+                                style={{ fontSize: "var(--ut-type-caption)" }}
+                              >
                                 <Icon name="swatches" size="sm" /> {file}
                               </span>
                             ))}
@@ -984,7 +996,7 @@ export function AiChatTemplate() {
                             background: "var(--ut-surface-raised)",
                             border: "1px solid var(--ut-border-strong)",
                             color: "var(--ut-text)",
-                            fontSize: "0.92rem",
+                            fontSize: "var(--ut-type-body)",
                             lineHeight: 1.55,
                           }}
                         >
@@ -1036,7 +1048,7 @@ export function AiChatTemplate() {
                               borderRadius: "var(--ut-radius-sm)",
                               border: "1px solid var(--ut-border)",
                               background: "var(--ut-surface-sunken)",
-                              fontSize: "0.74rem",
+                              fontSize: "var(--ut-type-caption)",
                               color: "var(--ut-text-muted)",
                             }}
                           >
@@ -1056,7 +1068,7 @@ export function AiChatTemplate() {
                           className="ut-msg-text"
                           aria-busy={isStreamingThis}
                           style={{
-                            fontSize: "0.93rem",
+                            fontSize: "var(--ut-type-body)",
                             lineHeight: 1.65,
                             whiteSpace: "pre-line",
                             color: "var(--ut-text)",
@@ -1073,7 +1085,11 @@ export function AiChatTemplate() {
                         {msg.citations && msg.citations.length > 0 && (
                           <div className="site-row" style={{ gap: 6 }}>
                             {msg.citations.map((src, cIdx) => (
-                              <span key={src} className="ut-tag ut-mono" style={{ fontSize: "0.7rem" }}>
+                              <span
+                                key={src}
+                                className="ut-tag ut-mono"
+                                style={{ fontSize: "var(--ut-type-caption)" }}
+                              >
                                 [{cIdx + 1}] {src}
                               </span>
                             ))}
@@ -1122,7 +1138,10 @@ export function AiChatTemplate() {
                               </Toggle>
                             </div>
                             {msg.meta && (
-                              <span className="ut-mono ut-muted" style={{ fontSize: "0.7rem" }}>
+                              <span
+                                className="ut-mono ut-muted"
+                                style={{ fontSize: "var(--ut-type-caption)" }}
+                              >
                                 {msg.meta}
                               </span>
                             )}
@@ -1149,7 +1168,11 @@ export function AiChatTemplate() {
                 {attachments.length > 0 && (
                   <div className="site-row" style={{ gap: 6 }}>
                     {attachments.map((file) => (
-                      <span key={file} className="ut-tag ut-mono" style={{ fontSize: "0.72rem", gap: 6 }}>
+                      <span
+                        key={file}
+                        className="ut-tag ut-mono"
+                        style={{ fontSize: "var(--ut-type-caption)", gap: 6 }}
+                      >
                         <Icon name="swatches" size="sm" />
                         {file}
                         <button
@@ -1288,7 +1311,7 @@ export function AiChatTemplate() {
                     outline-offset: 4px;
                   }
                   .ut-effort-label {
-                    font-size: 0.74rem;
+                    font-size: var(--ut-type-caption);
                     font-weight: 500;
                     color: var(--ut-text-muted);
                     transition: color 180ms var(--ut-ease-out);
@@ -1449,7 +1472,7 @@ export function AiChatTemplate() {
                         data-variant="ghost"
                         style={{
                           padding: "4px 8px",
-                          fontSize: "0.76rem",
+                          fontSize: "var(--ut-type-caption)",
                           minHeight: "var(--ut-touch-target, 28px)",
                         }}
                         onClick={() => {

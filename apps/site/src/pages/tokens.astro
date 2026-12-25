@@ -17,22 +17,22 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
   <section class="site-grid">
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 1 · Source</span>
-      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">.itermcolors Anchors</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:8px 0 4px;">.itermcolors Anchors</h2>
       <p class="ut-muted">Stores the imported XML in this browser. Charts can also use ANSI 6, 11 and 13. Defaults to OS polarity: Gruvbox Medium Dark + Rosé Pine Dawn.</p>
     </div>
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 2 · Reference</span>
-      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">OKLCH 12-Step Ramps</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:8px 0 4px;">OKLCH 12-Step Ramps</h2>
       <p class="ut-muted">Generates perceptually even neutral (<code>--ut-n-1..12</code>) and accent (<code>--ut-a-1..12</code>) scales with chroma tapering at extremes.</p>
     </div>
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 3 · Semantic</span>
-      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">Role-Bound Tokens</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:8px 0 4px;">Role-Bound Tokens</h2>
       <p class="ut-muted">Primary controls use <code>Ansi 4</code>. Hover lighting uses the original <code>Link Color</code>. Link text and highlight edges each get a contrast check.</p>
     </div>
     <div class="ut-card">
       <span class="ut-badge" data-tone="accent">Tier 4 · Solver</span>
-      <h2 class="ut-display" style="font-size:1.05rem;margin:8px 0 4px;">Perceptual Contrast</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:8px 0 4px;">Perceptual Contrast</h2>
       <p class="ut-muted">Utsuri adjusts derived colors in OKLCH. Check custom palettes in the Accessibility Inspector below. Some backgrounds need to change to meet your contrast target.</p>
     </div>
   </section>
@@ -40,8 +40,8 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:14px;">
       <div>
-        <h2 class="ut-display" style="font-size:1.15rem;margin:0;">Interactive .itermcolors Theme Studio</h2>
-        <p class="ut-muted" style="font-size:0.86rem;margin:4px 0 0;">
+        <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:0;">Interactive .itermcolors Theme Studio</h2>
+        <p class="ut-muted" style="font-size:var(--ut-type-label);margin:4px 0 0;">
           Choose a curated pair, mix Dark and Light themes independently, edit individual .itermcolors slots with Utsuri ColorPicker, or import/export your own file.
         </p>
       </div>
@@ -62,15 +62,15 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
 
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:12px;">
-      <h2 class="ut-display" style="font-size:1.1rem;">Live 12-Step OKLCH Ramps</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);">Live 12-Step OKLCH Ramps</h2>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <div>
-        <div class="ut-muted" style="font-size:0.78rem;margin-bottom:4px;">Neutral Ramp (<code>--ut-n-1..12</code>)</div>
+        <div class="ut-muted" style="font-size:var(--ut-type-caption);margin-bottom:4px;">Neutral Ramp (<code>--ut-n-1..12</code>)</div>
         <div id="site-ramp" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;"></div>
       </div>
       <div>
-        <div class="ut-muted" style="font-size:0.78rem;margin-bottom:4px;">Accent Ramp (<code>--ut-a-1..12</code>)</div>
+        <div class="ut-muted" style="font-size:var(--ut-type-caption);margin-bottom:4px;">Accent Ramp (<code>--ut-a-1..12</code>)</div>
         <div id="site-accent-ramp" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;"></div>
       </div>
     </div>
@@ -78,8 +78,8 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
 
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:12px;">
-      <h2 class="ut-display" style="font-size:1.1rem;">Semantic Fill &amp; Foreground Matrix</h2>
-      <span class="ut-muted" style="font-size:0.84rem;">Every swatch updates live as you edit colors above</span>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);">Semantic Fill &amp; Foreground Matrix</h2>
+      <span class="ut-muted" style="font-size:var(--ut-type-label);">Every swatch updates live as you edit colors above</span>
     </div>
     <div class="site-row" style="margin-bottom:14px;">
       <button type="button" class="ut-btn" data-variant="primary">Primary (--ut-accent)</button>
@@ -156,7 +156,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
       el.innerHTML = steps
         .map(
           (s) =>
-            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:0.7rem;background:${s.hex};color:${contrastInk(s.rgb)}">${s.step}</div>`,
+            `<div style="height:44px;border-radius:6px;border:1px solid var(--ut-border);display:flex;align-items:flex-end;justify-content:center;padding:4px;font-family:var(--ut-font-mono);font-size:var(--ut-type-caption);background:${s.hex};color:${contrastInk(s.rgb)}">${s.step}</div>`,
         )
         .join("");
     }

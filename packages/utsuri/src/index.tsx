@@ -2229,6 +2229,7 @@ export function ColorPicker({
           type="text"
           disabled={isDisabled}
           className="ut-color-hex"
+          dir="ltr"
           name={name}
           value={draft}
           spellCheck={false}

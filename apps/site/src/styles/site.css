@@ -111,7 +111,7 @@ body {
   background: var(--ut-surface-raised);
   color: var(--ut-text-muted);
   font: inherit;
-  font-size: 0.84rem;
+  font-size: var(--ut-type-label);
   cursor: pointer;
   transition:
     border-color var(--ut-dur-hover-out) var(--ut-ease-out),
@@ -258,7 +258,7 @@ body {
   border-top: 1px solid var(--ut-border);
   background: var(--ut-surface-sunken);
   color: var(--ut-text-muted);
-  font-size: 0.82rem;
+  font-size: var(--ut-type-label);
 }
 
 .site-footer-inner {
@@ -323,6 +323,11 @@ body {
   }
 }
 
+/* Text keeps a readable measure while examples, tables and code use the full width. */
+.site-main :where(p, li, dd) {
+  max-inline-size: var(--ut-measure);
+}
+
 .site-hero {
   display: flex;
   flex-direction: column;
@@ -357,7 +362,7 @@ body {
 }
 
 .site-preview-mode {
-  font-size: 0.86rem;
+  font-size: var(--ut-type-label);
 }
 
 @container (width < 512px) {

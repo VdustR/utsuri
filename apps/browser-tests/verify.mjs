@@ -8,6 +8,7 @@ import { verifyFocus } from "./verify-focus.mjs";
 import { verifyColors } from "./verify-colors.mjs";
 import { verifyCharts } from "./verify-charts.mjs";
 import { verifyWrap } from "./verify-wrap.mjs";
+import { verifyType } from "./verify-type.mjs";
 import { verifyOpenEdges, verifyPinnedEdges, verifyScroll } from "./verify-scroll.mjs";
 import assert from "node:assert/strict";
 import { preview } from "vite";
@@ -334,6 +335,7 @@ try {
   console.log("PASS [optics] Studio Specular WebGL2 0-FPS sleep + CSS fallback");
 
   await verifyWrap(page);
+  await verifyType(page);
   await verifyScroll(page);
   await verifyPinnedEdges(page);
   await verifyOpenEdges(page);
