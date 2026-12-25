@@ -46,7 +46,9 @@ See [styling and rendering](STYLING.md) for the StyleX evaluation and rendering 
 
 Use `--ut-font-display` (Shippori Mincho) for editorial hierarchy, `--ut-font-sans` (ChillDINGothic) for UI and reading text, and `--ut-font-mono` (Victor Mono) with tabular numerals for code and numeric readouts. Choose wrapping by the role of the text.
 
-These names are preferences. Neither the package nor the catalog downloads a font. A reader sees each design font only when it is installed on their device and the browser allows access to it. Other readers get the next available system font, such as Songti TC, PingFang TC or Menlo on macOS. An application that needs a specific face should load it and set the matching token. Review a change with both the local fonts and the fallbacks, because the author's device can hide a difference in width or weight.
+These names are preferences. The package never downloads a font. In an application, a reader sees each design font only when it is installed on their device and the browser allows access to it. Other readers get the next available system font, such as Songti TC, PingFang TC or Menlo on macOS. An application that needs a specific face should load it and set the matching token. Review a change with both the local fonts and the fallbacks, because the author's device can hide a difference in width or weight.
+
+The website serves its own [Shippori Mincho subset](apps/site/src/fonts/README.md) for headings. The Latin subset is embedded in the stylesheet so that a heading never changes lines after it appears. Body text and code still use local fonts.
 
 | Role | Default | Examples |
 | --- | --- | --- |
