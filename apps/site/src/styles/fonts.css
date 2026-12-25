@@ -23,12 +23,18 @@
   unicode-range: U+3046, U+3064, U+308A;
 }
 
+/* A late font must not move text that is already visible, so this page keeps the system fonts. */
 :root {
-  --ut-font-display:
-    "Shippori Mincho", "Songti TC", "Hiragino Mincho ProN",
-    "Yu Mincho", "Noto Serif CJK TC", Georgia, serif;
+  --site-font-system: "Songti TC", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK TC", Georgia, serif;
+  --site-font-signature: "Utsuri Signature", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --ut-font-display: "Shippori Mincho", var(--site-font-system);
 }
 
-[data-fonts-pending] body {
+[data-fonts="fallback"] {
+  --site-font-signature: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --ut-font-display: var(--site-font-system);
+}
+
+[data-fonts="pending"] body {
   visibility: hidden;
 }

@@ -119,16 +119,22 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
     <script is:inline set:html={initScript} />
   </head>
   <body>
-    {/* Show content once the embedded heading fonts are decoded. This script waits for the stylesheet above. */}
+    {/* Wait up to 500 ms for the embedded heading fonts to decode. See ../fonts/README.md. This script waits for the stylesheet above. */}
     <script is:inline>
       {
         const root = document.documentElement;
-        const loads = [
-          document.fonts.load('700 1em "Shippori Mincho"'),
-          document.fonts.load('600 1em "Utsuri Signature"', "う"),
-        ];
-        root.toggleAttribute("data-fonts-pending", true);
-        Promise.allSettled(loads).then(() => root.removeAttribute("data-fonts-pending"));
+        const heading = '700 1em "Shippori Mincho"';
+        const signature = '600 1em "Utsuri Signature"';
+        const ready = Promise.allSettled([document.fonts.load(heading), document.fonts.load(signature, "う")]);
+        const timer = setTimeout(() => {
+          if (document.fonts.check(heading) && document.fonts.check(signature, "う")) delete root.dataset.fonts;
+          else root.dataset.fonts = "fallback";
+        }, 500);
+        root.dataset.fonts = "pending";
+        ready.then(() => {
+          clearTimeout(timer);
+          if (root.dataset.fonts === "pending") delete root.dataset.fonts;
+        });
       }
     </script>
     <a class="ut-skip-link" href="#main-content">Skip to main content</a>
