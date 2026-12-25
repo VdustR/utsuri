@@ -5,7 +5,8 @@ const trace = () => {
   const sample = () => {
     const heading = document.querySelector("h1");
     const next = heading?.nextElementSibling;
-    if (next && heights.at(-1) !== heading.offsetHeight) heights.push(heading.offsetHeight);
+    const visible = heading && getComputedStyle(heading).visibility === "visible";
+    if (next && visible && heights.at(-1) !== heading.offsetHeight) heights.push(heading.offsetHeight);
     requestAnimationFrame(sample);
   };
   requestAnimationFrame(sample);

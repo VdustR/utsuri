@@ -28,3 +28,7 @@
     "Shippori Mincho", "Songti TC", "Hiragino Mincho ProN",
     "Yu Mincho", "Noto Serif CJK TC", Georgia, serif;
 }
+
+[data-fonts-pending] body {
+  visibility: hidden;
+}

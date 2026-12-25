@@ -119,10 +119,17 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
     <script is:inline set:html={initScript} />
   </head>
   <body>
-    {/* Decode the embedded heading fonts before the first layout. This script waits for the stylesheet above. */}
+    {/* Show content once the embedded heading fonts are decoded. This script waits for the stylesheet above. */}
     <script is:inline>
-      document.fonts.load('700 1em "Shippori Mincho"');
-      document.fonts.load('600 1em "Utsuri Signature"', "う");
+      {
+        const root = document.documentElement;
+        const loads = [
+          document.fonts.load('700 1em "Shippori Mincho"'),
+          document.fonts.load('600 1em "Utsuri Signature"', "う"),
+        ];
+        root.toggleAttribute("data-fonts-pending", true);
+        Promise.allSettled(loads).then(() => root.removeAttribute("data-fonts-pending"));
+      }
     </script>
     <a class="ut-skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header ut-page-header">
