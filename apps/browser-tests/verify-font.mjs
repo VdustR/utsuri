@@ -75,8 +75,76 @@ export async function verifyFont(browser, url) {
   await page.waitForFunction(() => [...document.fonts].some((face) => face.status === "error"));
   const fallback = await page.evaluate(() => ({
     height: document.querySelector("h1").offsetHeight,
+    state: document.documentElement.dataset.fonts ?? null,
     overflow: document.documentElement.scrollWidth - innerWidth,
   }));
+  assert.equal(fallback.state, null, "A decoding error shows the page at once");
   assert(fallback.height > 0 && fallback.overflow <= 0, "Titles use a system font when the download fails");
+  await page.close();
+
+  for (const late of [false, true]) await verifyDelay(browser, url, late);
+}
+
+async function verifyDelay(browser, url, late) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.addInitScript(trace);
+  await page.addInitScript(() => {
+    window.states = [];
+    new MutationObserver(() => {
+      const state = document.documentElement.dataset.fonts ?? "ready";
+      states.push([state, performance.now()]);
+    }).observe(document, { attributes: true, subtree: true, attributeFilter: ["data-fonts"] });
+  });
+  await page.route("**/*.css", async (route) => {
+    const response = await route.fetch();
+    let index = 0;
+    const body = (await response.text()).replaceAll(
+      /data:font\/woff2;base64,([\w+/=]+)/g,
+      (_, data) => `/held-${index++}.woff2?${encodeURIComponent(data)}`,
+    );
+    await route.fulfill({ response, body });
+  });
+  await page.route("**/held-*", async (route) => {
+    await held;
+    const data = decodeURIComponent(route.request().url().split("?")[1]);
+    await route.fulfill({ body: Buffer.from(data, "base64"), contentType: "font/woff2" });
+  });
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => document.documentElement.dataset.fonts === "fallback", null, {
+    timeout: 5000,
+  });
+  const states = await page.evaluate(() => window.states);
+  const [pending, fallback] = states.slice(-2);
+  assert.deepEqual([pending[0], fallback[0]], ["pending", "fallback"]);
+  assert(fallback[1] - pending[1] < 1500, `Page stayed hidden for ${fallback[1] - pending[1]} ms`);
+  await page.waitForFunction(() => window.heights.length > 0);
+  const family = await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily);
+  assert(!family.includes("Shippori"), "A stalled font must not leave headings invisible");
+
+  if (late) {
+    const before = await page.evaluate(boxes);
+    release();
+    await page.waitForLoadState("load");
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    assert.deepEqual(await page.evaluate(boxes), before, "A late font moves visible content");
+    assert.equal(await page.evaluate(() => window.heights.length), 1);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.fonts), "fallback");
+  }
+  await page.getByRole("link", { name: "Get started", exact: true }).click();
+  assert.equal(new URL(page.url()).hash, "#get-started");
+
+  if (late) {
+    await page.unrouteAll();
+    await page.goto(url + "why-utsuri/");
+    await page.waitForFunction(() => !document.documentElement.dataset.fonts);
+    assert((await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).includes("Shippori"));
+  } else {
+    release();
+  }
   await page.close();
 }

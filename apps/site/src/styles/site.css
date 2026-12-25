@@ -48,7 +48,7 @@ body {
   justify-items: center;
   gap: 4px;
   line-height: 1;
-  font-family: "Utsuri Signature", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-family: var(--site-font-signature);
   font-size: 20px;
   font-weight: 600;
   letter-spacing: 0.08em;
