@@ -8,10 +8,14 @@ const SHADOW_HOST_BASELINE = `
     display: block;
     color: var(--ut-text);
     font-family: var(--ut-font-sans);
-    font-size: 15px;
+    font-size: max(0.9375rem, 15px);
     line-height: 1.6;
+    text-autospace: normal;
     -webkit-font-smoothing: antialiased;
     color-scheme: dark light;
+  }
+  :where([lang]:is(:lang(ar), :lang(fa), :lang(he), :lang(ur))) {
+    font-family: var(--ut-font-sans);
   }
   *, *::before, *::after {
     box-sizing: border-box;

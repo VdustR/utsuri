@@ -62,6 +62,7 @@
     text-wrap-style: auto;
     font-family: var(--ut-font-mono);
     font-size: max(var(--ut-type-caption), 0.84em);
+    text-autospace: no-autospace;
     font-variant-numeric: tabular-nums;
   }
 
@@ -69,7 +70,8 @@
     text-wrap-style: balance;
     overflow-wrap: anywhere;
     font-family: var(--ut-font-display);
-    letter-spacing: -0.02em;
+    line-height: var(--ut-leading-title);
+    letter-spacing: var(--ut-tracking-title);
   }
 
   :where(.ut-wrap-balance, .ut-wrap-pretty, .ut-wrap-auto) {
@@ -799,6 +801,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     overflow: hidden;
   }
 
@@ -813,8 +817,15 @@
     align-items: center;
     justify-content: center;
     gap: var(--ut-space-2);
+    /* Let the measured content grow after a font change. */
+    flex-shrink: 0;
     width: max-content;
     white-space: nowrap;
+
+    &[data-ut-wrap] {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

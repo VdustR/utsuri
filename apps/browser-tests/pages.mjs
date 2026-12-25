@@ -1,3 +1,4 @@
+import { verifyReading } from "./verify-reading.mjs";
 import { verifyDialog } from "./verify-dialog.mjs";
 import { verifyStatus } from "./verify-status.mjs";
 import { verifyMenuScroll, verifyInlineSurfaces } from "./verify-menu-scroll.mjs";
@@ -27,6 +28,7 @@ const browser = await { chromium, firefox, webkit }[name].launch(
   name === "chromium" ? { channel: "chrome" } : {},
 );
 try {
+  await verifyReading(browser, url);
   await verifyDialog(browser, url);
   await verifyStatus(browser, url);
   await verifyMenuScroll(browser, url);

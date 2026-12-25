@@ -148,14 +148,14 @@ export function MarketingTemplate() {
               <span className="ut-badge" data-tone="success">
                 99.98% uptime
               </span>
-              <span className="ut-mono ut-muted" style={{ fontSize: "0.74rem" }}>
+              <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                 p50 11ms
               </span>
             </div>
             <strong className="ut-display" style={{ fontSize: "1.08rem" }}>
               Zero-FOUC Edge Themes
             </strong>
-            <p className="ut-muted" style={{ fontSize: "0.86rem", margin: "6px 0 12px" }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: "6px 0 12px" }}>
               Hydrates user polarity and custom .itermcolors slots synchronously before the browser paints
               frame one.
             </p>
@@ -174,7 +174,7 @@ export function MarketingTemplate() {
             <h3 className="ut-display" style={{ fontSize: "1.08rem", margin: "10px 0 6px" }}>
               Mathematically Legible
             </h3>
-            <p className="ut-muted" style={{ fontSize: "0.86rem", margin: 0 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
               OKLCH luminance solving guarantees accessible contrast even when customers upload quirky custom
               palettes.
             </p>
@@ -185,7 +185,7 @@ export function MarketingTemplate() {
             <h3 className="ut-display" style={{ fontSize: "1.08rem", margin: "10px 0 6px" }}>
               Battery-Safe Micro-Optics
             </h3>
-            <p className="ut-muted" style={{ fontSize: "0.86rem", margin: 0 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
               One shared WebGL2 canvas wakes only during pointer hover or morph transitions, sleeping at 0%
               GPU otherwise.
             </p>
@@ -203,7 +203,7 @@ export function MarketingTemplate() {
             <h2 className="ut-display" style={{ fontSize: "1.45rem", margin: 0 }}>
               Simple, Honest Pricing
             </h2>
-            <p className="ut-muted" style={{ fontSize: "0.88rem", marginTop: 4 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-body)", marginTop: 4 }}>
               Switch billing cadence to watch prices update with tabular-nums alignment.
             </p>
           </div>
@@ -254,11 +254,11 @@ export function MarketingTemplate() {
                       >
                         <Swap stateKey={billing} labels={prices} />
                       </span>
-                      <span className="ut-muted" style={{ fontSize: "0.82rem" }}>
+                      <span className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
                         / seat / mo
                       </span>
                     </div>
-                    <p className="ut-muted" style={{ fontSize: "0.84rem", margin: 0 }}>
+                    <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
                       {plan.tagline}
                     </p>
                     <ul
@@ -268,7 +268,7 @@ export function MarketingTemplate() {
                         display: "flex",
                         flexDirection: "column",
                         gap: 6,
-                        fontSize: "0.84rem",
+                        fontSize: "var(--ut-type-label)",
                       }}
                     >
                       {plan.features.map((f) => (
@@ -343,7 +343,7 @@ export function MarketingTemplate() {
             <h3 className="ut-display" style={{ fontSize: "1.15rem", margin: 0 }}>
               Monthly craft notes, zero spam.
             </h3>
-            <p className="ut-muted" style={{ fontSize: "0.85rem", margin: 0 }}>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)", margin: 0 }}>
               Get notified when new OKLCH presets, WebGL shaders, or React components ship.
             </p>
             <form

@@ -151,7 +151,7 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
       <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
         <span class="ut-badge" data-tone="accent">Display / Editorial</span>
         <p class="ut-display" style="font-size:1.55rem;margin:8px 0 4px;">安靜的光學畫框</p>
-        <p class="ut-mono ut-muted">--ut-font-display · Shippori Mincho · -0.02em · text-wrap-style: balance</p>
+        <p class="ut-mono ut-muted">--ut-font-display · Shippori Mincho · 1.3 / -0.02em · text-wrap-style: balance</p>
       </div>
       <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
         <span class="ut-badge">UI &amp; Body</span>
@@ -164,6 +164,7 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
         <p class="ut-mono ut-muted">--ut-font-mono · Victor Mono · tabular-nums（僅用於數據與程式碼）</p>
       </div>
     </div>
+    <p class="ut-muted" style="margin-top:16px;">Utsuri doesn’t download fonts. You see the fonts named above when they are installed on your device. Otherwise the browser uses a system font. To use a specific font everywhere, load it in your app and set the matching token.</p>
     <div id="text-wrapping">
       <h3 class="ut-display">Line wrapping</h3>
       <p>Utsuri automatically applies <code>balance</code> to short headings and <code>pretty</code> to reading text. Drag the slider to compare the same words at different widths.</p>
@@ -248,25 +249,25 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
     <div class="site-grid" style="margin-bottom:16px;">
       <div class="ut-card" style="background:var(--ut-canvas);">
         <span class="ut-badge" data-tone="accent">1 · Causal Origin</span>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-label);">
           <em>Chang &amp; Ungar (1993, UIST)</em> &amp; <em>Apple Fluid Interfaces (2018)</em>: transitions originate from the exact trigger (<code>--transform-origin</code>, <code>[data-side]</code>, and radial View Transitions from the clicked mode button).
         </p>
       </div>
       <div class="ut-card" style="background:var(--ut-canvas);">
         <span class="ut-badge" data-tone="accent">2 · Spatial Continuity</span>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-label);">
           <em>Rensink et al. (1997)</em> &amp; <em>Heer &amp; Robertson (2007, IEEE TVCG)</em>: FLIP layout reflows (Toast queues) and sliding highlight pills (Menu/Select/Nav) preserve object identity across state changes.
         </p>
       </div>
       <div class="ut-card" style="background:var(--ut-canvas);">
         <span class="ut-badge" data-tone="accent">3 · Asymmetric Decay</span>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-label);">
           Fast enter (<code>110–200ms</code>), soft leave (<code>240ms</code>), brief exit (<code>150ms</code>). Keep motion interruptible. Prefer (<code>transform</code> / <code>opacity</code> / <code>clip-path</code>) and avoid layout shifts.
         </p>
       </div>
       <div class="ut-card" style="background:var(--ut-canvas);">
         <span class="ut-badge" data-tone="accent">4 · Respectful Restraint</span>
-        <p class="ut-muted" style="margin-top:8px;font-size:0.86rem;">
+        <p class="ut-muted" style="margin-top:8px;font-size:var(--ut-type-label);">
           <em>WCAG 2.3.3</em>: <code>prefers-reduced-motion: reduce</code> degrades radial theme wipes, FLIP glides, and local replacements to instant updates automatically.
         </p>
       </div>
@@ -312,7 +313,7 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 0.85rem;
+    font-size: var(--ut-type-label);
   }
 
   #text-wrapping input {

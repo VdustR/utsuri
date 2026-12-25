@@ -294,8 +294,9 @@ export async function verifyControl(page: Page, slug: string) {
     }
     case "charts": {
       await button("Pause").click();
-      const revenue = demo.locator('.ut-rolling-number[aria-label^="$"]');
-      const amount = async () => Number((await revenue.getAttribute("aria-label"))?.replace(/[^0-9]/g, ""));
+      const revenue = demo.locator('.ut-rolling-number:has(> .ut-sr-only:text("$"))');
+      const amount = async () =>
+        Number((await revenue.locator(".ut-sr-only").textContent())?.replace(/[^0-9]/g, ""));
       const before = await amount();
       await button("+$1,250").press("Enter");
       assert.equal(await amount(), before + 1250);

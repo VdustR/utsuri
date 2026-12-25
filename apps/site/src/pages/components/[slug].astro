@@ -45,7 +45,7 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
   <!-- Live Interactive Preview -->
   <section class="ut-card">
     <div class="site-row" style="justify-content:space-between;margin-bottom:14px;">
-      <h2 class="ut-display" style="font-size:1.1rem;">Preview</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);">Preview</h2>
       <span class="ut-muted site-preview-mode">Optics · {doc.optics}</span>
     </div>
     {doc.slug === "calendar" ? <CalendarDemo client:load /> :
@@ -58,7 +58,7 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
 
   <!-- Variants -->
   <section class="ut-card">
-    <h2 class="ut-display" style="font-size:1.1rem;margin-bottom:12px;">Variants &amp; States</h2>
+    <h2 class="ut-display" style="font-size:var(--ut-type-title);margin-bottom:12px;">Variants &amp; States</h2>
     <div class="ut-scroll-frame">
       <div class="ut-scroll-x">
         <table class="ut-table">
@@ -100,7 +100,7 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
 
   <!-- Accessibility & Resilience -->
   <section class="ut-card">
-    <h2 class="ut-display" style="font-size:1.1rem;margin-bottom:10px;">Accessibility &amp; Resilience Contract</h2>
+    <h2 class="ut-display" style="font-size:var(--ut-type-title);margin-bottom:10px;">Accessibility &amp; Resilience Contract</h2>
     <ul style="padding-left:18px;display:flex;flex-direction:column;gap:6px;">
       {doc.a11y.map((note) => (
         <li class="ut-muted">{note}</li>
@@ -109,7 +109,7 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
   </section>
 
   <section class="ut-card">
-    <h2 class="ut-display" style="font-size:1.1rem;margin-bottom:12px;">Usage</h2>
+    <h2 class="ut-display" style="font-size:var(--ut-type-title);margin-bottom:12px;">Usage</h2>
     <CodeBlock client:visible code={doc.example} lang="tsx" filename="Example.tsx" />
   </section>
 

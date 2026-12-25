@@ -20,11 +20,7 @@ test("component text uses defined type roles", () => {
       if (literal) unexpected.push(file + " " + literal[1]);
     }
   }
-  expect(unexpected).toEqual([
-    "css/components.css 16px",
-    "css/components.css 18px",
-    "css/components.css 11px",
-  ]);
+  expect(unexpected).toEqual(["css/components.css 11px"]);
   expect(roles.size).toBe(definitions.length);
   expect(used).toEqual(new Set(roles.keys()));
   expect(roles.get("--ut-type-caption")).toBeGreaterThanOrEqual(0.8);

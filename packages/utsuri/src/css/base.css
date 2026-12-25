@@ -3,13 +3,18 @@
     background: var(--ut-canvas);
     color: var(--ut-text);
     font-family: var(--ut-font-sans);
-    font-size: 15px;
+    font-size: 93.75%;
     line-height: 1.6;
+    text-autospace: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     color-scheme: dark light;
     scrollbar-gutter: stable;
     interpolate-size: allow-keywords;
+  }
+
+  :where([lang]:is(:lang(ar), :lang(fa), :lang(he), :lang(ur))) {
+    font-family: var(--ut-font-sans);
   }
 
   :where(html[data-ut-polarity="dark"]) {
@@ -48,6 +53,7 @@
   }
 
   :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+    line-height: var(--ut-leading-title);
     text-wrap-style: balance;
     overflow-wrap: anywhere;
   }
@@ -55,6 +61,20 @@
   :where(p, blockquote, figcaption, dd) {
     text-wrap-style: pretty;
     overflow-wrap: anywhere;
+  }
+
+  :where(code, kbd, samp, pre) {
+    font-family: var(--ut-font-mono);
+    font-size: max(var(--ut-type-caption), 0.9em);
+    text-autospace: no-autospace;
+  }
+
+  :where(pre, code, kbd, samp, .ut-mono) :where(code, kbd, samp) {
+    font-size: inherit;
+  }
+
+  :where(input, textarea) {
+    text-autospace: no-autospace;
   }
 
   :where(:focus-visible) {

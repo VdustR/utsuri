@@ -164,7 +164,7 @@ export function StoreTemplate() {
           <h1 className="ut-display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.3rem)", margin: "6px 0 4px" }}>
             Utsuri Objects
           </h1>
-          <p className="ut-muted" style={{ margin: 0, fontSize: "0.92rem" }}>
+          <p className="ut-muted" style={{ margin: 0, fontSize: "var(--ut-type-body)" }}>
             Tactile desk instruments &amp; studio hardware — filtered live with Utsuri controls and a
             slide-over Cart Drawer.
           </p>
@@ -187,7 +187,7 @@ export function StoreTemplate() {
             {cartItems.length === 0 ? (
               <div className="ut-empty-state">
                 <strong className="ut-display">Your bag is empty</strong>
-                <span className="ut-muted" style={{ fontSize: "0.84rem" }}>
+                <span className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
                   Add a brass keycap or desk mat to test live totals.
                 </span>
               </div>
@@ -206,8 +206,14 @@ export function StoreTemplate() {
                     }}
                   >
                     <div style={{ minInlineSize: 0 }}>
-                      <strong style={{ fontSize: "0.88rem", display: "block" }}>{product.name}</strong>
-                      <span className="ut-mono ut-muted" style={{ fontSize: "0.78rem" }} role="status">
+                      <strong style={{ fontSize: "var(--ut-type-body)", display: "block" }}>
+                        {product.name}
+                      </strong>
+                      <span
+                        className="ut-mono ut-muted"
+                        style={{ fontSize: "var(--ut-type-caption)" }}
+                        role="status"
+                      >
                         {qty ? `$${product.price} × ${qty}` : "Removed"}
                       </span>
                     </div>
@@ -339,7 +345,7 @@ export function StoreTemplate() {
       {filtered.length === 0 ? (
         <div className="ut-empty-state">
           <strong className="ut-display">No matching objects</strong>
-          <span className="ut-muted" style={{ fontSize: "0.86rem" }}>
+          <span className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
             Try raising the price slider or clearing your search query.
           </span>
           <Button
@@ -383,7 +389,7 @@ export function StoreTemplate() {
                       <span className="ut-badge" data-tone="accent">
                         {p.tag}
                       </span>
-                      <span className="ut-mono ut-muted" style={{ fontSize: "0.76rem" }}>
+                      <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                         ★ {p.rating}
                       </span>
                     </div>
@@ -397,7 +403,7 @@ export function StoreTemplate() {
                           border: "1px solid var(--ut-border-strong)",
                         }}
                       />
-                      <span className="ut-mono ut-muted" style={{ fontSize: "0.72rem" }}>
+                      <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
                         {p.category.toUpperCase()}
                       </span>
                     </div>
@@ -419,7 +425,7 @@ export function StoreTemplate() {
                         ${p.price}
                       </span>
                     </div>
-                    <p className="ut-muted" style={{ fontSize: "0.8rem", margin: "4px 0 0" }}>
+                    <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: "4px 0 0" }}>
                       {p.spec}
                     </p>
                   </div>
@@ -456,7 +462,7 @@ export function StoreTemplate() {
           if (quickView) addToCart(quickView);
         }}
       >
-        <p className="ut-muted" style={{ fontSize: "0.9rem", margin: "4px 0" }}>
+        <p className="ut-muted" style={{ fontSize: "var(--ut-type-body)", margin: "4px 0" }}>
           {quickView?.description}
         </p>
       </Dialog>

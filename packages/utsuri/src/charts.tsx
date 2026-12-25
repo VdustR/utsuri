@@ -490,7 +490,15 @@ export function GaugeChart(props: GaugeChartProps) {
         >
           <RollingNumber value={clamped} decimals={1} suffix={unit} />
         </span>
-        <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
+        <span
+          className="ut-muted"
+          style={{
+            maxInlineSize: "9em",
+            overflowWrap: "anywhere",
+            textAlign: "center",
+            fontSize: "var(--ut-type-caption)",
+          }}
+        >
           {label}
         </span>
         {delta !== undefined && (
@@ -499,9 +507,11 @@ export function GaugeChart(props: GaugeChartProps) {
             data-tone={delta >= 0 ? "success" : "danger"}
             style={{ marginTop: 4, fontSize: "var(--ut-type-caption)" }}
           >
-            {delta >= 0 ? "+" : ""}
-            {formatReading(delta, 1, intl.locale)}
-            {unit}
+            <bdi dir="ltr">
+              {delta >= 0 ? "+" : ""}
+              {formatReading(delta, 1, intl.locale)}
+              {unit}
+            </bdi>
           </span>
         )}
       </div>
@@ -566,8 +576,8 @@ export function RollingNumber({
       className={className ? `ut-rolling-number ${className}` : "ut-rolling-number"}
       data-trend={trend ?? undefined}
       style={reserve ? { minInlineSize: `${reserve}ch`, justifyContent: "end", ...style } : style}
-      aria-label={`${prefix}${formatted}${suffix}`}
     >
+      <span className="ut-sr-only">{`${prefix}${formatted}${suffix}`}</span>
       {prefix && (
         <span className="ut-rolling-static" aria-hidden="true">
           {prefix}
@@ -585,7 +595,7 @@ export function RollingNumber({
         }
         return (
           <span key={`d-${posFromRight}`} className="ut-rolling-digit" aria-hidden="true">
-            <span className="ut-rolling-reel" style={{ transform: `translate3d(0, ${-digit * 1.15}em, 0)` }}>
+            <span className="ut-rolling-reel" style={{ transform: `translate3d(0, ${-digit * 10}%, 0)` }}>
               {intl.numerals.map((d) => (
                 <span key={d}>{d}</span>
               ))}
@@ -619,19 +629,32 @@ export function MetricTile({
   const { text, locale } = useI18n();
   return (
     <div className="ut-metric-tile">
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "4px 8px",
+        }}
+      >
+        <span
+          className="ut-muted"
+          style={{ minInlineSize: 0, overflowWrap: "anywhere", fontSize: "var(--ut-type-caption)" }}
+        >
           {label}
         </span>
         {delta !== undefined && (
           <span
             className="ut-badge"
             data-tone={delta >= 0 ? "success" : "danger"}
-            style={{ fontSize: "var(--ut-type-caption)" }}
+            style={{ flex: "none", fontSize: "var(--ut-type-caption)" }}
           >
-            {delta >= 0 ? "+" : ""}
-            {formatReading(delta, decimals > 0 ? 1 : 0, locale)}
-            {deltaSuffix}
+            <bdi dir="ltr">
+              {delta >= 0 ? "+" : ""}
+              {formatReading(delta, decimals > 0 ? 1 : 0, locale)}
+              {deltaSuffix}
+            </bdi>
           </span>
         )}
       </div>

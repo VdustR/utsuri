@@ -72,6 +72,8 @@ export async function auditContent(page: Page, fixture = false) {
     for (const el of nodes) {
       for (const child of [el, ...el.querySelectorAll<HTMLElement>("span, bdi, strong, button")]) {
         if (!child.clientWidth || child.matches(".ut-sr-only, .ut-optics-slot")) continue;
+        // SizeMorph measures replaced text in the next frame. verify-type checks its settled size.
+        if (child.matches(".ut-size-morph")) continue;
         if (
           child.scrollWidth > child.clientWidth + 1 ||
           (getComputedStyle(child).overflowY === "hidden" && child.scrollHeight > child.clientHeight + 1)

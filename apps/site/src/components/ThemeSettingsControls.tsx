@@ -180,11 +180,11 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
             flexWrap: "wrap",
           }}
         >
-          <strong style={{ fontSize: "0.9rem" }}>
+          <strong style={{ fontSize: "var(--ut-type-body)" }}>
             Live .itermcolors Swatches ({polarity === "dark" ? "Dark" : "Light"}: {source.name})
           </strong>
           {compact && (
-            <span className="ut-mono ut-muted" style={{ fontSize: "0.76rem" }}>
+            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               text {theme.contrast.textOnCanvas.toFixed(1)}:1 · primary {theme.contrast.onAccent.toFixed(1)}:1
               · warn {theme.contrast.onWarning.toFixed(1)}:1
             </span>
@@ -214,8 +214,8 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
         <div>
-          <div style={{ fontSize: "0.88rem", fontWeight: 500 }}>Studio Specular Optics</div>
-          <div className="ut-muted" style={{ fontSize: "0.78rem" }}>
+          <div style={{ fontSize: "var(--ut-type-body)", fontWeight: 500 }}>Studio Specular Optics</div>
+          <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             WebGL2 local-slot hover specular &amp; click caustics
           </div>
         </div>

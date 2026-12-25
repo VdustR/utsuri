@@ -4,7 +4,7 @@
     /* Typography (CJK + Latin balanced) */
     --ut-font-display: "Shippori Mincho", "Songti TC", "Hiragino Mincho ProN", Georgia, serif;
     --ut-font-sans: "ChillDINGothic", "VP Industrial Gothic", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
-    --ut-font-mono: "Victor Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --ut-font-mono: "Victor Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     --ut-type-caption: 0.8rem;
     --ut-type-label: 0.866667rem;
@@ -12,6 +12,11 @@
     --ut-type-control: 1rem;
     --ut-type-title: 1.2rem;
     --ut-type-metric: 1.533333rem;
+
+    --ut-measure: 68ch;
+    /* Whole-pixel lines avoid fractional scroll ranges. The em resolves where the token is used. */
+    --ut-leading-title: round(nearest, 1.3em, 1px);
+    --ut-tracking-title: -0.02em;
 
     --ut-scroll-depth: 48px;
     --ut-scroll-blur: 12px;
@@ -183,6 +188,27 @@
     --ut-shadow-lg: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 16px 40px -12px rgba(0, 0, 0, 0.38);
     --ut-ring: 0 0 0 2px var(--ut-canvas), 0 0 0 4px var(--ut-focus);
     color-scheme: dark;
+  }
+
+  /* Set on language boundaries so an application can still override the root tokens. */
+  [lang] {
+    --ut-leading-title: round(nearest, 1.3em, 1px);
+    --ut-tracking-title: -0.02em;
+  }
+
+  /* ChillDINGothic draws mirrored brackets backwards in right-to-left text. */
+  [lang]:is(:lang(ar), :lang(fa), :lang(he), :lang(ur)) {
+    --ut-font-sans: system-ui, -apple-system, "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Sans Hebrew", sans-serif;
+  }
+
+  [lang]:is(:lang(zh), :lang(ja), :lang(ko)) {
+    --ut-leading-title: round(nearest, 1.4em, 1px);
+    --ut-tracking-title: 0em;
+  }
+
+  :host(:is(:lang(zh), :lang(ja), :lang(ko))) {
+    --ut-leading-title: round(nearest, 1.4em, 1px);
+    --ut-tracking-title: 0em;
   }
 
   /* Explicit Light Polarity Override (works even when OS prefers-color-scheme: dark) */

@@ -60,7 +60,7 @@ import Layout from "../layouts/Layout.astro";
     </div>
 
     <div style="display:flex;flex-direction:column;gap:8px;">
-      <strong style="font-size:0.9rem;">Scroll edge blur</strong>
+      <strong style="font-size:var(--ut-type-body);">Scroll edge blur</strong>
       <div class="ut-scroll-frame">
         <div class="ut-scroll-y" style="max-height:130px;">
           <div class="ut-scroll-content" style="padding:10px 12px;">
@@ -79,7 +79,7 @@ import Layout from "../layouts/Layout.astro";
   <!-- 2. Optional Reset & Shadow DOM -->
   <section class="site-grid">
     <div class="ut-card">
-      <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:8px;">2. Optional Reset &amp; Host Coexistence</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin-bottom:8px;">2. Optional Reset &amp; Host Coexistence</h2>
       <p class="ut-muted" style="margin-bottom:10px;">
         Standalone apps import <code>utsuri/styles.css</code>. When embedding inside Tailwind, Starlight, or legacy pages, import <code>utsuri/no-reset.css</code> — every <code>.ut-*</code> component carries self-sufficient <code>box-sizing</code> and <code>font: inherit</code>, while base element rules use zero-specificity <code>:where(...)</code>.
       </p>
@@ -91,7 +91,7 @@ import Layout from "../layouts/Layout.astro";
     </div>
 
     <div class="ut-card">
-      <h2 class="ut-display" style="font-size:1.15rem;margin-bottom:8px;">3. First-Class Shadow DOM</h2>
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin-bottom:8px;">3. First-Class Shadow DOM</h2>
       <p class="ut-muted" style="margin-bottom:10px;">
         <code>adoptStyles(root)</code> attaches the shared stylesheet. Wrap React widgets once in <code>Localization</code> with that root to scope portals, optics, language and keyboard shortcuts.
         <a href={sitePath("/foundations#localization")}>Mount an embedded widget</a>.

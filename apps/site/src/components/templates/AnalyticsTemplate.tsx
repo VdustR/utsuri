@@ -247,7 +247,7 @@ export function AnalyticsTemplate() {
           <h1 className="ut-display" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)", margin: "6px 0 4px" }}>
             Utsuri Telemetry
           </h1>
-          <p className="ut-muted" style={{ margin: 0, fontSize: "0.9rem" }}>
+          <p className="ut-muted" style={{ margin: 0, fontSize: "var(--ut-type-body)" }}>
             OKLCH theme-reactive charts, KPI sparklines, and sortable TanStack Table — all updating live
             across themes.
           </p>
@@ -295,7 +295,7 @@ export function AnalyticsTemplate() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
         <div className="ut-kpi">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
+            <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               Global Throughput
             </span>
             <span className="ut-badge" data-tone="success">
@@ -314,7 +314,7 @@ export function AnalyticsTemplate() {
 
         <div className="ut-kpi">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
+            <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               Median p50 Latency
             </span>
             <span className="ut-badge" data-tone="success">
@@ -333,7 +333,7 @@ export function AnalyticsTemplate() {
 
         <div className="ut-kpi">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
+            <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               Service Health
             </span>
             <span className="ut-badge" data-tone={healthPct === 100 ? "success" : "warning"}>
@@ -346,13 +346,13 @@ export function AnalyticsTemplate() {
 
         <div className="ut-kpi">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span className="ut-muted" style={{ fontSize: "0.8rem" }}>
+            <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
               GPU Idle Draw
             </span>
             <span className="ut-badge">0 FPS</span>
           </div>
           <span className="ut-kpi-value">0.0%</span>
-          <span className="ut-muted" style={{ fontSize: "0.78rem" }}>
+          <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
             WebGL2 wakes strictly on motion
           </span>
         </div>
@@ -370,7 +370,7 @@ export function AnalyticsTemplate() {
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div>
               <strong className="ut-display">Latency Percentiles ({range.toUpperCase()})</strong>
-              <p className="ut-muted" style={{ fontSize: "0.8rem", margin: "2px 0 0" }}>
+              <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: "2px 0 0" }}>
                 Hover points to inspect p50 vs p95 drift
               </p>
             </div>
@@ -390,7 +390,7 @@ export function AnalyticsTemplate() {
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div>
               <strong className="ut-display">Theme Token Requests ({range.toUpperCase()})</strong>
-              <p className="ut-muted" style={{ fontSize: "0.8rem", margin: "2px 0 0" }}>
+              <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: "2px 0 0" }}>
                 Thousands of requests served at the edge
               </p>
             </div>

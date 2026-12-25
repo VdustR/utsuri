@@ -32,8 +32,23 @@
     }
 
     & :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+      line-height: var(--ut-leading-title);
       text-wrap-style: balance;
       overflow-wrap: anywhere;
+    }
+  }
+
+  :where(.ut-prose, .ut-slide-frame, .ut-card, .ut-callout, .ut-description, .ut-tab-panel,
+    .ut-accordion-panel, .ut-msg-row, .ut-msg-text, .ut-chat-bubble,
+    .ut-dialog-content, .ut-popover-content, .ut-drawer-content) {
+    & :where(code, kbd, samp, pre) {
+      font-family: var(--ut-font-mono);
+      font-size: max(var(--ut-type-caption), 0.9em);
+      text-autospace: no-autospace;
+    }
+
+    & :where(pre, code, kbd, samp) :where(code, kbd, samp) {
+      font-size: inherit;
     }
   }
 
@@ -397,6 +412,10 @@
     font-size: var(--ut-type-caption);
     line-height: 1.4;
     white-space: normal;
+    /* Keep a short word whole when a flex row is crowded. Longer labels still shrink and wrap. */
+    @supports (width: calc-size(max-content, size)) {
+      min-inline-size: calc-size(max-content, min(size, 10ch));
+    }
   }
 
   .ut-tag {
@@ -524,6 +543,7 @@
     border: var(--ut-hairline) solid var(--ut-border);
     border-inline-start: 3px solid var(--ut-accent);
     overflow-wrap: anywhere;
+    & > :where(p, span, div, ul, ol) { max-inline-size: var(--ut-measure); }
   }
 
   .ut-callout[data-tone="danger"] {
@@ -795,6 +815,8 @@
       text-align: center;
     }
   }
+
+  :dir(rtl) > .ut-otp { justify-content: flex-end; }
 
   .ut-context {
     border: var(--ut-hairline) dashed var(--ut-border-strong);
@@ -1259,10 +1281,16 @@
     text-transform: uppercase;
   }
 
+  .ut-divider-labeled > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
   .ut-divider-labeled::before,
   .ut-divider-labeled::after {
     content: "";
-    flex: 1 1 auto;
+    flex: 1 0 18px;
     height: var(--ut-hairline);
     background: var(--ut-border);
   }
@@ -1290,8 +1318,8 @@
   }
 
   .ut-prose {
-    max-width: 68ch;
-    font-size: 16px;
+    max-width: var(--ut-measure);
+    font-size: max(1rem, 16px);
     line-height: 1.75;
   }
 
@@ -1299,11 +1327,23 @@
   .ut-prose h2,
   .ut-prose h3 {
     font-family: var(--ut-font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--ut-tracking-title);
   }
 
-  .ut-prose > * + * {
+  .ut-prose > :not(.ut-optics-slot) + * {
     margin-top: 1em;
+  }
+
+  .ut-prose > :is(h1, h2, h3, h4) + * {
+    margin-top: 0.6em;
+  }
+
+  .ut-prose > :not(.ut-optics-slot) + :is(h1, h2, h3, h4) {
+    margin-top: 1.6em;
+  }
+
+  .ut-prose > :is(h1, h2, h3) + :is(h2, h3, h4) {
+    margin-top: 0.8em;
   }
 
   .ut-slide-frame {
@@ -1316,7 +1356,7 @@
     border: var(--ut-hairline) solid var(--ut-border-strong);
     background: var(--ut-surface);
     box-shadow: var(--ut-shadow-md);
-    font-size: 18px;
+    font-size: max(1.125rem, 18px);
     line-height: 1.4;
     display: flex;
     flex-direction: column;
@@ -1326,7 +1366,7 @@
   .ut-slide-frame h1,
   .ut-slide-frame h2 {
     font-family: var(--ut-font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: var(--ut-tracking-title);
   }
 
   /* ========================================================================
@@ -1565,6 +1605,7 @@
       &[data-selected] {
         background: color-mix(in oklch, var(--ut-accent) 8%, transparent);
         box-shadow: inset 2px 0 0 var(--ut-accent);
+        &:dir(rtl) { box-shadow: inset -2px 0 0 var(--ut-accent); }
 
         & .ut-select-check {
           color: var(--ut-highlight-text);
@@ -1786,7 +1827,8 @@
   .ut-dialog-title {
     font-family: var(--ut-font-display);
     font-size: var(--ut-type-title);
-    letter-spacing: -0.02em;
+    line-height: var(--ut-leading-title);
+    letter-spacing: var(--ut-tracking-title);
   }
 
   .ut-dialog-actions {
@@ -2311,7 +2353,8 @@
   .ut-popover-title {
     font-family: var(--ut-font-display);
     font-size: var(--ut-type-control);
-    letter-spacing: -0.015em;
+    line-height: var(--ut-leading-title);
+    letter-spacing: var(--ut-tracking-title);
   }
 
   .ut-copy-detail[data-anchor-hidden] { visibility: hidden; }
@@ -2597,6 +2640,7 @@
         background: var(--ut-accent-soft);
         &:not(:focus-visible) {
           box-shadow: inset 2px 0 0 var(--ut-accent);
+          &:dir(rtl) { box-shadow: inset -2px 0 0 var(--ut-accent); }
         }
       }
 
@@ -2631,6 +2675,7 @@
       background: var(--_highlight, var(--ut-highlight));
       &:not(:focus-visible) {
         box-shadow: inset 2px 0 0 var(--_edge, var(--ut-illumination-edge));
+        &:dir(rtl) { box-shadow: inset -2px 0 0 var(--_edge, var(--ut-illumination-edge)); }
       }
     }
   }
@@ -3443,6 +3488,8 @@
   }
 
   .ut-nav-heading {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     font-size: var(--ut-type-caption);
     font-weight: 600;
     letter-spacing: 0.06em;
@@ -4150,6 +4197,8 @@
     font-size: var(--ut-type-caption);
     font-weight: 700;
     letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
     overflow: visible;
     user-select: none;
   }
@@ -4163,6 +4212,7 @@
   }
 
   .ut-avatar[data-size="sm"] {
+    letter-spacing: 0;
     width: 24px;
     height: 24px;
     font-size: var(--ut-type-caption);
@@ -4480,6 +4530,7 @@
   }
 
   .ut-chart-legend {
+    min-inline-size: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -4532,6 +4583,7 @@
   }
 
   .ut-chart-readout {
+    min-inline-size: 0;
     overflow-wrap: anywhere;
     font-family: var(--ut-font-mono);
     font-size: var(--ut-type-caption);
@@ -4687,7 +4739,7 @@
   .ut-rolling-digit {
     position: relative;
     display: inline-block;
-    height: 1.15em;
+    height: 1lh;
     overflow: hidden;
     vertical-align: bottom;
     mask-image: linear-gradient(
@@ -4708,14 +4760,12 @@
 
   .ut-rolling-reel > span {
     display: block;
-    height: 1.15em;
-    line-height: 1.15em;
+    height: 1lh;
     text-align: center;
   }
 
   .ut-rolling-static {
     display: inline-block;
-    line-height: 1.15em;
     white-space: pre;
   }
 
@@ -4745,7 +4795,8 @@
   .ut-empty-state > strong,
   .ut-timeline-item > strong {
     font-family: var(--ut-font-display);
-    letter-spacing: -0.012em;
+    line-height: var(--ut-leading-title);
+    letter-spacing: var(--ut-tracking-title);
   }
 
   @keyframes ut-caret-blink {
