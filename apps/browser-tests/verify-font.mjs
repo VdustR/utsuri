@@ -104,7 +104,8 @@ async function verifyDelay(browser, url, late) {
       /data:font\/woff2;base64,([\w+/=]+)/g,
       (_, data) => `/held-${index++}.woff2?${encodeURIComponent(data)}`,
     );
-    await route.fulfill({ response, body });
+    // The next page must load the original stylesheet, not this one from the browser cache.
+    await route.fulfill({ response, body, headers: { ...response.headers(), "cache-control": "no-store" } });
   });
   await page.route("**/held-*", async (route) => {
     await held;
@@ -143,6 +144,7 @@ async function verifyDelay(browser, url, late) {
     await page.goto(url + "why-utsuri/");
     await page.waitForFunction(() => !document.documentElement.dataset.fonts);
     assert((await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily)).includes("Shippori"));
+    assert.deepEqual(await page.evaluate(embedded), ["loaded", "loaded"]);
   } else {
     release();
   }
