@@ -9,6 +9,7 @@ import {
   Fieldset,
   Icon,
   Input,
+  PasswordInput,
   Select,
   Switch,
 } from "utsuri";
@@ -17,8 +18,6 @@ const bioError = "Keep theme descriptions to 80 characters or fewer for compact 
 
 export function InputShowcase() {
   const [search, setSearch] = useState("everforest");
-  const [token, setToken] = useState("km_live_9f8a2c4b");
-  const [showSecret, setShowSecret] = useState(false);
   const [bio, setBio] = useState("Quiet optical frames powered by OKLCH tokens.");
   const [locked, setLocked] = useState(false);
   const [scope, setScope] = useState("all");
@@ -87,28 +86,13 @@ export function InputShowcase() {
           <label className="ut-field-label" htmlFor="in-secret">
             API Token (Masked)
           </label>
-          <div className="ut-input-group">
-            <input
-              id="in-secret"
-              type={showSecret ? "text" : "password"}
-              className="ut-mono"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-            />
-            <button
-              type="button"
-              className="ut-btn"
-              data-variant="ghost"
-              style={{
-                minHeight: "var(--ut-touch-target, 28px)",
-                padding: "0 10px",
-                fontSize: "var(--ut-type-caption)",
-              }}
-              onClick={() => setShowSecret((s) => !s)}
-            >
-              <Swap stateKey={showSecret} labels={{ true: "Hide", false: "Reveal" }} />
-            </button>
-          </div>
+          <PasswordInput
+            id="in-secret"
+            className="ut-mono"
+            autoComplete="off"
+            revealLabel="Show token"
+            defaultValue="km_live_9f8a2c4b"
+          />
         </div>
       </section>
 

@@ -141,8 +141,11 @@ export async function verifyLifecycle(page: Page, baseUrl: string) {
     await open("input");
     await check("input adornments and validation", demo.locator(":scope > div").first(), async () => {
       await button("Clear search").click();
-      await button("Reveal").click();
-      await button("Hide").click();
+      const token = demo.locator("#in-secret");
+      for (const type of ["text", "password"]) {
+        await button("Show token").click();
+        await token.and(page.locator(`[type="${type}"]`)).waitFor();
+      }
       const bio = demo.locator("#in-bio");
       await bio.fill("x".repeat(81));
       await demo.getByRole("alert").waitFor();

@@ -6,6 +6,7 @@ import {
   DateRangeField,
   TagInput,
   FileDropZone,
+  FlowView,
   AlertDialog,
   Autocomplete,
   Avatar,
@@ -36,6 +37,48 @@ const names = ["Everforest", "Gruvbox", "Kanagawa", "Rosé Pine", "Solarized", "
 const presets = names.map((label) => ({ label, value: label }));
 const formats = ["Bold", "Italic", "Underline"].map((label) => ({ label, value: label }));
 const channels = ["Email", "Push", "Digest"].map((label) => ({ label, value: label }));
+
+function FlowDemo() {
+  const [step, setStep] = useState("name");
+  const [studio, setStudio] = useState("Quiet Frame");
+  const [palette, setPalette] = useState("Gruvbox");
+  return (
+    <div style={{ minBlockSize: 210 }}>
+      {step === "name" ? (
+        <FlowView viewKey="name" title="Name your studio" description={`Current palette: ${palette}`}>
+          <Field label="Studio name" name="studio">
+            <Input value={studio} onChange={(event) => setStudio(event.target.value)} />
+          </Field>
+          <Button data-flow-return="palette" onClick={() => setStep("palette")}>
+            Continue
+          </Button>
+        </FlowView>
+      ) : (
+        <FlowView
+          viewKey="palette"
+          depth={1}
+          title="Choose a palette"
+          description="Your choice applies to this example only."
+          onBack={() => setStep("name")}
+        >
+          <div className="ut-control-row">
+            {["Gruvbox", "Kanagawa"].map((name) => (
+              <Button
+                key={name}
+                onClick={() => {
+                  setPalette(name);
+                  setStep("name");
+                }}
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
+        </FlowView>
+      )}
+    </div>
+  );
+}
 
 export function FormDemo() {
   const [result, setResult] = useState("");
@@ -284,6 +327,7 @@ export const controlDemos = {
     />
   ),
   "number-field": () => <NumberField label="Columns" min={1} max={12} defaultValue={4} />,
+  "flow-view": () => <FlowDemo />,
   "otp-field": () => <OTPField label="Sample verification code" name="sample" />,
   "preview-card": () => (
     <PreviewCard trigger="Color and tokens" href={sitePath("/tokens")}>

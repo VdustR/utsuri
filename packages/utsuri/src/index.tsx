@@ -28,6 +28,8 @@ export { Localization, useLocalization, type LocalizationProps } from "./localiz
 export type { CalendarDay, Instant } from "./international.js";
 export * from "./display.js";
 export { Link, type LinkProps } from "./link.js";
+export { FlowView, type FlowViewProps } from "./flow.js";
+export { PasswordInput, type PasswordInputProps } from "./password.js";
 export * from "./controls.js";
 export * from "./calendar.js";
 export * from "./tree.js";

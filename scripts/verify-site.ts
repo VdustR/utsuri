@@ -60,6 +60,7 @@ const ROUTES = [
   "/templates/ai-chat",
   "/templates/team-chat",
   "/templates/analytics",
+  "/templates/auth",
   "/foundations",
   "/tokens",
   "/resilience",
@@ -1170,6 +1171,7 @@ try {
   await setTransparency(midPage);
   const MID_WIDTH_ROUTES = [
     "/templates/analytics",
+    "/templates/auth",
     "/templates/marketing",
     "/templates/store",
     "/templates/ai-chat",
@@ -1308,6 +1310,7 @@ try {
     "/templates/ai-chat",
     "/templates/team-chat",
     "/templates/analytics",
+    "/templates/auth",
     ...catalog,
   ];
 

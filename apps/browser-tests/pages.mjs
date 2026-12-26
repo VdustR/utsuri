@@ -1,3 +1,4 @@
+import { verifyAuth } from "./verify-auth.mjs";
 import { verifyFont } from "./verify-font.mjs";
 import { verifyReading } from "./verify-reading.mjs";
 import { verifyDialog } from "./verify-dialog.mjs";
@@ -32,6 +33,7 @@ try {
   await verifyFont(browser, url);
   await verifyReading(browser, url);
   await verifyDialog(browser, url);
+  await verifyAuth(browser, url);
   await verifyStatus(browser, url);
   await verifyMenuScroll(browser, url);
   const surface = await browser.newPage();

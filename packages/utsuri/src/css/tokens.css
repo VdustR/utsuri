@@ -62,6 +62,8 @@
     --ut-dur-anchor: 240ms;
     --ut-ease-anchor: cubic-bezier(0.16, 0.8, 0.24, 1);
     --ut-anchor-travel: 4px;
+    --ut-flow-travel: 16px;
+    --ut-flow-title-size: var(--ut-type-title);
     --ut-dur-hover-in: 110ms;
     --ut-dur-hover-out: 240ms;
     --ut-dur-fast: 130ms;

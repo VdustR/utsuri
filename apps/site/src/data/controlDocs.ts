@@ -293,13 +293,41 @@ export const controlDocs = [
     '<NumberField label="Columns" min={1} max={12} defaultValue={4} />',
   ),
   page(
+    "FlowView",
+    "navigation",
+    "none",
+    "Move through the steps of one task, such as signing in or setting up an account.",
+    "Use Tabs when people can open the sections in any order.",
+    "A new step moves focus to its title. Going back returns focus to the control that opened the step.",
+    [
+      "Steps",
+      "Give each step a stable viewKey. depth sets the direction of travel. Mark a preferred control with data-flow-focus. Mark the control that opens a step with data-flow-return and that step's key. Keep drafts above FlowView because a step unmounts after it leaves.",
+    ],
+    `export function Example() {
+  const [step, setStep] = useState("name");
+  return step === "name" ? (
+    <FlowView viewKey="name" title="Name your studio">
+      <Button data-flow-return="palette" onClick={() => setStep("palette")}>Continue</Button>
+    </FlowView>
+  ) : (
+    <FlowView viewKey="palette" depth={1} title="Choose a palette" onBack={() => setStep("name")}>
+      <Button onClick={() => setStep("name")}>Use Gruvbox</Button>
+    </FlowView>
+  );
+}`,
+    "Button, FlowView",
+  ),
+  page(
     "OTPField",
     "data-entry",
     "interactive",
     "Enter a short verification code across individually labeled cells.",
     "Use Input for a regular password.",
     "For multi-cell codes, each accessible name includes the cell position. Paste the entire code into the first cell or use Backspace to move between cells.",
-    ["One-time code", "Set length to the expected code size. Do not log entered codes."],
+    [
+      "One-time code",
+      "Set length to the expected code size. Pass error to mark a rejected code and announce the reason. Include the prop from the start to reserve its line. Do not log entered codes.",
+    ],
     '<OTPField label="Verification code" name="code" length={6} />',
   ),
   page(

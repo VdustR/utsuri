@@ -807,7 +807,7 @@
     flex-wrap: wrap;
 
     & .ut-input {
-      flex: 1 0 1.6rem;
+      flex: 1 0 min(1.6rem, 30px);
       min-inline-size: 0;
       max-inline-size: 2.8rem;
       padding: 0;
@@ -1007,7 +1007,7 @@
       border-color: var(--ut-border-strong);
       background: var(--ut-canvas);
 
-      &[data-invalid="true"] {
+      &:is([data-invalid="true"], :has(> input[aria-invalid="true"])) {
         border-color: var(--ut-danger);
       }
     }
@@ -1040,6 +1040,23 @@
         box-shadow: none;
       }
     }
+  }
+
+  .ut-input-group > .ut-icon-btn {
+    margin-inline-end: 3px;
+
+    @media (pointer: fine) {
+      width: 28px;
+      height: 28px;
+    }
+
+    /* The glyph shows the pressed state. A filled button would read as a second field. */
+    &[aria-pressed="true"]:not(:disabled) {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    &:focus-visible { outline-offset: -2px; }
   }
 
   .ut-input-adornment {
@@ -1829,6 +1846,78 @@
     font-size: var(--ut-type-title);
     line-height: var(--ut-leading-title);
     letter-spacing: var(--ut-tracking-title);
+  }
+
+  /* Clip overlapping steps during travel. At rest, let control shadows extend past the focus gutter. */
+  .ut-flow {
+    --_ring: 6px;
+    --_travel: 0px;
+    margin: calc(-1 * var(--_ring));
+
+    &:has(> .ut-flow-track > [data-leaving]) { overflow: clip; }
+
+    &[data-ut-size-ready="true"] { transition: height var(--ut-dur-settle) var(--ut-ease-out); }
+    &[data-direction="forward"] { --_travel: var(--ut-flow-travel); }
+    &[data-direction="back"] { --_travel: calc(-1 * var(--ut-flow-travel)); }
+    &[data-direction="forward"]:dir(rtl) { --_travel: calc(-1 * var(--ut-flow-travel)); }
+    &[data-direction="back"]:dir(rtl) { --_travel: var(--ut-flow-travel); }
+  }
+
+  .ut-flow-track {
+    position: relative;
+    padding: var(--_ring);
+  }
+
+  .ut-flow-view {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ut-space-5);
+    min-inline-size: 0;
+    transition:
+      opacity var(--ut-dur-enter) var(--ut-ease-out),
+      translate var(--ut-dur-settle) var(--ut-ease-out);
+
+    &[data-leaving] {
+      position: absolute;
+      inset-block-start: var(--_ring);
+      inset-inline: var(--_ring);
+      opacity: 0;
+      translate: calc(-1 * var(--_travel)) 0;
+      transition-duration: var(--ut-dur-fast);
+    }
+  }
+
+  @starting-style {
+    .ut-flow[data-direction] > .ut-flow-track > .ut-flow-view {
+      opacity: 0;
+      translate: var(--_travel) 0;
+    }
+  }
+
+  .ut-flow-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ut-space-2);
+    min-inline-size: 0;
+  }
+
+  .ut-flow-back {
+    margin-block-end: var(--ut-space-2);
+    padding-inline: 10px;
+
+    &:dir(rtl) svg { transform: scaleX(-1); }
+  }
+
+  .ut-flow-title {
+    margin: 0;
+    font-family: var(--ut-font-display);
+    font-size: var(--ut-flow-title-size);
+    font-weight: 700;
+    line-height: var(--ut-leading-title);
+    letter-spacing: var(--ut-tracking-title);
+    text-wrap-style: balance;
+    overflow-wrap: anywhere;
   }
 
   .ut-dialog-actions {
