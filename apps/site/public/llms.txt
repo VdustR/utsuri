@@ -26,7 +26,7 @@ Use one component entry, `utsuri`. The default palettes are Rosé Pine Dawn and 
 - `/foundations` — Typography, Concentric Geometry & Motion Grammar
 - `/resilience` — CJK IME, Shadow DOM, Touch & High Contrast Accessibility
 - `/components` — Component catalog (4-tier progressive showcases)
-- `/templates` — Live Interactive Templates (Marketing, E-Commerce Storefront, AI Chat, Discord/Slack Team Chat, Analytics Dashboard)
+- `/templates` — Live Interactive Templates (Marketing, E-Commerce Storefront, AI Chat, Discord/Slack Team Chat, Analytics Dashboard, Sign-in Flow)
 
 ## Compose motion
 

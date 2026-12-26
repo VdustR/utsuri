@@ -459,7 +459,12 @@ export function Example() {
       },
       {
         name: "Input accessories",
-        usage: "Wraps leading/trailing adornments, clear buttons, or password reveal toggles.",
+        usage: "Wraps leading/trailing adornments and clear buttons.",
+      },
+      {
+        name: "PasswordInput",
+        usage:
+          "Adds a reveal button that keeps the caret in place. Submitting or resetting the form hides the value. Set revealLabel for tokens and other secrets.",
       },
       {
         name: "Multiline fields",

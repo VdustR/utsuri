@@ -190,6 +190,30 @@ const STATIC_PAGES: SearchEntry[] = [
       "Executive metrics dashboard with KPI sparklines, timeframe-synced OKLCH line/bar charts, sortable TanStack data table, and inspector drawer.",
     keywords: ["analytics", "dashboard", "reports", "charts", "kpi", "telemetry", "table", "template"],
   },
+  {
+    id: "tpl-auth",
+    title: "Sign-in Flow Template",
+    href: sitePath("/templates/auth"),
+    section: "Templates",
+    summary:
+      "Simulated sign-in with a password and reset, an email link, a text code, a passkey and connected accounts. Every path can fail and recover.",
+    keywords: [
+      "auth",
+      "authentication",
+      "login",
+      "log in",
+      "sign in",
+      "password",
+      "reset",
+      "magic link",
+      "otp",
+      "2fa",
+      "passkey",
+      "social",
+      "sso",
+      "template",
+    ],
+  },
 ];
 
 const CATEGORY_ENTRIES: SearchEntry[] = (Object.keys(CATEGORY_LABELS) as ComponentCategory[]).map((cat) => ({

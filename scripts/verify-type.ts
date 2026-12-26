@@ -16,6 +16,7 @@ const routes = [
   "/templates/ai-chat",
   "/templates/team-chat",
   "/templates/analytics",
+  "/templates/auth",
 ];
 
 export async function verifyType(browser: Browser, base: string) {

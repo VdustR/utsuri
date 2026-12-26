@@ -1,7 +1,7 @@
 ---
 import { sitePath } from "../lib/sitePath";
 interface Props {
-  current: "marketing" | "store" | "ai-chat" | "team-chat" | "analytics";
+  current: "marketing" | "store" | "ai-chat" | "team-chat" | "analytics" | "auth";
 }
 
 const { current } = Astro.props;
@@ -12,6 +12,7 @@ const TEMPLATES = [
   { id: "ai-chat", label: "AI Chat", href: sitePath("/templates/ai-chat") },
   { id: "team-chat", label: "Team Chat", href: sitePath("/templates/team-chat") },
   { id: "analytics", label: "Analytics", href: sitePath("/templates/analytics") },
+  { id: "auth", label: "Sign-in", href: sitePath("/templates/auth") },
 ] as const;
 ---
 

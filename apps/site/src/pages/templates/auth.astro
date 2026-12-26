@@ -1,0 +1,16 @@
+---
+import "../../styles/auth-template.css";
+import Layout from "../../layouts/Layout.astro";
+import TemplateSwitcher from "../../components/TemplateSwitcher.astro";
+import { AuthTemplate } from "../../components/templates/AuthTemplate";
+---
+
+<Layout
+  title="Sign-in Template"
+  current="templates"
+  fullWidth
+  description="A simulated sign-in flow with a password, an email link, a text code, a passkey and connected accounts."
+>
+  <TemplateSwitcher current="auth" />
+  <AuthTemplate client:load />
+</Layout>

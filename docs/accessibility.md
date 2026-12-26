@@ -130,6 +130,7 @@ For each component below, repeat its task with keyboard only, touch and a suppor
 | popover | Reach content, dismiss and return to the invoker. |
 | breadcrumb | Identify the current page and skip decorative separators. |
 | color-picker | Change a value by text alone and compare the resulting swatch. |
+| flow-view | Hear each step title on arrival. Go back and land on the control that opened the step. |
 | form | Submit incomplete data, correct the errors and retain valid fields. |
 | virtual-list | Filter to a distant row, select it by keyboard and recover trigger focus. |
 | dialog | Check title, initial focus, modal containment and return. |
@@ -156,7 +157,7 @@ For each component below, repeat its task with keyboard only, touch and a suppor
 | meter | Hear the measurement, range and units without progress semantics. |
 | navigation-menu | Reach every destination and dismiss transient panels. |
 | number-field | Check typed and stepped values, limits and button names. |
-| otp-field | Paste a complete code and correct an individual digit. |
+| otp-field | Paste a complete code and correct an individual digit. Hear the reason when a code is rejected. |
 | preview-card | Move from trigger into the preview and dismiss without moving the pointer. |
 | scroll-area | Scroll by keyboard and exit at both ends. |
 | toggle | Keep a stable name while the pressed state changes. |

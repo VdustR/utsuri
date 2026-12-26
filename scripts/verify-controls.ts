@@ -224,8 +224,21 @@ export async function verifyControl(page: Page, slug: string) {
     case "input": {
       const secret = demo.locator('input[type="password"]').first();
       await secret.fill("Example-123");
-      await button("Reveal").press("Enter");
-      await button("Hide").press("Space");
+      const field = await secret.elementHandle();
+      const reveal = button("Show token");
+      await secret.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 5));
+      await reveal.click();
+      assert.deepEqual(
+        await field!.evaluate((el) => {
+          const input = el as HTMLInputElement;
+          return [input.type, input.selectionStart, input.selectionEnd, input === document.activeElement];
+        }),
+        ["text", 2, 5, true],
+      );
+      assert.equal(await reveal.getAttribute("aria-pressed"), "true");
+      await reveal.press("Enter");
+      await reveal.press("Space");
+      await reveal.press("Space");
       assert.equal(await secret.inputValue(), "Example-123");
       await button("Clear search").click();
       assert.equal(await demo.locator("input:focus").inputValue(), "");
@@ -906,6 +919,20 @@ export async function verifyControl(page: Page, slug: string) {
       await input.press("ArrowDown");
       assert.equal(await input.inputValue(), "4");
       break;
+    case "flow-view": {
+      const studio = demo.getByRole("textbox", { name: "Studio name" });
+      await studio.fill("Mika");
+      const back = button("Back");
+      await button("Continue").press("Enter");
+      await demo.getByRole("heading", { name: "Choose a palette" }).waitFor();
+      await focused(demo.getByRole("heading", { name: "Choose a palette" }));
+      await studio.waitFor({ state: "detached" });
+      await back.press("Enter");
+      await focused(button("Continue"));
+      assert.equal(await studio.inputValue(), "Mika");
+      await back.waitFor({ state: "detached" });
+      break;
+    }
     case "otp-field":
       await input.click();
       await page.keyboard.type("123456");

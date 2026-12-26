@@ -285,6 +285,7 @@ Utsuri's transition architecture is grounded in HCI and perceptual psychology re
 | **In-Place Swap** | Icon, Swap | 200 ms glyph, 120 ms label | Immediate | Reserve all labels. Keep just the current value. |
 | **Isolated Size Morph** | SizeMorph | Enter token | Enter token | Isolate intentional resizing from adjacent controls. |
 | **Anchored Overlay** | Select, Popover, Menu, Tooltip | 140 ms opacity, 240 ms translation | 130 ms | Move 4 px from the anchor on the resolved side without scaling. |
+| **Step of a task** | FlowView | 200 ms opacity, 260 ms translation | 130 ms | Move 16 px along the reading direction. A quick return reverses the same view. |
 | **Modal / Portal** | Dialog, Drawer, Command Palette | Enter or settle token | Glide or exit token | Preserve focus and allow reversal. |
 | **Reorder and navigation** | Toast and upload queues, menu highlight, theme | 220 ms displacement, 170 ms glide, 360 ms theme | Interrupt at current position | Use local translation for keyed rows and View Transitions for the theme. |
 
@@ -532,6 +533,7 @@ A person should be able to resume reading or acting after a change. Identify the
 | Buttons, fields, toggles, sliders and feedback | Keep the same DOM control and caret. Announce results locally. | Validation may focus the invalid field. An incoming notification never claims focus. |
 | Dialog, alert, drawer, popover, command and menu | Let Base UI own dismissal, containment and return to the opener. | When an action removes the opener, return to the next equivalent control, then the previous one, then a named task entry. For a new task use an explicit final focus target. |
 | Tabs, pagination, accordion, tree and calendar | Keep keyboard focus and selection distinct. Reveal only the necessary part of a focused item. | Move within the owning pane. A programmatic selection must not pull the entire page to an offscreen widget. |
+| Steps of one task | Use `FlowView` with a stable key for each step. Move focus to the new title, or to the control marked `data-flow-focus`. | Going back returns to the control marked `data-flow-return`. Leave focus alone when it is outside the step. Keep drafts above the view and passwords out of state. |
 | Tables, virtual lists, queues and tags | Use durable item IDs. Preserve the visible record when earlier rows arrive. | Filtering starts a new results view. A removed tag returns to its editor. Removing a queued file keeps the next available file action in reach. |
 | Scroll areas, conversations and split views | Remember each view independently while mounted. Follow appended content only while at the end. | A deliberate send can return to the end. Reading older messages takes precedence over streaming. A different conversation must not inherit a pending scroll. |
 | Documentation navigation | Keep browser history, fragment navigation and page scroll restoration native. | Keep the current navigation link visible inside the sidebar. Do not move the document or seize focus on arrival. |
@@ -603,7 +605,7 @@ Assign each catalog entry one primary owner before merging. Apply the stricter r
 | Parent data. Does a replacement render only the current record? | icon, card, divider, badge, timeline, breadcrumb, avatar, empty-state, meter |
 | Form or record. Does switching records isolate edits and close temporary popups? | segmented-control, select, input, checkbox, radio-group, switch, slider, color-picker, form, tag-input, date-range-field, autocomplete, checkbox-group, combobox, field, fieldset, number-field, toggle, toggle-group |
 | View. Do stable IDs survive reorder and does replacing the view clear unrelated state? | pagination, table, charts, virtual-list, calendar, tree-view, scroll-area |
-| Panel. Should the content stay mounted when hidden? | accordion, tabs, collapsible |
+| Panel. Should the content stay mounted when hidden? | accordion, tabs, collapsible, flow-view |
 | Current interaction. Does leaving the owner end the interaction without replay? | button, dropdown-menu, command-palette, popover, dialog, drawer, toast, alert-dialog, context-menu, menubar, navigation-menu, preview-card, toolbar, tooltip |
 | Job. Can a late update change another job? | progress, upload-queue |
 | Ephemeral input. Does changing owners discard the code or file selection? | otp-field, file-drop-zone |
@@ -625,7 +627,7 @@ Assign one primary recovery path per catalog entry. Nested actions inherit the r
 | --- | --- |
 | Present current data. Preserve useful content on refresh failure and name the next step for empty results. | icon, card, divider, timeline, breadcrumb, avatar, empty-state, meter, charts |
 | Correct in place. Keep edits and explain invalid input. Escape restores the prior choice where applicable. Keep secrets ephemeral. | segmented-control, select, input, checkbox, radio-group, switch, slider, color-picker, form, tag-input, date-range-field, autocomplete, checkbox-group, combobox, field, fieldset, number-field, otp-field, toggle, toggle-group, pagination |
-| Dismiss safely. Return focus and preserve the underlying view. Gate irreversible commands at the operation owner. | accordion, tabs, dropdown-menu, command-palette, popover, dialog, drawer, alert-dialog, collapsible, context-menu, menubar, navigation-menu, preview-card, toolbar, tooltip, scroll-area |
+| Dismiss safely. Return focus and preserve the underlying view. Gate irreversible commands at the operation owner. | accordion, tabs, dropdown-menu, command-palette, popover, dialog, drawer, alert-dialog, collapsible, context-menu, menubar, navigation-menu, flow-view, preview-card, toolbar, tooltip, scroll-area |
 | Restore by identity. Preserve unrelated edits and position. Offer local undo or confirm permanent removal. | badge, table, virtual-list, calendar, tree-view |
 | Recover the affected task. Keep progress scoped, prevent duplicate submissions, expose retry and cancel where supported. | button, progress, upload-queue, file-drop-zone |
 | External notification only. Keep the durable outcome at the source. | toast |
@@ -640,6 +642,7 @@ Treat editing, composition, acceptance and submission as separate events. Preser
 - **Commit.** Use `Input onCommit` for explicit plain Enter. Use `ComposerInput` inside a form for Enter to send and Shift+Enter to insert a line. Respect canceled events, modifiers, repeat, read-only and disabled states. Let the form own validation and submission. A conventional textarea keeps native Enter behavior.
 - **Insert.** Preserve both sides of the selection. Insert at the caret and return focus without scrolling. Retain browser undo when available. Follow [setRangeText](https://developer.mozilla.org/en-US/docs/Web/API/HTMLTextAreaElement/setRangeText) for the fallback. Count visible characters with `countGraphemes`, while DOM selection offsets and native maxlength use UTF-16 units.
 - **Paste.** Read only the current paste event. Preserve punctuation, leading zeros, line breaks and secrets. Only TagInput treats a multiline or tab-separated paste into an empty draft as a list. Trim and normalize each tag at acceptance. Keep first occurrences in order. Undo the whole import in one operation. Leave existing drafts and ordinary text to native paste.
+- **Secrets.** Use `PasswordInput` for passwords and tokens. The reveal button keeps the caret, selection and on-screen keyboard. Submitting or resetting the form hides the value. Spelling checks stay off because some browsers send the text to a service. Pass `error` to `OTPField` for a rejected code. Announce the reason and return focus to the first cell.
 - **Review.** Do not record raw input, OTPs or clipboard contents in telemetry or persistent storage. Test full keyboards, touch, long strings, RTL, combining marks, emoji, native undo, form serialization, owner changes and late composition. Check the [editing scenarios](scripts/verify-input-intelligence.ts) with `bun run verify` and a real IME on each supported platform before release.
 
 ### Input review
@@ -651,7 +654,7 @@ Assign one primary input responsibility to each catalog entry. Apply additional 
 | Text editing. Accept a single intentional commit and preserve the draft on cancellation. | input, tag-input, field, fieldset, form, timeline, badge |
 | Filter and suggest. Keep the candidate window independent of selection and result navigation. | autocomplete, combobox, command-palette, select, table, virtual-list |
 | Structured input. Keep intermediate edits local and let each parser own validation, formatting and paste. | date-range-field, calendar, number-field, otp-field, color-picker, pagination, slider |
-| Choice and navigation. Preserve roving focus, typeahead and native activation. Keep shortcuts out of child editors. | button, accordion, tabs, segmented-control, dropdown-menu, checkbox, radio-group, switch, breadcrumb, tree-view, checkbox-group, collapsible, context-menu, menubar, navigation-menu, toggle, toggle-group, toolbar |
+| Choice and navigation. Preserve roving focus, typeahead and native activation. Keep shortcuts out of child editors. | button, accordion, tabs, segmented-control, dropdown-menu, checkbox, radio-group, switch, breadcrumb, tree-view, checkbox-group, collapsible, context-menu, menubar, navigation-menu, flow-view, toggle, toggle-group, toolbar |
 | Overlays. Let the active editor handle composition and editing before dismissal or focus handoff. | dialog, drawer, alert-dialog, popover, preview-card, tooltip |
 | Files. Use the browser picker or explicit drop. Never intercept text paste to inspect files. | upload-queue, file-drop-zone |
 | Presentation. Preserve text selection, copying, reading position and native shortcuts. | icon, card, divider, charts, toast, progress, empty-state, avatar, meter, scroll-area |

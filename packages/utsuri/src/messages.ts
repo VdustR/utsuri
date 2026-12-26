@@ -80,6 +80,14 @@ export const messages = {
     ar: "مسار التنقل",
   },
   notifications: { en: "Notifications", zh: "通知", ja: "通知", de: "Benachrichtigungen", ar: "الإشعارات" },
+  back: { en: "Back", zh: "返回", ja: "戻る", de: "Zurück", ar: "رجوع" },
+  showPassword: {
+    en: "Show password",
+    zh: "顯示密碼",
+    ja: "パスワードを表示",
+    de: "Passwort anzeigen",
+    ar: "إظهار كلمة المرور",
+  },
   dismiss: { en: "Dismiss", zh: "關閉通知", ja: "通知を閉じる", de: "Ausblenden", ar: "تجاهل" },
   openPicker: {
     en: "Open OKLCH color picker",

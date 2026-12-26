@@ -49,7 +49,7 @@ test("new public components require a catalog example or an explicit composition
       "TreemapChart",
       "WaterfallChart",
     ],
-    input: ["ComposerInput", "SearchInput"],
+    input: ["ComposerInput", "PasswordInput", "SearchInput"],
     button: ["ButtonGroup", "Swap", "SizeMorph"],
     fieldset: ["DisabledProvider", "Localization"],
     card: ["Callout"],

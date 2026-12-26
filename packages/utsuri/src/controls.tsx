@@ -89,9 +89,11 @@ export function Field({ label, description, children, error, disabled, ...props 
       <BaseField.Label className="ut-field-label">{label}</BaseField.Label>
       {children}
       {description && <BaseField.Description className="ut-field-hint">{description}</BaseField.Description>}
-      <Swap className="ut-field-error" reserve={typeof error === "string" ? [error] : []}>
-        <BaseField.Error>{error}</BaseField.Error>
-      </Swap>
+      <span className="ut-feedback" role="status">
+        <Swap className="ut-field-error" reserve={typeof error === "string" ? [error] : []}>
+          <BaseField.Error match={props.invalid || undefined}>{error}</BaseField.Error>
+        </Swap>
+      </span>
     </BaseField.Root>
   );
 }
@@ -137,6 +139,7 @@ export function NumberField({ label, disabled, ...props }: NumberFieldProps) {
 export type OTPFieldProps = Labeled &
   Pick<
     OTP.Root.Props,
+    | "autoComplete"
     | "name"
     | "value"
     | "defaultValue"
@@ -145,9 +148,15 @@ export type OTPFieldProps = Labeled &
     | "readOnly"
     | "onValueChange"
     | "onValueComplete"
-  > & { length?: number };
+  > & {
+    length?: number;
+    description?: ReactNode;
+    /** Marks the code as rejected and announces the reason. Passing undefined still reserves the line. */
+    error?: string;
+  };
 
-export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProps) {
+export function OTPField({ label, length = 6, disabled, description, ...rest }: OTPFieldProps) {
+  const { error, ...props } = rest;
   const { text } = useI18n();
   const id = useId();
   const labelId = useId();
@@ -156,7 +165,7 @@ export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProp
   const inactive = useDisabled(disabled);
   if (!Number.isSafeInteger(length) || length < 1) throw new RangeError("Expected a positive code length.");
   return (
-    <div className="ut-field">
+    <BaseField.Root className="ut-field" invalid={Boolean(error)} disabled={inactive}>
       <label htmlFor={id} id={labelId} className="ut-field-label">
         {label}
       </label>
@@ -187,7 +196,13 @@ export function OTPField({ label, length = 6, disabled, ...props }: OTPFieldProp
           ))}
         </OTP.Root>
       </DirectionProvider>
-    </div>
+      {description && <BaseField.Description className="ut-field-hint">{description}</BaseField.Description>}
+      {Object.hasOwn(rest, "error") && (
+        <span className="ut-feedback ut-field-error" role="status">
+          {error && <BaseField.Error match>{error}</BaseField.Error>}
+        </span>
+      )}
+    </BaseField.Root>
   );
 }
 
