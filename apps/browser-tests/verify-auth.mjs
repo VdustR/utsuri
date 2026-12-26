@@ -135,10 +135,20 @@ export async function verifyAuth(browser, url) {
     await password.fill("wrong");
     await button("Show password").click();
     assert.equal(await password.getAttribute("type"), "text");
+    // The simulated request can finish before the driver reads the field again.
+    await password.evaluate((el) => {
+      const submit = el.form.querySelector("button[type=submit]");
+      const observer = new MutationObserver(() => {
+        if (submit.getAttribute("aria-busy") !== "true") return;
+        window.pendingPassword = [el.readOnly, el.type];
+        observer.disconnect();
+      });
+      observer.observe(submit, { attributes: true, attributeFilter: ["aria-busy"] });
+    });
     await press("Sign in");
-    assert(await password.evaluate((el) => el.readOnly), "Do not validate a stale password");
-    assert.equal(await password.getAttribute("type"), "password", "Submitting must hide the password");
     await view.getByText("That password doesn't match. Try again.").waitFor();
+    assert.deepEqual(await page.evaluate(() => window.pendingPassword), [true, "password"]);
+    assert.equal(await password.evaluate((el) => el.readOnly), false);
     assert.equal(await password.getAttribute("aria-invalid"), "true");
     await focused(password);
     await password.fill("quiet-frame");
@@ -236,7 +246,6 @@ export async function verifyAuth(browser, url) {
     const { demo, heading } = t;
     // Reverse the first transition midway. The same node must continue from where it is.
     const result = await demo.evaluate(async (root) => {
-      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
       const flow = root.querySelector(".ut-flow");
       const click = (name) =>
         [...flow.querySelectorAll(".ut-flow-view:not([data-leaving]) button")]
@@ -246,26 +255,27 @@ export async function verifyAuth(browser, url) {
       const x = () => first.getBoundingClientRect().left;
       const rest = x();
       click("Use a passkey");
-      // Turn back as soon as the step visibly travels, however busy the machine is.
-      const until = performance.now() + 2000;
-      while (x() - rest > -1 && performance.now() < until) await frame();
+      await new Promise((resolve) => queueMicrotask(resolve));
+      // Sample a fixed point before a busy renderer can finish the outgoing transition.
+      for (const animation of first.getAnimations()) {
+        animation.pause();
+        animation.currentTime = animation.effect.getComputedTiming().duration * 0.2;
+      }
       const inert = first.inert;
       const clipped = getComputedStyle(flow).overflow === "clip";
       const moved = x() - rest;
       const before = Number(getComputedStyle(first).opacity);
       click("Back");
       await new Promise((resolve) => queueMicrotask(resolve));
-      const after = Number(getComputedStyle(first).opacity);
+      const fade = first.getAnimations().find((animation) => animation.transitionProperty === "opacity");
+      const after = Number(fade?.effect.getKeyframes()[0].opacity);
       return { inert, clipped, moved, before, after, same: first.isConnected && !first.inert };
     });
     assert(result.clipped, "Keep the outgoing view behind the mask during travel");
     assert(result.inert && result.same, "A quick return must revive the leaving step");
     assert(result.moved < 0 && result.moved > -16.5, "Expected travel, got " + result.moved);
-    // Firefox reads the fade at the current time, so it may continue while the return renders.
-    assert(
-      result.after > 0 && result.after <= result.before + 0.01,
-      "The reversal jumped: " + JSON.stringify(result),
-    );
+    assert(result.before > 0 && result.before < 1, "The outgoing fade must be in progress");
+    assert(Math.abs(result.after - result.before) < 0.01, "The reversal jumped: " + JSON.stringify(result));
     await heading(START);
     return t;
   };
@@ -368,11 +378,28 @@ export async function verifyAuth(browser, url) {
     await view.getByText("Your code is").waitFor();
     assert.equal(await inbox.evaluate((el) => el.offsetHeight), texts, "The code moved the field");
     const flow = page.locator(".auth-template .ut-flow");
-    const quiet = await flow.evaluate((el) => el.offsetHeight);
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".auth-template .ut-flow");
+      const height = Math.ceil(el.querySelector(".ut-flow-track").getBoundingClientRect().height);
+      return !el.getAnimations().length && el.offsetHeight === height;
+    });
+    await flow.evaluate((el) => {
+      window.stepHeights = [el.offsetHeight];
+      const sample = () => {
+        if (el.offsetHeight !== window.stepHeights.at(-1)) window.stepHeights.push(el.offsetHeight);
+        requestAnimationFrame(sample);
+      };
+      sample();
+    });
     await view.locator(".ut-otp .ut-input").first().click();
     await page.keyboard.type("111111");
     await view.getByText("That code doesn't match. Try again.").waitFor();
-    assert.equal(await flow.evaluate((el) => el.offsetHeight), quiet, width + "px: the error moved the step");
+    const heights = await flow.evaluate((el) => [
+      ...window.stepHeights,
+      el.offsetHeight,
+      Math.ceil(el.querySelector(".ut-flow-track").getBoundingClientRect().height),
+    ]);
+    assert.equal(new Set(heights).size, 1, width + "px: the error moved the step " + heights.join(" / "));
     const layouts = await page.evaluate(() => window.layouts);
     assert.equal(layouts.length, 1, width + "px layout changed: " + layouts.join(" / "));
     const [, , scroll, inner] = layouts[0].split(" ").map(Number);
