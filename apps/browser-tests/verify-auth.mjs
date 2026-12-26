@@ -378,11 +378,28 @@ export async function verifyAuth(browser, url) {
     await view.getByText("Your code is").waitFor();
     assert.equal(await inbox.evaluate((el) => el.offsetHeight), texts, "The code moved the field");
     const flow = page.locator(".auth-template .ut-flow");
-    const quiet = await flow.evaluate((el) => el.offsetHeight);
+    await page.waitForFunction(() => {
+      const el = document.querySelector(".auth-template .ut-flow");
+      const height = Math.ceil(el.querySelector(".ut-flow-track").getBoundingClientRect().height);
+      return !el.getAnimations().length && el.offsetHeight === height;
+    });
+    await flow.evaluate((el) => {
+      window.stepHeights = [el.offsetHeight];
+      const sample = () => {
+        if (el.offsetHeight !== window.stepHeights.at(-1)) window.stepHeights.push(el.offsetHeight);
+        requestAnimationFrame(sample);
+      };
+      sample();
+    });
     await view.locator(".ut-otp .ut-input").first().click();
     await page.keyboard.type("111111");
     await view.getByText("That code doesn't match. Try again.").waitFor();
-    assert.equal(await flow.evaluate((el) => el.offsetHeight), quiet, width + "px: the error moved the step");
+    const heights = await flow.evaluate((el) => [
+      ...window.stepHeights,
+      el.offsetHeight,
+      Math.ceil(el.querySelector(".ut-flow-track").getBoundingClientRect().height),
+    ]);
+    assert.equal(new Set(heights).size, 1, width + "px: the error moved the step " + heights.join(" / "));
     const layouts = await page.evaluate(() => window.layouts);
     assert.equal(layouts.length, 1, width + "px layout changed: " + layouts.join(" / "));
     const [, , scroll, inner] = layouts[0].split(" ").map(Number);
