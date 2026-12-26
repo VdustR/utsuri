@@ -27,6 +27,7 @@ export async function verifyAuth(browser, url) {
     await page.goto(url + "templates/auth/");
     const demo = page.locator("astro-island:not([ssr]) .auth-template");
     await demo.waitFor();
+    await demo.locator("button[type=submit]:enabled").waitFor();
     await page.evaluate(() => document.fonts.ready);
     const view = demo.locator(".ut-flow-view:not([data-leaving])");
     const button = (name) => view.getByRole("button", { name, exact: true });
@@ -276,7 +277,8 @@ export async function verifyAuth(browser, url) {
       page.waitForFunction(() => document.querySelectorAll(".auth-template .ut-flow-view").length === 1);
     await settled();
 
-    // Repeated clicks land on one step.
+    // At this size the next step can place a different action under the same pointer.
+    await page.evaluate(() => (document.documentElement.style.fontSize = "18px"));
     await button("Use a passkey").dblclick();
     await heading("Use your passkey");
     await settled();

@@ -490,6 +490,7 @@ export function AuthTemplate() {
   const [step, setStep] = useState<Step>("start");
   const [email, setEmail] = useState(DEMO_EMAIL);
   const [visit, setVisit] = useState(0);
+  const clickVisit = useRef(0);
   const [provider, setProvider] = useState<Provider>(PROVIDERS[0]);
   const [notice, setNotice] = useState<string>();
   const [method, setMethod] = useState("");
@@ -838,7 +839,18 @@ export function AuthTemplate() {
     <div className="auth-template">
       <Card className="auth-frame">
         <Reflection step={step} busy={request.pending} />
-        <div className="auth-pane">
+        <div
+          className="auth-pane"
+          onClickCapture={(event) => {
+            // A second click can hit a different button after the step changes.
+            if (event.detail > 1 && clickVisit.current !== visit) {
+              event.preventDefault();
+              event.stopPropagation();
+              return;
+            }
+            clickVisit.current = visit;
+          }}
+        >
           <div className="auth-brand">
             <span>Utsuri Studio</span>
             <Badge>Demo</Badge>
