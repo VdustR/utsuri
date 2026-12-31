@@ -70,62 +70,134 @@ export function MarketingTemplate() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
       {/* Hero */}
-      <section
-        className="ut-card"
-        style={{
-          padding: "clamp(28px, 5vw, 52px)",
-          display: "flex",
-          flexDirection: "column",
-          gap: 18,
-          alignItems: "flex-start",
-        }}
-      >
-        <div className="site-row" style={{ gap: 8 }}>
-          <span className="ut-badge" data-tone="accent">
-            Template · Marketing Landing
-          </span>
-          <span className="ut-tag">Live Theme Synced</span>
-        </div>
-        <h1
-          className="ut-display"
-          style={{ fontSize: "clamp(2rem, 4.4vw, 3.3rem)", lineHeight: 1.12, maxWidth: "18ch", margin: 0 }}
+      <section className="ut-card tpl-marketing-hero">
+        <div
+          style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "flex-start", minWidth: 0 }}
         >
-          Interfaces that feel like precision optics, not neon billboards.
-        </h1>
-        <p className="ut-muted" style={{ fontSize: "1.05rem", maxWidth: "58ch", margin: 0 }}>
-          <strong>Utsuri Studio</strong> is a fictional SaaS product landing page built 100% with Utsuri
-          primitives. Try switching between Gruvbox, Everforest, Catppuccin, or Kanagawa in the header — every
-          card, pricing badge, and sparkline adapts instantaneously.
-        </p>
-        <div className="site-row" style={{ paddingTop: 4 }}>
-          <Button
-            variant="primary"
-            onClick={() => {
-              setEntry("hero");
-              setSelectedPlan("Studio");
-            }}
+          <div className="site-row" style={{ gap: 8 }}>
+            <span className="ut-badge" data-tone="accent">
+              Template · Marketing Landing
+            </span>
+            <span className="ut-tag">Live Theme Synced</span>
+          </div>
+          <h1
+            className="ut-display"
+            style={{ fontSize: "clamp(2rem, 4.4vw, 3.2rem)", lineHeight: 1.12, maxWidth: "18ch", margin: 0 }}
           >
-            Start 14-Day Free Trial
-          </Button>
-          <Button
-            onClick={() => {
-              const trigger = document.querySelector<HTMLButtonElement>(
-                'button[aria-label^="Open theme studio"]',
-              );
-              if (trigger) {
-                trigger.click();
-              } else {
-                tour.report("Use the theme switcher in the top navigation.");
-              }
-            }}
-          >
-            <Icon name="sparkle" size="sm" /> Try Theme Switcher
-          </Button>
+            Interfaces that feel like precision optics, not neon billboards.
+          </h1>
+          <p className="ut-muted" style={{ fontSize: "1.05rem", maxWidth: "56ch", margin: 0 }}>
+            <strong>Utsuri Studio</strong> is a fictional SaaS product landing page built 100% with Utsuri
+            primitives. Try switching between Gruvbox, Everforest, Catppuccin, or Kanagawa in the header —
+            every card, pricing badge, and sparkline adapts instantaneously.
+          </p>
+          <div className="site-row" style={{ paddingTop: 4 }}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setEntry("hero");
+                setSelectedPlan("Studio");
+              }}
+            >
+              Start 14-Day Free Trial
+            </Button>
+            <Button
+              onClick={() => {
+                const openStudioEvent = new CustomEvent("utsuri:open-studio", { cancelable: true });
+                if (window.dispatchEvent(openStudioEvent)) {
+                  tour.report("Use the theme switcher in the top navigation.");
+                }
+              }}
+            >
+              <Icon name="sparkle" size="sm" /> Try Theme Switcher
+            </Button>
+          </div>
+          {tour.feedback}
+          <InlineFeedback>
+            {trial?.entry === "hero" ? `Activated the ${trial.plan} demo trial (${trial.billing}).` : ""}
+          </InlineFeedback>
         </div>
-        {tour.feedback}
-        <InlineFeedback>
-          {trial?.entry === "hero" ? `Activated the ${trial.plan} demo trial (${trial.billing}).` : ""}
-        </InlineFeedback>
+
+        <aside
+          aria-label="Live theme surface summary"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 14,
+            padding: 18,
+            borderRadius: "var(--ut-radius-md)",
+            background: "var(--ut-surface-sunken)",
+            border: "1px solid var(--ut-border)",
+            minWidth: 0,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
+              ACTIVE SURFACE TOKENS
+            </span>
+            <span className="ut-badge" data-tone="success">
+              WCAG &ge; 4.5:1
+            </span>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+            {[
+              { label: "Accent", color: "var(--ut-accent)", fg: "var(--ut-on-accent)" },
+              { label: "Success", color: "var(--ut-success)", fg: "var(--ut-on-success)" },
+              { label: "Warning", color: "var(--ut-warning)", fg: "var(--ut-on-warning)" },
+            ].map((swatch) => (
+              <div
+                key={swatch.label}
+                style={{
+                  padding: "10px 8px",
+                  borderRadius: "var(--ut-radius-sm)",
+                  background: swatch.color,
+                  color: swatch.fg,
+                  border: "1px solid var(--ut-border)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 2,
+                }}
+              >
+                <span className="ut-mono" style={{ fontSize: "var(--ut-type-caption)", fontWeight: 600 }}>
+                  {swatch.label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+              gap: 10,
+              paddingTop: 4,
+              borderTop: "1px solid var(--ut-border)",
+            }}
+          >
+            <div>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
+                Idle GPU draw
+              </div>
+              <strong className="ut-mono" style={{ fontSize: "var(--ut-type-title)" }}>
+                0 FPS
+              </strong>
+            </div>
+            <div>
+              <div className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
+                Built-in presets
+              </div>
+              <strong className="ut-mono" style={{ fontSize: "var(--ut-type-title)" }}>
+                16 OKLCH
+              </strong>
+            </div>
+          </div>
+
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-caption)", margin: 0 }}>
+            Every surface, hairline border, and semantic fill on this page derives live from your active{" "}
+            <code>.itermcolors</code> palette.
+          </p>
+        </aside>
       </section>
 
       {/* Bento Feature Grid */}

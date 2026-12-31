@@ -533,6 +533,7 @@ export function AiChatTemplate() {
   const [attachments, setAttachments, forgetAttachments] = useScopedState<string[]>(composer, []);
   const [draft, setDraft, forgetDraft] = useScopedState(composer, "");
   const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
+  const [desktopPlaceholder, setDesktopPlaceholder] = useState(false);
 
   const activeEffort = EFFORT_LEVELS[effort] ?? EFFORT_LEVELS[2];
   const extendedThinking = effort > 0;
@@ -553,7 +554,12 @@ export function AiChatTemplate() {
   }, [threads, threadQuery]);
 
   useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 641px)");
+    const update = () => setDesktopPlaceholder(mq.matches);
+    update();
+    mq.addEventListener("change", update);
     return () => {
+      mq.removeEventListener("change", update);
       if (streamTimerRef.current) window.clearInterval(streamTimerRef.current);
     };
   }, []);
@@ -738,6 +744,7 @@ export function AiChatTemplate() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <h1 className="ut-sr-only">AI Chat Companion</h1>
       {/* Workspace App Frame — Permanent-to-Modal Responsive Sidebar Shell */}
       <SidebarShell
         className="ut-app-frame tpl-ai-shell"
@@ -1201,7 +1208,11 @@ export function AiChatTemplate() {
                   key={composer}
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
-                  placeholder="Message Utsuri Harness… (Enter to send, Shift+Enter for new line, / for commands)"
+                  placeholder={
+                    desktopPlaceholder
+                      ? "Message Utsuri Assistant… (Enter to send, Shift+Enter for new line)"
+                      : "Message Utsuri Assistant…"
+                  }
                   aria-label="Message Utsuri Assistant"
                 />
 
@@ -1362,8 +1373,12 @@ export function AiChatTemplate() {
                     min-width: 0;
                   }
                   .ai-composer-model {
-                    width: 172px;
+                    width: 214px;
+                    max-width: 100%;
                     min-width: 0;
+                  }
+                  .ai-composer-model .ut-select-trigger {
+                    white-space: nowrap;
                   }
                   .ai-composer-actions {
                     display: flex;
@@ -1394,7 +1409,7 @@ export function AiChatTemplate() {
                       width: 100%;
                     }
                     .ai-composer-model {
-                      flex: 1 1 130px;
+                      flex: 1 1 190px;
                       width: auto;
                     }
                     .ai-composer-actions {

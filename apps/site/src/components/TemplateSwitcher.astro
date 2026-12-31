@@ -16,23 +16,19 @@ const TEMPLATES = [
 ] as const;
 ---
 
-<nav
-  class="site-row"
-  aria-label="Template switcher"
-  style="justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--ut-border);"
->
-  <a class="ut-btn" data-variant="ghost" href={sitePath("/templates")}>
+<nav class="site-row site-tpl-switcher" aria-label="Template switcher">
+  <a class="ut-btn site-tpl-back" data-variant="ghost" href={sitePath("/templates")}>
     &larr; All Templates
   </a>
-  <div class="site-row" style="gap:6px;">
+  <div class="site-row site-tpl-links">
     {
       TEMPLATES.map((t) => {
         const isCurrent = t.id === current;
         return (
           <a
-            class="ut-tag"
+            class="ut-btn site-tpl-link"
             href={t.href}
-            data-tone={isCurrent ? "accent" : undefined}
+            data-variant={isCurrent ? "primary" : "ghost"}
             aria-current={isCurrent ? "page" : undefined}
           >
             {t.label}

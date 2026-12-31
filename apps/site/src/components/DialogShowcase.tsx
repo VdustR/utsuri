@@ -164,7 +164,6 @@ export function DialogShowcase() {
                 </span>
               </div>
             </Dialog>
-            {release.feedback}
 
             <Dialog
               motion="scale"
@@ -185,6 +184,7 @@ export function DialogShowcase() {
             confirmLabel="Done"
           />
         </div>
+        {release.feedback}
       </section>
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>

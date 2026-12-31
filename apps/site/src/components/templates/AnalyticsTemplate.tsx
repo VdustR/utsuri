@@ -288,8 +288,8 @@ export function AnalyticsTemplate() {
             <Icon name="download-simple" size="sm" /> Export CSV
           </Button>
         </div>
-        {exportResult.feedback}
       </div>
+      {exportResult.feedback}
 
       {/* KPI Strip */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>

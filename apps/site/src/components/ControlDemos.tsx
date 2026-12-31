@@ -43,7 +43,7 @@ function FlowDemo() {
   const [studio, setStudio] = useState("Quiet Frame");
   const [palette, setPalette] = useState("Gruvbox");
   return (
-    <div style={{ minBlockSize: 210 }}>
+    <div style={{ minBlockSize: 210, maxWidth: 420 }}>
       {step === "name" ? (
         <FlowView viewKey="name" title="Name your studio" description={`Current palette: ${palette}`}>
           <Field label="Studio name" name="studio">
