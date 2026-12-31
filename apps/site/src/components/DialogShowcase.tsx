@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import {
   useActionFeedback,
   Button,
+  Checkbox,
   ColorPicker,
   AlertDialog,
   Dialog,
   Icon,
+  InlineFeedback,
   Input,
   Select,
   Slider,
@@ -125,6 +127,16 @@ export function DialogShowcase() {
   // Tier 4 (Nested Select & ColorPicker inside Dialog — Portal stacking)
   const [region, setRegion] = useState("ap-northeast-1");
   const [accent, setAccent] = useState("#458588");
+
+  // Async & cancelable confirmation demo
+  const asyncFeedback = useActionFeedback([
+    "Published release tag v0.2.0.",
+    "Enter a release tag before publishing.",
+    "Network timeout. Try again.",
+  ]);
+  const [releaseTag, setReleaseTag] = useState("v0.2.0");
+  const [simulateError, setSimulateError] = useState(false);
+  const [tagError, setTagError] = useState("");
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
@@ -351,6 +363,79 @@ export function DialogShowcase() {
           </output>
         </div>
         {cluster.feedback}
+      </section>
+
+      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div>
+          <h3 className="ut-display site-example-title">Async &amp; Cancelable Confirmation</h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
+            Return <code>false</code> to block dismissal on validation errors, or return a{" "}
+            <code>Promise</code> to keep the Confirm button pending until the request resolves.
+          </p>
+        </div>
+
+        <div className="site-row" style={{ alignItems: "center" }}>
+          <Dialog
+            trigger={
+              <>
+                <Icon name="upload-simple" size="sm" /> Publish Release
+              </>
+            }
+            triggerVariant="warning"
+            title="Publish release tag"
+            description="Clear the tag to see validation keep the dialog open, or toggle a simulated failure."
+            cancelLabel="Cancel"
+            confirmLabel="Publish"
+            confirmVariant="primary"
+            onConfirm={async () => {
+              const trimmed = releaseTag.trim();
+              if (!trimmed) {
+                setTagError("Enter a release tag before publishing.");
+                return false;
+              }
+              setTagError("");
+              await new Promise((resolve) => setTimeout(resolve, 450));
+              if (simulateError) {
+                setTagError("Network timeout. Try again.");
+                return false;
+              }
+              asyncFeedback.report(`Published release tag ${trimmed}.`);
+              return true;
+            }}
+          >
+            <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 6 }}>
+              <div className="ut-field">
+                <label className="ut-field-label" htmlFor="dlg-release-tag">
+                  Release tag
+                </label>
+                <Input
+                  id="dlg-release-tag"
+                  value={releaseTag}
+                  onChange={(e) => {
+                    setReleaseTag(e.target.value);
+                    if (tagError) setTagError("");
+                  }}
+                  placeholder="e.g. v0.2.0"
+                />
+                <InlineFeedback
+                  error={Boolean(tagError)}
+                  reserve={["Enter a release tag before publishing.", "Network timeout. Try again."]}
+                >
+                  {tagError}
+                </InlineFeedback>
+              </div>
+              <Checkbox
+                label="Simulate network timeout"
+                checked={simulateError}
+                onCheckedChange={(checked) => {
+                  setSimulateError(checked);
+                  setTagError("");
+                }}
+              />
+            </div>
+          </Dialog>
+          {asyncFeedback.feedback}
+        </div>
       </section>
       <DialogPreview />
     </div>

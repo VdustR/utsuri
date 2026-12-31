@@ -1,5 +1,6 @@
 import { CoreBugs } from "./CoreBugs";
 import { Defaults } from "./Defaults";
+import { OverlayErgonomics } from "./OverlayErgonomics";
 import "utsuri/styles.css";
 import "./fixture.css";
 import React from "react";
@@ -66,9 +67,11 @@ if (reactEl)
   createRoot(reactEl).render(
     params.has("core-bugs")
       ? React.createElement(CoreBugs)
-      : params.has("defaults")
-        ? React.createElement(Defaults)
-        : React.createElement(ReactShowcase, { standalone }),
+      : params.has("overlays")
+        ? React.createElement(OverlayErgonomics)
+        : params.has("defaults")
+          ? React.createElement(Defaults)
+          : React.createElement(ReactShowcase, { standalone }),
   );
 
 const shadowHost = document.getElementById("fixture-shadow-host");

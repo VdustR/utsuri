@@ -609,16 +609,16 @@ function ResponsiveSurface({
     const el = panel.current;
     if (!viewport || !el || !sheet) return;
     const body = el.querySelector<HTMLElement>("[data-dialog-body]");
+    if (!body) return;
     const footer = el.querySelector<HTMLElement>(".ut-scroll-footer");
-    if (!body || !footer) return;
     const measure = () => {
       const style = getComputedStyle(el);
       const chrome =
         parseFloat(style.paddingTop) +
         parseFloat(style.paddingBottom) +
         2 * parseFloat(style.rowGap) +
-        footer.offsetHeight +
-        (el.querySelector<HTMLElement>(".ut-dialog-title")?.offsetHeight ?? 0);
+        (footer?.offsetHeight ?? 0) +
+        (el.querySelector<HTMLElement>(".ut-scroll-header")?.offsetHeight ?? 0);
       setLong(chrome + body.scrollHeight > viewport.clientHeight / 2 + 1);
     };
     measure();
@@ -673,6 +673,7 @@ function ResponsiveSurface({
             }
           >
             <div className="ut-scroll-header">
+              {sheet && <span className="ut-sheet-handle" aria-hidden="true" />}
               <BaseDrawer.Title className="ut-dialog-title">{dialogTitle}</BaseDrawer.Title>
               {snaps && (
                 <button
@@ -776,7 +777,7 @@ type OverlayState = FocusReturn &
 type DialogOptions = {
   /** Render in a viewport portal (`"viewport"`, default) or confine inside nearest positioned container (`"container"`). */
   scope?: OverlayScope;
-  triggerVariant?: "default" | "primary" | "danger" | "ghost";
+  triggerVariant?: "default" | "primary" | "danger" | "warning" | "ghost";
   motion?: "flip" | "scale";
   title: string;
   description?: string;
@@ -785,7 +786,8 @@ type DialogOptions = {
   cancelLabel?: string;
   confirmLabel?: string;
   confirmVariant?: "primary" | "danger";
-  onConfirm?: () => void;
+  onConfirm?: (() => void) | (() => void | boolean | Promise<void | boolean>);
+  footer?: React.ReactNode | null;
   disabled?: boolean;
   /** Marks DialogContent with data-agent-hidden so agents cannot observe or self-approve human confirmation prompts. */
   agentHidden?: boolean;
@@ -823,6 +825,7 @@ function DialogSurface({
   confirmLabel,
   confirmVariant = "primary",
   onConfirm,
+  footer,
   disabled,
   agentHidden = false,
   agentConfirm,
@@ -833,6 +836,67 @@ function DialogSurface({
   const triggerRef = useOptics<HTMLButtonElement>("interactive");
   const isDisabled = useDisabled(disabled);
   const [flipOffset, setFlipOffset] = React.useState<{ x: number; y: number } | null>(null);
+  const isControlled = open !== undefined;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
+  const isOpen = isControlled ? open : uncontrolledOpen;
+  const [confirmPending, setConfirmPending] = React.useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen && confirmPending) setConfirmPending(false);
+  }, [isOpen, confirmPending]);
+
+  const handleOpenChange = React.useCallback(
+    (next: boolean) => {
+      if (!next && confirmPending) return;
+      if (!isControlled) setUncontrolledOpen(next);
+      onOpenChange?.(next);
+    },
+    [confirmPending, isControlled, onOpenChange],
+  );
+
+  const closeDialog = React.useCallback(() => {
+    if (!isControlled) setUncontrolledOpen(false);
+    onOpenChange?.(false);
+  }, [isControlled, onOpenChange]);
+
+  const handleConfirm = React.useCallback(() => {
+    if (confirmPending || isDisabled) return;
+    if (!onConfirm) {
+      closeDialog();
+      return;
+    }
+    let result: void | boolean | Promise<void | boolean>;
+    try {
+      result = onConfirm();
+    } catch {
+      return;
+    }
+    if (result === false) return;
+    if (result != null && typeof (result as PromiseLike<void | boolean>).then === "function") {
+      setConfirmPending(true);
+      Promise.resolve(result).then(
+        (resolved) => {
+          if (!mountedRef.current) return;
+          setConfirmPending(false);
+          if (resolved !== false) closeDialog();
+        },
+        () => {
+          if (!mountedRef.current) return;
+          setConfirmPending(false);
+        },
+      );
+      return;
+    }
+    closeDialog();
+  }, [closeDialog, confirmPending, isDisabled, onConfirm]);
 
   const captureOrigin = (el: HTMLElement | null) => {
     if (motion !== "flip" || !el || typeof window === "undefined") {
@@ -859,11 +923,13 @@ function DialogSurface({
         } as React.CSSProperties)
       : undefined;
 
+  const Trigger = alert ? BaseDialog.Trigger : BaseDrawer.Trigger;
+  const Description = alert ? BaseDialog.Description : BaseDrawer.Description;
+  const Close = alert ? BaseDialog.Close : BaseDrawer.Close;
+
   const body = (
     <>
-      {description && (
-        <BaseDialog.Description className="ut-description">{description}</BaseDialog.Description>
-      )}
+      {description && <Description className="ut-description">{description}</Description>}
       {children}
     </>
   );
@@ -872,8 +938,8 @@ function DialogSurface({
     <Surface
       {...(alert ? { alert } : { presentation, dialogTitle: title })}
       finalFocus={finalFocus}
-      open={open}
-      onOpenChange={onOpenChange}
+      open={isOpen}
+      onOpenChange={handleOpenChange}
       scope={scope}
       className="ut-dialog-content"
       initialFocus={initialFocus}
@@ -881,7 +947,7 @@ function DialogSurface({
       data-agent-hidden={agentHidden ? "" : undefined}
       trigger={
         trigger != null && (
-          <BaseDialog.Trigger
+          <Trigger
             ref={triggerVariant === "ghost" ? undefined : triggerRef}
             className="ut-btn"
             data-variant={triggerVariant}
@@ -893,26 +959,34 @@ function DialogSurface({
             }}
           >
             {trigger}
-          </BaseDialog.Trigger>
+          </Trigger>
         )
       }
     >
       {alert && <BaseDialog.Title className="ut-dialog-title ut-scroll-header">{title}</BaseDialog.Title>}
       {alert ? <div className="ut-scroll-body">{body}</div> : <DialogBody>{body}</DialogBody>}
-      <div className="ut-dialog-actions ut-scroll-footer">
-        <BaseDialog.Close className="ut-btn" data-cancel="">
-          {cancelLabel}
-        </BaseDialog.Close>
-        <BaseDialog.Close
-          className="ut-btn"
-          data-variant={confirmVariant}
-          data-agent-confirm={agentConfirm}
-          disabled={isDisabled}
-          onClick={onConfirm}
-        >
-          {confirmLabel}
-        </BaseDialog.Close>
-      </div>
+      {footer !== null && (
+        <div className="ut-dialog-actions ut-scroll-footer">
+          {footer !== undefined ? (
+            footer
+          ) : (
+            <>
+              <Close className="ut-btn" data-cancel="" disabled={confirmPending}>
+                {cancelLabel}
+              </Close>
+              <Button
+                variant={confirmVariant}
+                data-agent-confirm={agentConfirm}
+                disabled={isDisabled}
+                pending={confirmPending}
+                onClick={handleConfirm}
+              >
+                {confirmLabel}
+              </Button>
+            </>
+          )}
+        </div>
+      )}
     </Surface>
   );
 }
@@ -1265,43 +1339,71 @@ export function Checkbox({
   );
 }
 
-export interface PopoverProps {
-  trigger: React.ReactNode;
-  title: string;
+export type PopoverProps = OverlayState & {
+  title?: string;
   description?: string;
   children?: React.ReactNode;
   disabled?: boolean;
-}
+  showClose?: boolean;
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  triggerVariant?: ButtonProps["variant"];
+  triggerClassName?: string;
+  triggerAriaLabel?: string;
+};
 
-export function Popover({ trigger, title, description, children, disabled }: PopoverProps) {
+export function Popover({
+  open,
+  onOpenChange,
+  finalFocus,
+  trigger,
+  triggerVariant = "default",
+  triggerClassName,
+  triggerAriaLabel,
+  title,
+  description,
+  children,
+  disabled,
+  showClose = true,
+  side,
+  align,
+}: PopoverProps) {
   const { text, portal } = useI18n();
   const triggerRef = useOptics<HTMLButtonElement>("interactive");
   const isDisabled = useDisabled(disabled);
   return (
-    <BasePopover.Root>
-      <BasePopover.Trigger
-        ref={triggerRef}
-        className="ut-btn"
-        disabled={isDisabled}
-        data-ut-enabled={disabled === false ? "true" : undefined}
-      >
-        {trigger}
-      </BasePopover.Trigger>
+    <BasePopover.Root open={open} onOpenChange={onOpenChange}>
+      {trigger != null && (
+        <BasePopover.Trigger
+          ref={triggerVariant === "ghost" ? undefined : triggerRef}
+          className={triggerClassName ?? "ut-btn"}
+          data-variant={triggerVariant === "default" ? undefined : triggerVariant}
+          aria-label={triggerAriaLabel}
+          disabled={isDisabled}
+          data-ut-enabled={disabled === false ? "true" : undefined}
+        >
+          {trigger}
+        </BasePopover.Trigger>
+      )}
       <BasePopover.Portal {...portal}>
-        <BasePopover.Positioner sideOffset={6} style={overlayLayer}>
-          <BasePopover.Popup className="ut-popover-content">
-            <BasePopover.Title className="ut-popover-title ut-scroll-header">{title}</BasePopover.Title>
+        <BasePopover.Positioner side={side} align={align} sideOffset={6} style={overlayLayer}>
+          <BasePopover.Popup className="ut-popover-content" finalFocus={finalFocus}>
+            {title && (
+              <BasePopover.Title className="ut-popover-title ut-scroll-header">{title}</BasePopover.Title>
+            )}
             <div className="ut-scroll-body">
               {description && (
                 <BasePopover.Description className="ut-description">{description}</BasePopover.Description>
               )}
               {children}
             </div>
-            <div className="ut-scroll-footer" style={{ display: "flex", justifyContent: "flex-end" }}>
-              <BasePopover.Close className="ut-btn" data-variant="ghost">
-                {text("close")}
-              </BasePopover.Close>
-            </div>
+            {showClose && (
+              <div className="ut-scroll-footer" style={{ display: "flex", justifyContent: "flex-end" }}>
+                <BasePopover.Close className="ut-btn" data-variant="ghost">
+                  {text("close")}
+                </BasePopover.Close>
+              </div>
+            )}
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>
@@ -1309,25 +1411,73 @@ export function Popover({ trigger, title, description, children, disabled }: Pop
   );
 }
 
+const INTERACTIVE_HTML_TAGS = new Set(["button", "a", "input", "select", "textarea", "summary"]);
+
+function isInteractiveTooltipChild(
+  node: React.ReactNode,
+): node is React.ReactElement<Record<string, unknown>> {
+  if (!React.isValidElement(node)) return false;
+  if (node.type === React.Fragment || node.type === Icon) return false;
+  if (typeof node.type === "string") {
+    if (INTERACTIVE_HTML_TAGS.has(node.type)) return true;
+    const props = node.props as Record<string, unknown>;
+    return props.tabIndex != null || typeof props.onClick === "function" || typeof props.role === "string";
+  }
+  return true;
+}
+
+function hasVisibleText(node: React.ReactNode): boolean {
+  if (typeof node === "string") return node.trim().length > 0;
+  if (typeof node === "number") return true;
+  if (Array.isArray(node)) return node.some(hasVisibleText);
+  if (React.isValidElement(node)) {
+    if (node.type === Icon) return false;
+    const props = node.props as Record<string, unknown>;
+    if (props["aria-hidden"] === true || props["aria-hidden"] === "true") return false;
+    return hasVisibleText(props.children as React.ReactNode);
+  }
+  return false;
+}
+
 export interface TooltipProps {
   "aria-label"?: string;
   content: string;
   children: React.ReactNode;
+  side?: "top" | "bottom" | "left" | "right";
+  delay?: number;
 }
 
-export function Tooltip({ content, children, "aria-label": label }: TooltipProps) {
+export function Tooltip({ content, children, "aria-label": label, side, delay }: TooltipProps) {
   const { portal } = useI18n();
-  return (
-    <BaseTooltip.Root>
+  let trigger: React.ReactNode;
+  if (isInteractiveTooltipChild(children)) {
+    const childProps = children.props;
+    const hasOwnLabel =
+      typeof childProps["aria-label"] === "string" && childProps["aria-label"].trim().length > 0;
+    const hasOwnLabelledBy =
+      typeof childProps["aria-labelledby"] === "string" && childProps["aria-labelledby"].trim().length > 0;
+    const resolvedAriaLabel =
+      hasOwnLabel || hasOwnLabelledBy
+        ? undefined
+        : (label ?? (hasVisibleText(childProps.children as React.ReactNode) ? undefined : content));
+    trigger = <BaseTooltip.Trigger render={children} delay={delay} aria-label={resolvedAriaLabel} />;
+  } else {
+    trigger = (
       <BaseTooltip.Trigger
-        aria-label={label ?? (typeof children === "string" ? undefined : content)}
+        delay={delay}
+        aria-label={label ?? (hasVisibleText(children) ? undefined : content)}
         className="ut-btn"
         data-variant="ghost"
       >
         {children}
       </BaseTooltip.Trigger>
+    );
+  }
+  return (
+    <BaseTooltip.Root>
+      {trigger}
       <BaseTooltip.Portal {...portal}>
-        <BaseTooltip.Positioner sideOffset={6} style={{ zIndex: "var(--ut-z-tooltip)" }}>
+        <BaseTooltip.Positioner side={side} sideOffset={6} style={{ zIndex: "var(--ut-z-tooltip)" }}>
           <BaseTooltip.Popup className="ut-tooltip-content">{content}</BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

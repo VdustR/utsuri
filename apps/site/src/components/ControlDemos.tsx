@@ -18,6 +18,7 @@ import {
   Field,
   Fieldset,
   Form,
+  Icon,
   Input,
   Menubar,
   Meter,
@@ -349,5 +350,11 @@ export const controlDemos = {
   toggle: () => <Toggle>Pin to sidebar</Toggle>,
   "toggle-group": Format,
   toolbar: EditorTools,
-  tooltip: () => <Tooltip content="Open the command palette with Ctrl + K">Keyboard shortcut</Tooltip>,
+  tooltip: () => (
+    <Tooltip content="Open the command palette with Ctrl + K">
+      <Button>
+        <Icon name="command" size="sm" /> Keyboard shortcut
+      </Button>
+    </Tooltip>
+  ),
 };
