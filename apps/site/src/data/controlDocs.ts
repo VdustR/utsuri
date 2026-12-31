@@ -401,6 +401,7 @@ export const controlDocs = [
     "Use visible text for essential instructions.",
     "Hover or focus reveals the hint. Escape dismisses it.",
     ["Hint", "Use a brief pointer or keyboard hint on a control that already has a name."],
-    '<Tooltip content="Control + K">Shortcut</Tooltip>',
+    '<Tooltip content="Control + K"><Button>Shortcut</Button></Tooltip>',
+    "Button, Tooltip",
   ),
 ];

@@ -774,12 +774,12 @@ export function Example() {
       whenNotToUse: ["Critical confirmations requiring attention — use Dialog."],
     },
     a11y: ["Escape closes immediately and restores focus; smooth 200ms/150ms anchored transition."],
-    example: `import { Popover, Tooltip } from "utsuri";
+    example: `import { Button, Popover, Tooltip } from "utsuri";
 
 export function Example() {
   return <>
     <Popover trigger="Info" title="Details" description="..." />
-    <Tooltip content="Shortcut ⌘K">Hint</Tooltip>
+    <Tooltip content="Shortcut ⌘K"><Button>Hint</Button></Tooltip>
   </>;
 }`,
   },
@@ -1009,7 +1009,7 @@ export function Example() {
   },
   {
     slug: "toast",
-    name: "Incoming notifications",
+    name: "Toast & Notifications",
     category: "feedback",
     optics: "none",
     summary:

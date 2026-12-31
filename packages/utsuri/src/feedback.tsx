@@ -146,6 +146,8 @@ export interface IncomingNotification {
   sourceId: string;
   title: string;
   description?: string;
+  tone?: "info" | "success" | "warning" | "danger";
+  action?: { label: string; onClick: () => void };
   requestId?: never;
 }
 
@@ -158,9 +160,18 @@ function nonempty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+const NOTIFICATION_TONES = new Set(["info", "success", "warning", "danger"]);
+
 export function acceptsNotification(event: unknown, clientId: string): event is IncomingNotification {
   if (!event || typeof event !== "object" || !nonempty(clientId)) return false;
   const e = event as Record<string, unknown>;
+  const validTone = e.tone === undefined || (typeof e.tone === "string" && NOTIFICATION_TONES.has(e.tone));
+  const validAction =
+    e.action === undefined ||
+    (typeof e.action === "object" &&
+      e.action !== null &&
+      nonempty((e.action as Record<string, unknown>).label) &&
+      typeof (e.action as Record<string, unknown>).onClick === "function");
   return (
     e.kind === "notification" &&
     e.origin === "external" &&
@@ -169,13 +180,28 @@ export function acceptsNotification(event: unknown, clientId: string): event is 
     e.sourceId.trim() !== clientId.trim() &&
     nonempty(e.id) &&
     nonempty(e.title) &&
-    (e.description === undefined || typeof e.description === "string")
+    (e.description === undefined || typeof e.description === "string") &&
+    validTone &&
+    validAction
   );
+}
+
+function toastToneIcon(type: string | undefined) {
+  switch (type) {
+    case "success":
+      return "check-circle" as const;
+    case "warning":
+      return "warning" as const;
+    case "danger":
+      return "warning-circle" as const;
+    default:
+      return "info" as const;
+  }
 }
 
 function Notifications({ clientId, subscribe }: ToastViewportProps) {
   const { text, portal } = useI18n();
-  const { toasts, add } = BaseToast.useToastManager();
+  const { toasts, add, close } = BaseToast.useToastManager();
   const seen = useRef(new Set<string>());
   useEffect(() => {
     let active = true;
@@ -186,25 +212,46 @@ function Notifications({ clientId, subscribe }: ToastViewportProps) {
       if (recent.has(key)) return;
       recent.add(key);
       if (recent.size > 256) recent.delete(recent.values().next().value!);
-      add({ type: "info", title: event.title, description: event.description, priority: "low" });
+      let toastId = "";
+      toastId = add({
+        type: event.tone ?? "info",
+        title: event.title,
+        description: event.description,
+        priority: "low",
+        actionProps: event.action
+          ? {
+              children: event.action.label,
+              onClick: () => {
+                event.action?.onClick();
+                if (toastId) close(toastId);
+              },
+            }
+          : undefined,
+      });
     });
     return () => {
       active = false;
       unsubscribe();
     };
-  }, [add, clientId, subscribe]);
+  }, [add, clientId, close, subscribe]);
   return (
     <BaseToast.Portal {...portal}>
       <BaseToast.Viewport ref={reorderRef} className="ut-toast-viewport" aria-label={text("notifications")}>
         {toasts.map((t) => (
           <BaseToast.Root key={t.id} toast={t} className="ut-toast" data-type={t.type}>
+            <span className="ut-toast-icon" aria-hidden="true">
+              <Icon name={toastToneIcon(t.type)} size="sm" />
+            </span>
             <div className="ut-toast-body">
               <BaseToast.Title className="ut-toast-title" />
               <BaseToast.Description className="ut-toast-desc" />
             </div>
-            <BaseToast.Close className="ut-btn" data-variant="ghost" aria-label={text("dismiss")}>
-              <Icon name="x" size="sm" />
-            </BaseToast.Close>
+            <div className="ut-toast-actions">
+              <BaseToast.Action className="ut-btn ut-toast-action" />
+              <BaseToast.Close className="ut-btn" data-variant="ghost" aria-label={text("dismiss")}>
+                <Icon name="x" size="sm" />
+              </BaseToast.Close>
+            </div>
           </BaseToast.Root>
         ))}
       </BaseToast.Viewport>
