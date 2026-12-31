@@ -141,7 +141,7 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
       <p>Choose what moves when the reader scrolls. Give each region one scroll owner.</p>
       <ul>
         <li><strong>Document.</strong> Keep headings and links in normal flow. This guide uses the browser viewport.
-          Its lower edge clears as you reach the end. The navigation rail becomes a drawer on narrow screens.</li>
+          The sticky top header softens content scrolling beneath it while the viewport bottom stays clear. The navigation rail becomes a drawer on narrow screens.</li>
         <li><strong>App pane.</strong> Give a long list a bounded height. Keep adjacent tools in place, as in the
           <a href={sitePath("/templates/team-chat")}>team chat</a> example.</li>
         <li><strong>Embedded widget.</strong> Let the host control the page. Use <code>utsuri/no-reset.css</code> in ordinary DOM

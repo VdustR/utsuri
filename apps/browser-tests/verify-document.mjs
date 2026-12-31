@@ -36,15 +36,15 @@ export async function verifyDocument(browser, url) {
         ).matches
       );
     });
-    if (supported) {
-      assert.ok(
-        await list.evaluate(
-          (el) =>
-            Number(getComputedStyle(el.closest("main > section")).zIndex) >
-            Number(getComputedStyle(document.querySelector("main"), "::after").zIndex),
-        ),
-      );
-    }
+    assert.equal(await main.getAttribute("data-document-edge"), null);
+    assert.deepEqual(
+      await main.evaluate((el) => {
+        const after = getComputedStyle(el, "::after");
+        return [after.content, after.backdropFilter];
+      }),
+      ["none", "none"],
+      "Main document viewport must not render a permanent bottom blur overlay",
+    );
     await page.goto(url + "foundations/");
     await page.locator('main a[href="#input-intelligence"]').click();
     await page.waitForURL("**/#input-intelligence");
@@ -96,14 +96,17 @@ export async function verifyDocument(browser, url) {
             );
           };
           check(top, supported && fraction > 0);
-          check(bottom.reverse(), supported && fraction < 1);
+          assert.ok(
+            bottom.every((value) => value > 220),
+            `Main viewport bottom must stay sharp with no blur overlay: ${JSON.stringify({ width, scheme, fraction, bottom })}`,
+          );
           if (supported && fraction === 0.5) {
             const clear = await page.addStyleTag({
-              content: "main::after { backdrop-filter: none !important }",
+              content: ".ut-page-header::before { backdrop-filter: none !important }",
             });
-            const sharp = await contrast(page, x, 752);
+            const sharp = await contrast(page, x, header);
             await clear.evaluate((el) => el.remove());
-            assert.ok(sharp[1] > bottom[1] + 10, "Tint alone cannot replace diffusion");
+            assert.ok(sharp[1] > top[1] + 10, "Tint alone cannot replace sticky header diffusion");
           }
         }
       }
@@ -111,26 +114,54 @@ export async function verifyDocument(browser, url) {
     await main.evaluate((el) => el.replaceChildren());
     await page.evaluate(() => scrollTo(0, 0));
     assert.equal(await page.evaluate(() => document.documentElement.scrollHeight), 800);
-    const depth = () => main.evaluate((el) => getComputedStyle(el, "::after").height);
-    assert.ok(["auto", "0px"].includes(await depth()));
     await main.evaluate((el) => (el.style.minHeight = "200vh"));
+    assert.deepEqual(
+      await main.evaluate((el) => {
+        const after = getComputedStyle(el, "::after");
+        return [after.content, after.backdropFilter];
+      }),
+      ["none", "none"],
+      "Tall document pages must never mount a 48px main::after blur band",
+    );
+    const header = page.locator(".site-header");
     if (supported) {
-      await page.waitForFunction(
-        () => getComputedStyle(document.querySelector("main"), "::after").height === "48px",
-      );
-      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight - innerHeight - 16));
-      await page.waitForFunction(
-        () =>
-          Math.abs(parseFloat(getComputedStyle(document.querySelector("main"), "::after").height) - 16) < 1,
-      );
+      await page.evaluate(async () => {
+        scrollTo({ top: 120, behavior: "instant" });
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      assert.notEqual(await header.evaluate((el) => getComputedStyle(el, "::before").content), "none");
     }
     if (browser.browserType().name() === "chromium") {
       await page.emulateMedia({ forcedColors: "active" });
-      assert.equal(await main.evaluate((el) => getComputedStyle(el, "::after").content), "none");
+      assert.equal(await header.evaluate((el) => getComputedStyle(el, "::before").content), "none");
       await page.emulateMedia({ forcedColors: "none" });
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
-    assert.equal(await main.evaluate((el) => getComputedStyle(el, "::after").content), "none");
+    assert.equal(await header.evaluate((el) => getComputedStyle(el, "::before").content), "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url + "components/dialog/", { waitUntil: "networkidle" });
+    const edit = page.getByRole("button", { name: "Edit project" });
+    await edit.scrollIntoViewIfNeeded();
+    await edit.click();
+    const sheet = page.locator('.ut-dialog-content[data-presentation="sheet"]:visible');
+    await sheet.waitFor({ timeout: 3000 });
+    const sheetEdges = await sheet.evaluate((el) => {
+      const body = el.querySelector(":scope > .ut-scroll-body");
+      const footer = el.querySelector(":scope > .ut-scroll-footer");
+      const bodyAfter = getComputedStyle(body, "::after");
+      const footerBefore = getComputedStyle(footer, "::before");
+      return {
+        bodyBlur: bodyAfter.backdropFilter,
+        bodyHeight: parseFloat(bodyAfter.height) || 0,
+        footerBlur: footerBefore.backdropFilter,
+      };
+    });
+    assert.equal(sheetEdges.bodyBlur, "none", JSON.stringify(sheetEdges));
+    assert.ok(sheetEdges.bodyHeight <= 16, JSON.stringify(sheetEdges));
+    assert.equal(sheetEdges.footerBlur, "none", JSON.stringify(sheetEdges));
+    await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "hidden" });
   } finally {
     await page.close();
   }
