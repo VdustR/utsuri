@@ -4,11 +4,30 @@ export async function verifyCharts(page, base) {
   await page.goto(new URL("charts.html", base).href, { waitUntil: "networkidle" });
   const root = page.locator("#charts");
   {
-    await root.locator("svg.ts-chart").nth(12).waitFor();
-    assert.equal(await root.locator("svg.ts-chart").count(), 13);
+    await root.locator("svg.ts-chart").nth(13).waitFor();
+    assert.equal(await root.locator("svg.ts-chart").count(), 14);
     for (const plot of ["line", "stems"]) {
       await root.locator(`[data-direct="${plot}"] canvas.ut-optics-slot`).waitFor({ state: "attached" });
     }
+    const barSurface = root.locator('.ut-chart-surface:has(svg[aria-label="Bar chart"])');
+    assert.equal(await barSurface.getAttribute("data-direct"), null);
+    const barWidths = await barSurface
+      .locator('rect[data-ts-key^="bar-y-"]')
+      .evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute("width"))));
+    assert.equal(barWidths.length, 3);
+    assert(
+      barWidths.every((w) => w > 3),
+      `Expected filled default bars, got widths: ${barWidths}`,
+    );
+
+    const stemWidths = await root
+      .locator('[data-direct="stems"] rect[data-ts-key^="bar-y-"]')
+      .evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute("width"))));
+    assert.equal(stemWidths.length, 3);
+    assert(
+      stemWidths.every((w) => w > 0 && w <= 3),
+      `Expected narrow opt-in stems, got widths: ${stemWidths}`,
+    );
   }
 
   for (const width of [1440, 320]) {
@@ -19,27 +38,29 @@ export async function verifyCharts(page, base) {
       ),
     );
     assert.equal(await root.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
-    assert.equal(await root.locator("svg.ts-chart").count(), 13);
+    assert.equal(await root.locator("svg.ts-chart").count(), 14);
   }
 
   {
     await root.getByRole("img", { name: "Sankey flow chart" }).hover();
     await root.getByText("TYO → SJC: 44", { exact: true }).waitFor();
     const button = (name) => root.getByRole("button", { name, exact: true });
-    for (const [kind, first, next] of [
-      ["line", "T0 · p95 10 ms · p50 4 ms", "T1 · p95 11 ms · p50 —"],
-      ["stems", "TYO: 88%", "SJC: 44%"],
+    for (const [selector, first, next] of [
+      ['[data-direct="line"]', "T0 · p95 10 ms · p50 4 ms", "T1 · p95 11 ms · p50 —"],
+      ['.ut-chart-surface:has(svg[aria-label="Bar chart"])', "TYO: 88%", "SJC: 44%"],
+      ['[data-direct="stems"]', "TYO: 88%", "SJC: 44%"],
     ]) {
-      const plot = root.locator(`[data-direct="${kind}"]`);
+      const plot = root.locator(selector);
+      const readout = plot.locator("..").locator(".ut-chart-readout");
       const svg = plot.locator("svg.ts-chart");
       await plot.scrollIntoViewIfNeeded();
       await page.mouse.move(1, 1);
       await svg.focus();
-      await root.getByText(first, { exact: true }).waitFor();
+      await readout.filter({ hasText: first }).waitFor();
       await svg.press("ArrowRight");
-      await root.getByText(next, { exact: true }).waitFor();
+      await readout.filter({ hasText: next }).waitFor();
       await svg.press("ArrowLeft");
-      await root.getByText(first, { exact: true }).waitFor();
+      await readout.filter({ hasText: first }).waitFor();
     }
     await button("p95").click();
     await root.getByText("p50 MA(5)", { exact: true }).waitFor();
@@ -59,7 +80,7 @@ export async function verifyCharts(page, base) {
       await root.elementHandle(),
     );
     await button("Pause").click();
-    await button("Resume").waitFor();
+    await root.getByRole("button", { name: /^(?:Resume|Jump to Live)/ }).waitFor();
   }
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
   await page.addInitScript(() => {
@@ -84,6 +105,6 @@ export async function verifyCharts(page, base) {
     await root.getByText("p50 MA(5)", { exact: true }).waitFor();
   }
   console.log(
-    "PASS [charts] 13 React plots, responsive labels, keyboard, legends, live updates and fallback",
+    "PASS [charts] 14 React plots, responsive labels, keyboard, legends, live updates and fallback",
   );
 }

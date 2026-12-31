@@ -95,6 +95,7 @@ export function FormDemo() {
         label="Preset name"
         name="name"
         description="Use at least three characters."
+        reserveErrorSpace
         error="Enter a longer preset name."
       >
         <Input required minLength={3} placeholder="Evening sky" />

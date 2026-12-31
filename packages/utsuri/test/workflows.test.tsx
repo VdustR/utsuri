@@ -31,7 +31,8 @@ test("form entries inherit disabled state and normalize duplicate tags on the se
   const buttons = html.match(/<button[^>]*>/g) ?? [];
   expect(buttons.length).toBeGreaterThan(0);
   for (const button of buttons) expect(button).toContain("disabled");
-  expect(html).toMatch(/<button[^>]*disabled[^>]*>(?:(?!<\/button>).)*Undo removal/);
+  expect(html).not.toContain("Undo removal");
+  expect(html).toMatch(/<button[^>]*disabled[^>]*>Add<\/button>/);
   expect(html).toMatch(/<button[^>]*disabled[^>]*>Clear files<\/button>/);
 });
 

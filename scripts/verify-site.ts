@@ -580,14 +580,17 @@ try {
       }
       if (route === "/components/charts") {
         const line = page.locator('.ut-chart-surface[data-direct="line"]');
-        const stems = page.locator('.ut-chart-surface[data-direct="stems"]');
+        const cpuBars = page.locator('.ut-chart-surface:has(svg[aria-label="Live edge node CPU load (%)"])');
         const labels = 'text[font-weight="650"]';
         await line.locator(labels).nth(1).waitFor();
-        await stems.locator(labels).nth(4).waitFor();
+        await cpuBars.locator('rect[data-ts-key^="bar-y-"]').nth(4).waitFor();
         for (const name of ["Pause", "Pause Fleet"]) {
           await page.getByRole("button", { name, exact: true }).click();
         }
-        for (const plot of [line, stems]) {
+        for (const [plot, kind] of [
+          [line, "line"],
+          [cpuBars, "bar"],
+        ] as const) {
           await plot.scrollIntoViewIfNeeded();
           await page.mouse.move(1, 1);
           const svg = plot.locator("svg.ts-chart");
@@ -605,16 +608,14 @@ try {
           const next = await read();
           await svg.press("ArrowLeft");
           if (!start || !next || start === next || start !== (await read())) {
-            errors.push(
-              `[${scheme}] Chart keyboard navigation failed on ${await plot.getAttribute("data-direct")} (${start} → ${next})`,
-            );
+            errors.push(`[${scheme}] Chart keyboard navigation failed on ${kind} (${start} → ${next})`);
           }
         }
-        const bars = await stems
+        const bars = await cpuBars
           .locator('rect[data-ts-key^="bar-y-"]')
           .evaluateAll((nodes) => nodes.map((node) => Number(node.getAttribute("width"))));
-        if (bars.length !== 5 || bars.some((width) => width <= 0 || width > 3)) {
-          errors.push(`[${scheme}] Expected five narrow stems on the live CPU chart`);
+        if (bars.length !== 5 || bars.some((width) => width <= 3)) {
+          errors.push(`[${scheme}] Expected five filled bars on the live CPU chart`);
         }
         const legend = page.getByRole("button", { name: "p95", exact: true });
         await legend.click();

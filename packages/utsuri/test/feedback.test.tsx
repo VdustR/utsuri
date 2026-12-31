@@ -70,6 +70,21 @@ test("feedback renders on the server without subscribing or accessing the clipbo
   expect(html).not.toContain('class="ut-toast"');
 });
 
+test("CopyButton reserves both idle and copied labels in Swap while keeping a stable aria-label", () => {
+  const html = renderToStaticMarkup(<CopyButton value="token" label="Copy token" />);
+  expect(html).toContain('aria-label="Copy token"');
+  expect(html).toContain('data-sample="Copy token"');
+  expect(html).toContain('data-sample="Copied"');
+
+  const custom = renderToStaticMarkup(<CopyButton value="token" label="Copy key" copiedLabel="Key copied" />);
+  expect(custom).toContain('aria-label="Copy key"');
+  expect(custom).toContain('data-sample="Key copied"');
+
+  const iconOnly = renderToStaticMarkup(<CopyButton value="token" label="Copy key" iconOnly />);
+  expect(iconOnly).toContain('aria-label="Copy key"');
+  expect(iconOnly).not.toContain("ut-swap");
+});
+
 test("the notification boundary owns the only toast manager and the kit owns clipboard writes", () => {
   expect("createToaster" in kit).toBe(false);
   const root = resolve(import.meta.dir, "../../..");
