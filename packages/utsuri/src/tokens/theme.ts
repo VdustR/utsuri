@@ -25,6 +25,7 @@ export interface ResolvedTheme {
     ink: RgbTuple;
     accent: RgbTuple;
     illumination: RgbTuple;
+    surfaceRaised: RgbTuple;
   };
   contrast: {
     textOnCanvas: number;
@@ -242,6 +243,7 @@ export function resolveTheme(sourceOrId: ThemeSource | PresetId): ResolvedTheme 
       ink: textChecked.rgb,
       accent: accentSolid.rgb,
       illumination: link,
+      surfaceRaised: hexToRgb(cssVars["--ut-surface-raised"]!) ?? surfaceRaisedRgb,
     },
     contrast: {
       textOnCanvas: contrastRatio(textChecked.rgb, background),
