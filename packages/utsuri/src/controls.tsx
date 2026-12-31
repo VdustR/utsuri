@@ -81,19 +81,38 @@ export type FieldProps = Labeled &
     children: ReactNode;
     description?: ReactNode;
     error?: ReactNode;
+    reserveErrorSpace?: boolean;
   };
 
-export function Field({ label, description, children, error, disabled, ...props }: FieldProps) {
+export function Field({
+  label,
+  description,
+  children,
+  error,
+  reserveErrorSpace = false,
+  disabled,
+  ...props
+}: FieldProps) {
   return (
     <BaseField.Root {...props} disabled={useDisabled(disabled)} className="ut-field">
       <BaseField.Label className="ut-field-label">{label}</BaseField.Label>
       {children}
       {description && <BaseField.Description className="ut-field-hint">{description}</BaseField.Description>}
-      <span className="ut-feedback" role="status">
-        <Swap className="ut-field-error" reserve={typeof error === "string" ? [error] : []}>
-          <BaseField.Error match={props.invalid || undefined}>{error}</BaseField.Error>
-        </Swap>
-      </span>
+      {reserveErrorSpace ? (
+        <span className="ut-feedback" role="status">
+          <Swap className="ut-field-error" reserve={typeof error === "string" ? [error] : []}>
+            <BaseField.Error match={props.invalid || undefined}>{error}</BaseField.Error>
+          </Swap>
+        </span>
+      ) : (
+        <BaseField.Error
+          className="ut-feedback ut-field-error"
+          role="status"
+          match={props.invalid || undefined}
+        >
+          {error}
+        </BaseField.Error>
+      )}
     </BaseField.Root>
   );
 }
@@ -151,12 +170,19 @@ export type OTPFieldProps = Labeled &
   > & {
     length?: number;
     description?: ReactNode;
-    /** Marks the code as rejected and announces the reason. Passing undefined still reserves the line. */
     error?: string;
+    reserveErrorSpace?: boolean;
   };
 
-export function OTPField({ label, length = 6, disabled, description, ...rest }: OTPFieldProps) {
-  const { error, ...props } = rest;
+export function OTPField({
+  label,
+  length = 6,
+  disabled,
+  description,
+  error,
+  reserveErrorSpace = false,
+  ...props
+}: OTPFieldProps) {
   const { text } = useI18n();
   const id = useId();
   const labelId = useId();
@@ -197,7 +223,7 @@ export function OTPField({ label, length = 6, disabled, description, ...rest }: 
         </OTP.Root>
       </DirectionProvider>
       {description && <BaseField.Description className="ut-field-hint">{description}</BaseField.Description>}
-      {Object.hasOwn(rest, "error") && (
+      {(reserveErrorSpace || Boolean(error)) && (
         <span className="ut-feedback ut-field-error" role="status">
           {error && <BaseField.Error match>{error}</BaseField.Error>}
         </span>

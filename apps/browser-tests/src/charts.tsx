@@ -12,6 +12,7 @@ function ReactCharts() {
       <K.ChartStreamBar stream={stream} />
       <K.LineChart {...sample.latency(stream.data)} />
       <K.BarChart data={sample.bars} unit="%" />
+      <K.BarChart data={sample.bars} variant="stem" unit="%" aria-label="Stem chart" />
       <K.MetricTile value={88} label="CPU" sparkline={sample.spark} />
       <K.DualAxesChart data={sample.dual} barLabel="Load" lineLabel="Mean" />
       <K.WaterfallChart data={sample.waterfall} />

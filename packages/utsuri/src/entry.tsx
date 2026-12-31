@@ -241,20 +241,22 @@ export function TagInput({
           {addLabel}
         </BaseButton>
       </div>
-      <div className="ut-control-row">
-        <BaseButton
-          className="ut-btn"
-          data-variant="ghost"
-          disabled={inactive || !canUndo}
-          onClick={() => {
-            if (!edit || !canUndo) return;
-            setEdit(undefined);
-            update(edit.before);
-          }}
-        >
-          <Swap stateKey={!!edit?.paste} labels={{ true: undoPasteLabel, false: undoLabel }} />
-        </BaseButton>
-      </div>
+      {canUndo && (
+        <div className="ut-control-row">
+          <BaseButton
+            className="ut-btn"
+            data-variant="ghost"
+            disabled={inactive}
+            onClick={() => {
+              if (!edit || !canUndo) return;
+              setEdit(undefined);
+              update(edit.before);
+            }}
+          >
+            <Swap stateKey={!!edit?.paste} labels={{ true: undoPasteLabel, false: undoLabel }} />
+          </BaseButton>
+        </div>
+      )}
       <Swap className="ut-field-error" reserve={[duplicateMessage]}>
         {duplicate && (
           <span role="alert" id={errorId}>

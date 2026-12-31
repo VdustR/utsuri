@@ -146,6 +146,8 @@ export interface MetricTileProps {
   suffix?: string;
   delta?: number;
   deltaSuffix?: string;
+  deltaTone?: "accent" | "success" | "warning" | "danger" | "neutral";
+  trendPolarity?: "higher-is-better" | "lower-is-better";
   sparkline?: readonly number[];
   sparklineVariant?: "line" | "area" | "bar";
   tone?: ChartTone;
@@ -256,6 +258,7 @@ export interface BarChartProps {
   seriesData?: readonly BarSeriesDatum[];
   mode?: "single" | "grouped" | "stacked";
   orientation?: "vertical" | "horizontal";
+  variant?: "bar" | "stem";
   height?: number;
   unit?: string;
   "aria-label"?: string;
@@ -267,6 +270,7 @@ export function createBarChart(
     seriesData,
     mode = "single",
     orientation = "vertical",
+    variant = "bar",
     height = 220,
     unit = "",
     "aria-label": customLabel,
@@ -275,7 +279,7 @@ export function createBarChart(
 ): ChartModel {
   const ariaLabel = customLabel ?? intl.text("bar");
   const isMulti = Boolean(seriesData && seriesData.length > 0 && mode !== "single");
-  const stems = !isMulti && orientation === "vertical";
+  const stems = !isMulti && orientation === "vertical" && variant === "stem";
 
   const seriesNames = isMulti && seriesData ? [...new Set(seriesData.map((d) => d.series))] : [];
   const seriesColorMap = new Map(
@@ -340,15 +344,24 @@ export function createBarChart(
             radius: 4,
             maxThickness: 24,
           })
-        : barY(data, {
-            x: "label",
-            y: "value",
-            key: "label",
-            fill: (d) => toneColor(d.tone),
-            radius: 1,
-            maxThickness: 3,
-            motion: false,
-          });
+        : stems
+          ? barY(data, {
+              x: "label",
+              y: "value",
+              key: "label",
+              fill: (d) => toneColor(d.tone),
+              radius: 1,
+              maxThickness: 3,
+              motion: false,
+            })
+          : barY(data, {
+              x: "label",
+              y: "value",
+              key: "label",
+              fill: (d) => toneColor(d.tone),
+              radius: 4,
+              maxThickness: 36,
+            });
 
     return defineChart({
       theme: UTSURI_CHART_THEME,

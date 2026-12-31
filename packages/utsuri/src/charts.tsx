@@ -227,6 +227,20 @@ export function ChartStreamBar(props: ChartStreamBarProps) {
         statusText: props.statusText,
       }
     : props;
+  const actionMode = !paused ? "pause" : bufferedCount > 0 ? "jump" : "resume";
+  const reserveCount = Math.max(windowSize ?? 99, 99);
+  const reserve = [
+    text("pause"),
+    text("resume"),
+    ...(onJumpToLive || bufferedCount > 0 ? [`${text("jump")} (+${digits(reserveCount)})`] : []),
+  ];
+  const handleToggle = () => {
+    if (paused && bufferedCount > 0 && onJumpToLive) {
+      onJumpToLive();
+      return;
+    }
+    onTogglePause();
+  };
   return (
     <div className="ut-chart-stream-bar">
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -235,20 +249,6 @@ export function ChartStreamBar(props: ChartStreamBarProps) {
           <Swap stateKey={paused} labels={{ true: text("paused"), false: text("live") }} />
         </span>
         {statusText && <span className="ut-chart-readout">{statusText}</span>}
-        {onJumpToLive && (
-          <button
-            type="button"
-            className="ut-btn"
-            data-variant="primary"
-            onClick={onJumpToLive}
-            disabled={inactive || !paused || !bufferedCount}
-          >
-            <Swap reserve={[`${text("jump")} (+${digits(windowSize ?? 99)})`]}>
-              {text("jump")}
-              {paused && bufferedCount > 0 ? ` (+${digits(bufferedCount)})` : ""}
-            </Swap>
-          </button>
-        )}
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
@@ -288,8 +288,24 @@ export function ChartStreamBar(props: ChartStreamBarProps) {
           </div>
         )}
 
-        <button type="button" className="ut-btn" disabled={inactive} onClick={onTogglePause}>
-          <Swap stateKey={paused} labels={{ true: text("resume"), false: text("pause") }} />
+        <button
+          type="button"
+          className="ut-btn"
+          data-variant={paused ? "primary" : undefined}
+          disabled={inactive}
+          onClick={handleToggle}
+        >
+          <Swap stateKey={actionMode} reserve={reserve}>
+            {actionMode === "pause" ? (
+              <span>{text("pause")}</span>
+            ) : actionMode === "jump" ? (
+              <span>
+                {text("jump")} (+{digits(bufferedCount)})
+              </span>
+            ) : (
+              <span>{text("resume")}</span>
+            )}
+          </Swap>
         </button>
       </div>
     </div>
@@ -305,6 +321,7 @@ export function BarChart(props: BarChartProps) {
       props.seriesData,
       props.mode,
       props.orientation,
+      props.variant,
       props.height,
       props.unit,
       intl,
@@ -527,6 +544,7 @@ export interface RollingNumberProps {
   suffix?: string;
   locale?: string;
   trendFlash?: boolean;
+  trendPolarity?: "higher-is-better" | "lower-is-better";
   className?: string;
   style?: React.CSSProperties;
 }
@@ -539,6 +557,7 @@ export function RollingNumber({
   suffix = "",
   locale,
   trendFlash = false,
+  trendPolarity = "higher-is-better",
   className,
   style,
 }: RollingNumberProps) {
@@ -555,10 +574,11 @@ export function RollingNumber({
     const prev = prevRef.current;
     prevRef.current = value;
     if (value === prev) return;
-    setTrend(value > prev ? "up" : "down");
+    const improved = trendPolarity === "lower-is-better" ? value < prev : value > prev;
+    setTrend(improved ? "up" : "down");
     const timer = window.setTimeout(() => setTrend(null), 520);
     return () => window.clearTimeout(timer);
-  }, [trendFlash, value]);
+  }, [trendFlash, trendPolarity, value]);
 
   const formatted = useMemo(() => formatReading(value, decimals, locale), [decimals, locale, value]);
 
@@ -621,12 +641,28 @@ export function MetricTile({
   suffix = "",
   delta,
   deltaSuffix = "",
+  deltaTone,
+  trendPolarity = "higher-is-better",
   sparkline,
   sparklineVariant = "area",
   tone = "accent",
   trendFlash = true,
 }: MetricTileProps) {
   const { text, locale } = useI18n();
+  const resolvedDeltaTone =
+    delta === undefined
+      ? undefined
+      : deltaTone !== undefined
+        ? deltaTone === "neutral"
+          ? undefined
+          : deltaTone
+        : trendPolarity === "lower-is-better"
+          ? delta <= 0
+            ? "success"
+            : "danger"
+          : delta >= 0
+            ? "success"
+            : "danger";
   return (
     <div className="ut-metric-tile">
       <div
@@ -647,7 +683,7 @@ export function MetricTile({
         {delta !== undefined && (
           <span
             className="ut-badge"
-            data-tone={delta >= 0 ? "success" : "danger"}
+            data-tone={resolvedDeltaTone}
             style={{ flex: "none", fontSize: "var(--ut-type-caption)" }}
           >
             <bdi dir="ltr">
@@ -667,6 +703,7 @@ export function MetricTile({
           prefix={prefix}
           suffix={suffix}
           trendFlash={trendFlash}
+          trendPolarity={trendPolarity}
           style={{ fontSize: "var(--ut-type-metric)", fontWeight: 700, letterSpacing: "-0.02em" }}
         />
         {sparkline && sparkline.length >= 2 && (

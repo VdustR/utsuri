@@ -1938,16 +1938,25 @@ export function CommandPalette({
 export interface CopyButtonProps {
   value: string | (() => string);
   label?: string;
+  copiedLabel?: string;
   iconOnly?: boolean;
   disabled?: boolean;
   variant?: ButtonProps["variant"];
 }
 
-export function CopyButton({ value, label, iconOnly, disabled, variant = "ghost" }: CopyButtonProps) {
+export function CopyButton({
+  value,
+  label,
+  copiedLabel,
+  iconOnly,
+  disabled,
+  variant = "ghost",
+}: CopyButtonProps) {
   const { text, portal } = useI18n();
   const icon = useRef<SVGSVGElement>(null);
   const [dismissed, setDismissed] = React.useState(false);
   label ??= text("copy");
+  copiedLabel ??= text("copied");
   const { phase, message, pending, copy, clear } = useActionFeedback();
   useEffect(() => {
     if (phase !== "success") return;
@@ -1977,7 +1986,7 @@ export function CopyButton({ value, label, iconOnly, disabled, variant = "ghost"
           name={phase === "success" ? "check" : phase === "error" ? "warning" : "copy"}
           size="sm"
         />
-        {!iconOnly && label}
+        {!iconOnly && <Swap stateKey={phase === "success"} labels={{ false: label, true: copiedLabel }} />}
       </Button>
       <span role="status" aria-atomic="true" className="ut-sr-only">
         {message}
