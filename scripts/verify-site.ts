@@ -780,9 +780,21 @@ try {
       await dismissDialog();
 
       await page.getByRole("button", { name: "Region & Accent Config" }).click();
-      const region = page.locator(".ut-dialog-content:visible .ut-select-trigger");
+      const dialog = page.locator(".ut-dialog-content:visible");
+      await dialog.waitFor({ state: "visible" });
+      await dialog.evaluate(async (el) => {
+        const transitions = el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
+        await Promise.allSettled(transitions.map((animation) => animation.finished));
+      });
+      const region = dialog.locator(".ut-select-trigger");
       await region.click();
-      await page.getByRole("option", { name: /Frankfurt/ }).click({ timeout: 3000 });
+      const option = page.getByRole("option", { name: /Frankfurt/ });
+      await option.waitFor({ state: "visible" });
+      await page.locator(".ut-select-content:visible").evaluate(async (el) => {
+        const transitions = el.getAnimations({ subtree: true }).filter((a) => a instanceof CSSTransition);
+        await Promise.allSettled(transitions.map((animation) => animation.finished));
+      });
+      await option.click({ timeout: 3000 });
       if (!(await region.textContent())?.includes("Frankfurt")) errors.push("[dialog] nested Select failed");
       await page.keyboard.press("Escape");
       await region.waitFor({ state: "hidden" });

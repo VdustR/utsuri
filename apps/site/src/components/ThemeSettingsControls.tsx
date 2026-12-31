@@ -1,5 +1,5 @@
 import { AccessibilityInspector } from "./AccessibilityInspector";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
   ButtonGroup,
@@ -26,9 +26,12 @@ import {
   setColorMode,
   setOpticsEnabled,
   setPolarityPreset,
+  syncThemeStore,
   updateSwatchColor,
   type ColorMode,
 } from "../lib/themeStore";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const PAIR_OPTIONS = [
   ...Object.values(THEME_PAIRS).map((p) => ({
@@ -36,6 +39,14 @@ const PAIR_OPTIONS = [
     label: `${p.name} — ${p.description}`,
   })),
   { value: "custom", label: "Custom (Mix & Match / Edited)" },
+];
+
+const COMPACT_PAIR_OPTIONS = [
+  ...Object.values(THEME_PAIRS).map((p) => ({
+    value: p.id,
+    label: p.name,
+  })),
+  { value: "custom", label: "Custom" },
 ];
 
 const DARK_OPTIONS = DARK_PRESETS.map((p) => ({ value: p.id, label: p.name }));
@@ -57,12 +68,24 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
   const importing = useActionFeedback();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     initThemeStore();
     setState(getCurrentState());
     const sync = () => setState(getCurrentState());
+    const onStorage = () => {
+      syncThemeStore();
+      setState(getCurrentState());
+    };
     window.addEventListener("utsuri:prefs", sync);
-    return () => window.removeEventListener("utsuri:prefs", sync);
+    window.addEventListener("utsuri:theme", sync);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onStorage);
+    return () => {
+      window.removeEventListener("utsuri:prefs", sync);
+      window.removeEventListener("utsuri:theme", sync);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onStorage);
+    };
   }, []);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -111,7 +134,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span className="ut-color-picker-label">
           <span>Theme Pair Preset</span>
-          <span className="ut-mono">localStorage: utsuri-preferences</span>
+          {!compact && <span className="ut-mono">localStorage: utsuri-preferences</span>}
         </span>
         <Combobox
           hideLabel
@@ -122,7 +145,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
               selectThemePair(next as ThemePairId);
             }
           }}
-          options={PAIR_OPTIONS}
+          options={compact ? COMPACT_PAIR_OPTIONS : PAIR_OPTIONS}
         />
       </div>
 
@@ -196,7 +219,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
             display: "grid",
             gridTemplateColumns: compact
               ? "repeat(2, minmax(0, 1fr))"
-              : "repeat(auto-fit, minmax(175px, 1fr))",
+              : "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
             gap: 10,
           }}
         >
@@ -272,12 +295,30 @@ export function HeaderThemeControls() {
   const [open, setOpen] = useState(false);
   const [state, setState] = useState(() => getSsrState());
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     initThemeStore();
     setState(getCurrentState());
     const sync = () => setState(getCurrentState());
+    const onStorage = () => {
+      syncThemeStore();
+      setState(getCurrentState());
+    };
+    const onOpenStudio = (event: Event) => {
+      event.preventDefault();
+      setOpen(true);
+    };
     window.addEventListener("utsuri:prefs", sync);
-    return () => window.removeEventListener("utsuri:prefs", sync);
+    window.addEventListener("utsuri:theme", sync);
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onStorage);
+    window.addEventListener("utsuri:open-studio", onOpenStudio);
+    return () => {
+      window.removeEventListener("utsuri:prefs", sync);
+      window.removeEventListener("utsuri:theme", sync);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onStorage);
+      window.removeEventListener("utsuri:open-studio", onOpenStudio);
+    };
   }, []);
 
   const currentMode = state.prefs.mode;

@@ -1,4 +1,5 @@
 import { sitePath } from "../lib/sitePath";
+import { HOUSE_ICON_FILL, HOUSE_ICON_REGULAR } from "../lib/homeIcon";
 import { revealCurrent } from "../lib/navigationPosition";
 import React, { useState } from "react";
 import { Drawer, Icon } from "utsuri";
@@ -29,7 +30,18 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
               aria-current={current === "home" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              Home
+              <span className="site-nav-label">
+                <svg
+                  className="ut-icon"
+                  data-size="sm"
+                  viewBox="0 0 256 256"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d={current === "home" ? HOUSE_ICON_FILL : HOUSE_ICON_REGULAR} />
+                </svg>{" "}
+                Home
+              </span>
             </a>
             <a
               className="ut-nav-link"
@@ -37,7 +49,7 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
               aria-current={current === "overview" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span className="site-nav-label">
                 <Icon name="book-open" size="sm" selected={current === "overview"} /> Overview
               </span>
             </a>
@@ -47,7 +59,9 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
               aria-current={current === "why-utsuri" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              Why Utsuri
+              <span className="site-nav-label">
+                <Icon name="sparkle" size="sm" selected={current === "why-utsuri"} /> Why Utsuri
+              </span>
             </a>
             <a
               className="ut-nav-link"
@@ -55,7 +69,9 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
               aria-current={current === "templates" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              Templates
+              <span className="site-nav-label">
+                <Icon name="palette" size="sm" selected={current === "templates"} /> Live Templates
+              </span>
             </a>
             <a
               className="ut-nav-link"
@@ -63,7 +79,7 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
               aria-current={current === "components" ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+              <span className="site-nav-label">
                 <Icon name="squares-four" size="sm" selected={current === "components"} /> All Components
               </span>
             </a>
