@@ -322,45 +322,56 @@ function TeamSidebarContent({
         style={{
           padding: isCompact ? "0 0 12px" : "12px 14px",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 8,
+          flexDirection: "column",
+          gap: 6,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
-          <span className="ut-avatar" data-size="sm" data-tone="accent">
-            KS
-          </span>
-          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
-            <strong className="ut-display" style={{ fontSize: "var(--ut-type-body)", lineHeight: 1.15 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+            <span className="ut-avatar" data-size="sm" data-tone="accent">
+              KS
+            </span>
+            <strong
+              className="ut-display"
+              style={{
+                fontSize: "var(--ut-type-body)",
+                lineHeight: 1.15,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
               Utsuri Studio
             </strong>
-            <span className="ut-mono ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
-              4 members · 2 online
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+            <span
+              className="ut-badge"
+              data-tone="success"
+              style={{ flex: "none", fontSize: "var(--ut-type-caption)" }}
+            >
+              Live
             </span>
+            {!isCompact && (
+              <button
+                type="button"
+                className="ut-icon-btn"
+                data-variant="ghost"
+                data-size="sm"
+                aria-label="Collapse sidebar"
+                onClick={() => setOpen(false)}
+              >
+                <Icon name="sidebar-simple" size="sm" />
+              </button>
+            )}
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <span
-            className="ut-badge"
-            data-tone="success"
-            style={{ flex: "none", fontSize: "var(--ut-type-caption)" }}
-          >
-            Live
-          </span>
-          {!isCompact && (
-            <button
-              type="button"
-              className="ut-icon-btn"
-              data-variant="ghost"
-              data-size="sm"
-              aria-label="Collapse sidebar"
-              onClick={() => setOpen(false)}
-            >
-              <Icon name="sidebar-simple" size="sm" />
-            </button>
-          )}
-        </div>
+        <span
+          className="ut-mono ut-muted"
+          style={{ fontSize: "var(--ut-type-caption)", whiteSpace: "nowrap" }}
+        >
+          4 members · 2 online
+        </span>
       </div>
 
       <nav
@@ -663,6 +674,7 @@ export function TeamChatTemplate() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <h1 className="ut-sr-only">Utsuri Studio Team Chat</h1>
       <SidebarShell
         className="ut-app-frame tpl-team-shell"
         scope="container"

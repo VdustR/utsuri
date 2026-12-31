@@ -58,18 +58,24 @@ export function loadPreferences(): SitePreferences {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_PREFERENCES };
-    const parsed = JSON.parse(raw) as Partial<SitePreferences>;
+    const parsed = JSON.parse(raw) as Partial<SitePreferences> & { theme?: unknown };
+    const fallbackDark =
+      isPresetId(parsed.theme) && PRESETS[parsed.theme].polarity === "dark" ? parsed.theme : undefined;
+    const fallbackLight =
+      isPresetId(parsed.theme) && PRESETS[parsed.theme].polarity === "light" ? parsed.theme : undefined;
     return {
       mode:
         parsed.mode === "dark" || parsed.mode === "light" || parsed.mode === "device"
           ? parsed.mode
           : "device",
       pairId: parsed.pairId === "custom" || isPairId(parsed.pairId) ? parsed.pairId : "default",
-      darkTheme: isPresetId(parsed.darkTheme) ? parsed.darkTheme : DEFAULT_PREFERENCES.darkTheme,
+      darkTheme: isPresetId(parsed.darkTheme)
+        ? parsed.darkTheme
+        : (fallbackDark ?? DEFAULT_PREFERENCES.darkTheme),
       lightTheme:
         parsed.pairId !== "default" && isPresetId(parsed.lightTheme)
           ? parsed.lightTheme
-          : DEFAULT_PREFERENCES.lightTheme,
+          : (fallbackLight ?? DEFAULT_PREFERENCES.lightTheme),
       customDark: parsed.customDark?.swatches ? parsed.customDark : null,
       customLight: parsed.customLight?.swatches ? parsed.customLight : null,
       opticsEnabled: typeof parsed.opticsEnabled === "boolean" ? parsed.opticsEnabled : true,
@@ -177,6 +183,11 @@ export function applyPreferences(
   }
 
   return resolved;
+}
+
+export function syncThemeStore(): ResolvedTheme {
+  currentPrefs = loadPreferences();
+  return applyPreferences(currentPrefs, false);
 }
 
 export function initThemeStore(): ResolvedTheme {

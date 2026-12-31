@@ -1,5 +1,6 @@
 ---
 import { sitePath } from "../lib/sitePath";
+import { renderHouseIconSvg } from "../lib/homeIcon";
 import "../styles/site.css";
 import {version} from "../../../../packages/utsuri/package.json";
 import { preferencesScript } from "utsuri/tokens";
@@ -78,6 +79,7 @@ const categories: ComponentCategory[] = [
   "feedback",
 ];
 
+const iconHouse = renderHouseIconSvg(current === "home");
 const iconBook = renderIconSvg("book-open", { size: "sm", selected: current === "overview" });
 const iconSparkle = renderIconSvg("sparkle", { size: "sm", selected: current === "why-utsuri" });
 const iconGrid = renderIconSvg("squares-four", { size: "sm", selected: current === "components" });
@@ -168,7 +170,9 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
         <nav class="ut-nav">
           <div class="ut-nav-group">
             <span class="ut-nav-heading">Getting Started</span>
-            <a class="ut-nav-link" href={sitePath("/")} aria-current={current === "home" ? "page" : undefined}>Home</a>
+            <a class="ut-nav-link" href={sitePath("/")} aria-current={current === "home" ? "page" : undefined}>
+              <span class="site-nav-label"><Fragment set:html={iconHouse} /> Home</span>
+            </a>
             <a class="ut-nav-link" href={sitePath("/overview")} aria-current={current === "overview" ? "page" : undefined}>
               <span class="site-nav-label"><Fragment set:html={iconBook} /> Overview</span>
             </a>

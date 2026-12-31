@@ -289,7 +289,7 @@ export function StoreTemplate() {
       {/* Filter Bar */}
       <div className="ut-card" style={{ padding: 14, display: "flex", flexDirection: "column", gap: 14 }}>
         <div className="ut-toolbar" style={{ alignItems: "center" }}>
-          <div style={{ width: 300, flexShrink: 0 }}>
+          <div style={{ flex: "1 1 240px", maxWidth: 300, minWidth: 0 }}>
             <SegmentedControl<"all" | "desk" | "optics" | "paper">
               aria-label="Filter product category"
               value={category}
@@ -314,7 +314,7 @@ export function StoreTemplate() {
               aria-label="Search store catalog"
             />
           </div>
-          <div style={{ width: 170 }}>
+          <div style={{ flex: "0 1 170px", minWidth: 0, width: "min(100%, 170px)" }}>
             <Select
               name="store-sort"
               label="Sort"
@@ -331,7 +331,7 @@ export function StoreTemplate() {
         </div>
         <div style={{ maxWidth: 340 }}>
           <Slider
-            label={`Max Price ($${maxPrice})`}
+            label="Max Price ($)"
             value={maxPrice}
             onValueChange={setMaxPrice}
             min={30}
@@ -359,15 +359,15 @@ export function StoreTemplate() {
           </Button>
         </div>
       ) : (
-        <div className="site-three-col">
+        <div className="site-three-col" style={{ alignItems: "stretch" }}>
           {filtered.map((p) => (
-            <Card key={p.id}>
+            <Card key={p.id} style={{ display: "flex", flexDirection: "column" }}>
               <div
                 style={{
                   display: "flex",
                   flexDirection: "column",
                   gap: 12,
-                  height: "100%",
+                  flex: 1,
                   justifyContent: "space-between",
                 }}
               >
@@ -431,17 +431,23 @@ export function StoreTemplate() {
                   </div>
                 </div>
 
-                <div className="site-row" style={{ gap: 8, justifyContent: "space-between" }}>
-                  <Button variant="primary" onClick={() => addToCart(p)}>
-                    <Icon name="shopping-cart" size="sm" /> Add to Bag
-                  </Button>
-                  <Button variant="ghost" onClick={() => setQuickView(p)}>
-                    Specs
-                  </Button>
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className="site-row" style={{ gap: 8, justifyContent: "space-between" }}>
+                    <Button variant="primary" onClick={() => addToCart(p)}>
+                      <Icon name="shopping-cart" size="sm" /> Add to Bag
+                    </Button>
+                    <Button variant="ghost" onClick={() => setQuickView(p)}>
+                      Specs
+                    </Button>
+                  </div>
+                  <span
+                    role="status"
+                    className="ut-field-hint"
+                    style={{ minHeight: "1.5em", lineHeight: 1.5 }}
+                  >
+                    {cart[p.id] && !history.removed.has(p.id) ? `${cart[p.id]} in bag` : ""}
+                  </span>
                 </div>
-                <span role="status" className="ut-field-hint" style={{ minHeight: "1.5em" }}>
-                  {cart[p.id] && !history.removed.has(p.id) ? `${cart[p.id]} in bag` : ""}
-                </span>
               </div>
             </Card>
           ))}

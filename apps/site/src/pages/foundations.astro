@@ -14,54 +14,63 @@ import Layout from "../layouts/Layout.astro";
     </p>
   </article>
 
-  <section id="correct-by-default" class="ut-card ut-prose">
-    <h2 class="ut-display">Correct by default</h2>
-    <p>Choose a component for the task. Its simplest use should cover common layouts, input methods and accessibility needs. Override a default only when the task requires it.</p>
-    <p>Start with the content and the action. A checkbox needs a label. Give it a name to submit it with a form and use <code>defaultChecked</code> to start checked.</p>
-    <p><code>{'<Checkbox label="Email updates" name="updates" defaultChecked />'}</code></p>
-    <p>To observe changes, add <code>onCheckedChange</code>. Pass <code>checked</code> as well when another control needs to change it. A <a href={sitePath("/components/dialog")}>dialog</a> with its own trigger manages focus and adapts to the space available. You don’t need a breakpoint or a separate mobile component.</p>
-    <p>Write each changing label once. <code>{'<Swap stateKey={saved} labels={{ true: "Saved", false: "Save" }} />'}</code> reserves both widths before the first click.</p>
-    <p>Start a <a href={sitePath("/components/table")}>table</a> with rows and columns or a <a href={sitePath("/components/charts")}>chart</a> with a data series. Add virtualization or live updates when the data calls for them.</p>
+  <section id="correct-by-default" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Correct by default</h2>
+      <p>Choose a component for the task. Its simplest use should cover common layouts, input methods and accessibility needs. Override a default only when the task requires it.</p>
+      <p>Start with the content and the action. A checkbox needs a label. Give it a name to submit it with a form and use <code>defaultChecked</code> to start checked.</p>
+      <p><code>{'<Checkbox label="Email updates" name="updates" defaultChecked />'}</code></p>
+      <p>To observe changes, add <code>onCheckedChange</code>. Pass <code>checked</code> as well when another control needs to change it. A <a href={sitePath("/components/dialog")}>dialog</a> with its own trigger manages focus and adapts to the space available. You don’t need a breakpoint or a separate mobile component.</p>
+      <p>Write each changing label once. <code>{'<Swap stateKey={saved} labels={{ true: "Saved", false: "Save" }} />'}</code> reserves both widths before the first click.</p>
+      <p>Start a <a href={sitePath("/components/table")}>table</a> with rows and columns or a <a href={sitePath("/components/charts")}>chart</a> with a data series. Add virtualization or live updates when the data calls for them.</p>
+    </div>
   </section>
 
-  <section id="link-affordance" class="ut-card ut-prose">
-    <h2 class="ut-display">Links and navigation</h2>
-    <p>Use <code>&lt;a href&gt;</code> to go somewhere and a button to perform an action. Try the <a href="#input-intelligence">input guidance</a> with a mouse or keyboard. The underline thickens on hover, doubles on press and stays visible after a visit.</p>
-    <p>Navigation marks the current page separately from keyboard focus. <a href={sitePath("/components/breadcrumb")}>Breadcrumbs</a> mark the last item automatically.</p>
-    <p>For a destination that can become unavailable, use <code>&lt;Link href={sitePath("/templates")} disabled&gt;</code>. A disabled <Link href={sitePath("/templates")} disabled>template library</Link> has no URL or tab stop.</p>
+  <section id="link-affordance" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Links and navigation</h2>
+      <p>Use <code>&lt;a href&gt;</code> to go somewhere and a button to perform an action. Try the <a href="#input-intelligence">input guidance</a> with a mouse or keyboard. The underline thickens on hover, doubles on press and stays visible after a visit.</p>
+      <p>Navigation marks the current page separately from keyboard focus. <a href={sitePath("/components/breadcrumb")}>Breadcrumbs</a> mark the last item automatically.</p>
+      <p>For a destination that can become unavailable, use <code>&lt;Link href={sitePath("/templates")} disabled&gt;</code>. A disabled <Link href={sitePath("/templates")} disabled>template library</Link> has no URL or tab stop.</p>
+    </div>
   </section>
 
-  <section id="interaction" class="ut-card ut-prose">
-    <h2 class="ut-display">Selection and replacement</h2>
-    <p>Keep a symbol sharp when its state changes. In a <a href={sitePath("/components/button#button-group")}>button group</a>,
-      selection moves the fill between icons. The outline and fill identify the same action.</p>
-    <p>When the action itself changes, keep the button mounted and replace its icon and short label in place.
-      Try sending a message in <a href={sitePath("/templates/ai-chat")}>AI Chat</a>. Send changes to Stop while a reply is streaming.
-      Use <code>Swap</code> with a label map to reserve space for both values.</p>
-    <p>For reordered items, give each record a stable key. A <a href={sitePath("/components/table")}>table</a> can then move
-      surviving rows without losing selection. A <a href={sitePath("/components/virtual-list")}>virtual list</a> owns row positioning.</p>
-    <p>For a small confirmation after a deliberate action, call <code>useSensoryFeedback()</code> from <code>utsuri</code>.
-      Bind separate switches to <code>sound</code> and <code>vibration</code> using <code>setSound</code> and <code>setVibration</code>.
-      Check <code>support</code> before enabling either switch. Call <code>play()</code> alongside a visible result. Both channels start off.</p>
+  <section id="interaction" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Selection and replacement</h2>
+      <p>Keep a symbol sharp when its state changes. In a <a href={sitePath("/components/button#button-group")}>button group</a>,
+        selection moves the fill between icons. The outline and fill identify the same action.</p>
+      <p>When the action itself changes, keep the button mounted and replace its icon and short label in place.
+        Try sending a message in <a href={sitePath("/templates/ai-chat")}>AI Chat</a>. Send changes to Stop while a reply is streaming.
+        Use <code>Swap</code> with a label map to reserve space for both values.</p>
+      <p>For reordered items, give each record a stable key. A <a href={sitePath("/components/table")}>table</a> can then move
+        surviving rows without losing selection. A <a href={sitePath("/components/virtual-list")}>virtual list</a> owns row positioning.</p>
+      <p>For a small confirmation after a deliberate action, call <code>useSensoryFeedback()</code> from <code>utsuri</code>.
+        Bind separate switches to <code>sound</code> and <code>vibration</code> using <code>setSound</code> and <code>setVibration</code>.
+        Check <code>support</code> before enabling either switch. Call <code>play()</code> alongside a visible result. Both channels start off.</p>
+    </div>
   </section>
 
-  <section id="availability" class="ut-card ut-prose">
-    <h2 class="ut-display">Disabled controls</h2>
-    <p>Keep the action and its current value recognizable. A paused release still looks like a warning. A locked switch still shows whether notifications are on.</p>
-    <p>Set <code>disabled</code> on a control or a <code>Fieldset</code>. Use <code>disabled=&#123;false&#125;</code> on an exception such as Unlock. Add <code>focusableWhenDisabled</code> to a disabled Button when keyboard users need to find an explanation.</p>
-    <p>Use <code>pending</code> while an action runs. Use <code>readOnly</code> on supported fields when people should be able to copy and submit a value. Disabled native inputs are omitted from form submissions.</p>
-    <a href={sitePath("/components/button#availability")}>Try locking the release controls</a>
+  <section id="availability" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Disabled controls</h2>
+      <p>Keep the action and its current value recognizable. A paused release still looks like a warning. A locked switch still shows whether notifications are on.</p>
+      <p>Set <code>disabled</code> on a control or a <code>Fieldset</code>. Use <code>disabled=&#123;false&#125;</code> on an exception such as Unlock. Add <code>focusableWhenDisabled</code> to a disabled Button when keyboard users need to find an explanation.</p>
+      <p>Use <code>pending</code> while an action runs. Use <code>readOnly</code> on supported fields when people should be able to copy and submit a value. Disabled native inputs are omitted from form submissions.</p>
+      <a href={sitePath("/components/button#availability")}>Try locking the release controls</a>
+    </div>
   </section>
 
-  <section id="localization" class="ut-card ut-prose">
-    <h2 class="ut-display">Localization and embedding</h2>
-    <p>Set the document language for client rendering. For server rendering, pass the same locale on the server and client. Utsuri falls back to English and UTC when no language or time zone is available.</p>
-    <pre class="ut-code"><code>&lt;Localization locale="zh-TW" timeZone="Asia/Taipei"&gt;
+  <section id="localization" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Localization and embedding</h2>
+      <p>Set the document language for client rendering. For server rendering, pass the same locale on the server and client. Utsuri falls back to English and UTC when no language or time zone is available.</p>
+      <pre class="ut-code"><code>&lt;Localization locale="zh-TW" timeZone="Asia/Taipei"&gt;
   &lt;App /&gt;
 &lt;/Localization&gt;</code></pre>
-    <p>Built-in messages cover English, Traditional Chinese, Japanese, German and Arabic. Other languages use English messages with local number and date formats. You own product copy and can override labels. Direction follows the language unless you set <code>dir</code>.</p>
-    <p>For a widget, put <code>lang</code> on its host. Use one boundary for the entire open shadow root. It manages optics, shortcuts and local overlays. Call <code>app.unmount()</code> when removing the widget.</p>
-    <pre class="ut-code"><code>import &#123; createRoot &#125; from "react-dom/client";
+      <p>Built-in messages cover English, Traditional Chinese, Japanese, German and Arabic. Other languages use English messages with local number and date formats. You own product copy and can override labels. Direction follows the language unless you set <code>dir</code>.</p>
+      <p>For a widget, put <code>lang</code> on its host. Use one boundary for the entire open shadow root. It manages optics, shortcuts and local overlays. Call <code>app.unmount()</code> when removing the widget.</p>
+      <pre class="ut-code"><code>import &#123; createRoot &#125; from "react-dom/client";
 import &#123; Localization &#125; from "utsuri";
 import &#123; adoptStyles &#125; from "utsuri/shadow";
 
@@ -69,84 +78,97 @@ const root = host.attachShadow(&#123; mode: "open" &#125;);
 adoptStyles(root);
 const app = createRoot(root);
 app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localization&gt;);</code></pre>
-    <p>Mounting an embedded boundary enables Shadow DOM event handling in the shared React Stately module. It stays enabled after unmount. Keep a single copy of React Stately in the bundle. A closed shadow root is outside the tested contract.</p>
-    <p>Use <code>useLocalization()</code> for <code>formatNumber</code>, <code>formatDate</code> and <code>formatInstant</code>. Pass an ISO calendar date or ISO <code>Temporal.PlainDate</code> to Calendar and DateRangeField. Form values and change callbacks remain ISO strings. For instants use a timestamp with an offset, <code>Temporal.Instant</code>, <code>Date</code> or epoch milliseconds. Native Temporal is optional. Different Intl data versions may vary in punctuation.</p>
-    <p><a href={sitePath("/components/calendar")}>Calendar</a> and <a href={sitePath("/components/date-range-field")}>date ranges</a></p>
+      <p>Mounting an embedded boundary enables Shadow DOM event handling in the shared React Stately module. It stays enabled after unmount. Keep a single copy of React Stately in the bundle. A closed shadow root is outside the tested contract.</p>
+      <p>Use <code>useLocalization()</code> for <code>formatNumber</code>, <code>formatDate</code> and <code>formatInstant</code>. Pass an ISO calendar date or ISO <code>Temporal.PlainDate</code> to Calendar and DateRangeField. Form values and change callbacks remain ISO strings. For instants use a timestamp with an offset, <code>Temporal.Instant</code>, <code>Date</code> or epoch milliseconds. Native Temporal is optional. Different Intl data versions may vary in punctuation.</p>
+      <p><a href={sitePath("/components/calendar")}>Calendar</a> and <a href={sitePath("/components/date-range-field")}>date ranges</a></p>
+    </div>
   </section>
 
-  <section id="input-intelligence" class="ut-card ut-prose">
-    <h2 class="ut-display">Input intelligence</h2>
-    <p>Use <code>Input onCommit</code> for an explicit Enter action. Use <code>SearchInput</code> with
-      <code>value</code> and <code>onValueChange</code> to wait for composition before filtering.
-      Inside a form, <code>ComposerInput</code> sends on Enter and keeps Shift+Enter for line breaks.</p>
-    <p>Call <code>insertComposerText(ref.current, text, setDraft)</code> to replace a selection.
-      Use <code>countGraphemes</code> for visible character counts. TagInput accepts spreadsheet cells and lines
-      when empty and can undo an entire paste.</p>
-    <p><a href={sitePath("/components/tag-input")}>Paste a list of tags</a> or <a href={sitePath("/components/input")}>edit a text field</a></p>
+  <section id="input-intelligence" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Input intelligence</h2>
+      <p>Use <code>Input onCommit</code> for an explicit Enter action. Use <code>SearchInput</code> with
+        <code>value</code> and <code>onValueChange</code> to wait for composition before filtering.
+        Inside a form, <code>ComposerInput</code> sends on Enter and keeps Shift+Enter for line breaks.</p>
+      <p>Call <code>insertComposerText(ref.current, text, setDraft)</code> to replace a selection.
+        Use <code>countGraphemes</code> for visible character counts. TagInput accepts spreadsheet cells and lines
+        when empty and can undo an entire paste.</p>
+      <p><a href={sitePath("/components/tag-input")}>Paste a list of tags</a> or <a href={sitePath("/components/input")}>edit a text field</a></p>
+    </div>
   </section>
 
-  <section id="recovery" class="ut-card ut-prose">
-    <h2 class="ut-display">Error recovery and reversibility</h2>
-    <p>Stage reversible changes with <code>useRemovalHistory</code>. Keep the original records, filter by
-      <code>removed.has(id)</code> and call <code>undo()</code> for the latest group. Clear the history on checkout or reset.
-      Confirm irreversible loss with <code>AlertDialog</code> and start on Cancel.</p>
-    <p>For independent, retry-safe jobs, initialize <code>const batch = useRetryableBatch()</code> during render. Call <code>batch.run(ids, work)</code> from the action.
-      The worker receives an ID and an AbortSignal. Reject on failure. Retry uses the original worker and only failed IDs.
-      Cancel stops scheduling. Check uncertain outcomes with the server before resubmitting.</p>
-    <p><a href={sitePath("/components/alert-dialog")}>Confirm deletion</a> or <a href={sitePath("/components/upload-queue")}>retry an upload</a></p>
+  <section id="recovery" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Error recovery and reversibility</h2>
+      <p>Stage reversible changes with <code>useRemovalHistory</code>. Keep the original records, filter by
+        <code>removed.has(id)</code> and call <code>undo()</code> for the latest group. Clear the history on checkout or reset.
+        Confirm irreversible loss with <code>AlertDialog</code> and start on Cancel.</p>
+      <p>For independent, retry-safe jobs, initialize <code>const batch = useRetryableBatch()</code> during render. Call <code>batch.run(ids, work)</code> from the action.
+        The worker receives an ID and an AbortSignal. Reject on failure. Retry uses the original worker and only failed IDs.
+        Cancel stops scheduling. Check uncertain outcomes with the server before resubmitting.</p>
+      <p><a href={sitePath("/components/alert-dialog")}>Confirm deletion</a> or <a href={sitePath("/components/upload-queue")}>retry an upload</a></p>
+    </div>
   </section>
 
-  <section id="state-continuity" class="ut-card ut-prose">
-    <h2 class="ut-display">State continuity</h2>
-    <p>Keep unfinished work with its owner. Use <code>useScopedState(projectId, "")</code> for a draft and
-      <code>DataTable viewKey</code> for independent views. Clear the submitted draft on success.
-      Forget deleted items and reset the owner when the account changes.</p>
-    <p>For a small panel that needs local state, opt into <code>keepMounted</code> on Tabs, Accordion or Collapsible.
-      Hidden form controls can still submit. Keep sensitive data out of persistent storage.</p>
-    <p><a href={sitePath("/components/tabs")}>Switch tabs</a> or <a href={sitePath("/components/table")}>change a table view</a></p>
+  <section id="state-continuity" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">State continuity</h2>
+      <p>Keep unfinished work with its owner. Use <code>useScopedState(projectId, "")</code> for a draft and
+        <code>DataTable viewKey</code> for independent views. Clear the submitted draft on success.
+        Forget deleted items and reset the owner when the account changes.</p>
+      <p>For a small panel that needs local state, opt into <code>keepMounted</code> on Tabs, Accordion or Collapsible.
+        Hidden form controls can still submit. Keep sensitive data out of persistent storage.</p>
+      <p><a href={sitePath("/components/tabs")}>Switch tabs</a> or <a href={sitePath("/components/table")}>change a table view</a></p>
+    </div>
   </section>
 
   <MotionStudy client:visible />
 
-  <section id="perceived-performance" class="ut-card ut-prose">
-    <h2 class="ut-display">Perceived performance</h2>
-    <p>Respond to input immediately. Bind <code>Button pending</code> to <code>action.pending</code> and mount
-      <code>action.feedback</code> next to it. Short operations skip the waiting message. Results appear as soon as they arrive.</p>
-    <p>Use a skeleton for missing content. During refresh, keep valid data visible and mark the region busy.
-      Show actual progress, streaming content and cancellation controls immediately.</p>
-    <p><a href={sitePath("/components/button")}>Pending actions</a> and <a href={sitePath("/components/progress")}>loading states</a></p>
+  <section id="perceived-performance" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Perceived performance</h2>
+      <p>Respond to input immediately. Bind <code>Button pending</code> to <code>action.pending</code> and mount
+        <code>action.feedback</code> next to it. Short operations skip the waiting message. Results appear as soon as they arrive.</p>
+      <p>Use a skeleton for missing content. During refresh, keep valid data visible and mark the region busy.
+        Show actual progress, streaming content and cancellation controls immediately.</p>
+      <p><a href={sitePath("/components/button")}>Pending actions</a> and <a href={sitePath("/components/progress")}>loading states</a></p>
+    </div>
   </section>
 
-  <section id="layout-and-composition" class="ut-card ut-prose">
-    <h2 class="ut-display">Layout &amp; Composition</h2>
-    <p>Choose what moves when the reader scrolls. Give each region one scroll owner.</p>
-    <ul>
-      <li><strong>Document.</strong> Keep headings and links in normal flow. This guide uses the browser viewport.
-        Its lower edge clears as you reach the end. The navigation rail becomes a drawer on narrow screens.</li>
-      <li><strong>App pane.</strong> Give a long list a bounded height. Keep adjacent tools in place, as in the
-        <a href={sitePath("/templates/team-chat")}>team chat</a> example.</li>
-      <li><strong>Embedded widget.</strong> Let the host control the page. Use <code>utsuri/no-reset.css</code> in ordinary DOM
-        or adopt styles inside a shadow root. Keep the same scrolling behavior in both.</li>
-    </ul>
-    <p><a href="https://github.com/VdustR/utsuri/blob/main/docs/layout-and-composition.md">React layout examples</a></p>
+  <section id="layout-and-composition" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Layout &amp; Composition</h2>
+      <p>Choose what moves when the reader scrolls. Give each region one scroll owner.</p>
+      <ul>
+        <li><strong>Document.</strong> Keep headings and links in normal flow. This guide uses the browser viewport.
+          Its lower edge clears as you reach the end. The navigation rail becomes a drawer on narrow screens.</li>
+        <li><strong>App pane.</strong> Give a long list a bounded height. Keep adjacent tools in place, as in the
+          <a href={sitePath("/templates/team-chat")}>team chat</a> example.</li>
+        <li><strong>Embedded widget.</strong> Let the host control the page. Use <code>utsuri/no-reset.css</code> in ordinary DOM
+          or adopt styles inside a shadow root. Keep the same scrolling behavior in both.</li>
+      </ul>
+      <p><a href="https://github.com/VdustR/utsuri/blob/main/docs/layout-and-composition.md">React layout examples</a></p>
+    </div>
   </section>
 
-  <section id="scrolling" class="ut-card ut-prose">
-    <h2 class="ut-display">Scrolling</h2>
-    <p>Let readers continue past an embedded list. Keep conversations, navigation and temporary tasks independent.
-      A sticky header alone should never change where scrolling stops.</p>
-    <p>Start with one scrolling region. For an independent pane, use <code>&lt;ScrollArea boundary="contain" label="History"&gt;</code>.
-      A list inside it can still scroll the pane at either end. Modal background locking stays with the dialog.</p>
-    <p>Keep fixed headers, composers and pinned cells opaque. Only the moving edge softens.
-      A floating dialog can still dim and blur the page behind it.</p>
-    <p>Each pane softens its own scrolling edges. Keep an external toolbar outside the list or let a sticky toolbar own the top edge.
-      One solid group heading can pin below it. Deeper headings scroll with their links.</p>
-    <p><a href={sitePath("/components/scroll-area")}>Scroll areas</a>, <a href={sitePath("/components/table")}>pinned cells</a> and <a href={sitePath("/components/drawer")}>drawers</a></p>
+  <section id="scrolling" class="ut-card">
+    <div class="ut-prose">
+      <h2 class="ut-display">Scrolling</h2>
+      <p>Let readers continue past an embedded list. Keep conversations, navigation and temporary tasks independent.
+        A sticky header alone should never change where scrolling stops.</p>
+      <p>Start with one scrolling region. For an independent pane, use <code>&lt;ScrollArea boundary="contain" label="History"&gt;</code>.
+        A list inside it can still scroll the pane at either end. Modal background locking stays with the dialog.</p>
+      <p>Keep fixed headers, composers and pinned cells opaque. Only the moving edge softens.
+        A floating dialog can still dim and blur the page behind it.</p>
+      <p>Each pane softens its own scrolling edges. Keep an external toolbar outside the list or let a sticky toolbar own the top edge.
+        One solid group heading can pin below it. Deeper headings scroll with their links.</p>
+      <p><a href={sitePath("/components/scroll-area")}>Scroll areas</a>, <a href={sitePath("/components/table")}>pinned cells</a> and <a href={sitePath("/components/drawer")}>drawers</a></p>
+    </div>
   </section>
 
   <!-- 1. Typography -->
   <section class="ut-card">
-    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:12px;">1. Typography（中英混排排印）</h2>
+    <h2 class="ut-display" style="font-size:1.25rem;margin-bottom:12px;">1. Typography</h2>
     <div class="site-grid">
       <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
         <span class="ut-badge" data-tone="accent">Display / Editorial</span>
@@ -161,7 +183,7 @@ app.render(&lt;Localization root=&#123;root&#125;&gt;&lt;App /&gt;&lt;/Localizat
       <div style="padding:12px;border-radius:var(--ut-radius-md);background:var(--ut-canvas);border:1px solid var(--ut-border);">
         <span class="ut-badge">Code &amp; Numeric</span>
         <p class="ut-mono ut-num" style="font-size:1.1rem;margin:8px 0 4px;">0123.45 · 4.50:1 · 0 FPS</p>
-        <p class="ut-mono ut-muted">--ut-font-mono · Victor Mono · tabular-nums（僅用於數據與程式碼）</p>
+        <p class="ut-mono ut-muted">--ut-font-mono · Victor Mono · tabular-nums (numeric and code only)</p>
       </div>
     </div>
     <p class="ut-muted" style="margin-top:16px;">This website loads Shippori Mincho for its headings. The Utsuri package doesn’t download fonts. In your app, the fonts named above appear when they are installed on the reader’s device. Otherwise the browser uses a system font. To use a specific font everywhere, load it in your app and set the matching token.</p>
