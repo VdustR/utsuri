@@ -65,7 +65,6 @@ function inspectRules({ sheets, controls }) {
       }
       if (
         rule.style?.position === "fixed" &&
-        !(scrollOverlay && file === "site.css" && selector === ".site-main[data-document-edge]::after") &&
         !/\.ut-(?:dialog-backdrop|dialog-content|dialog-viewport|toast-viewport|command-dialog|drawer-content|skip-link)\b/.test(
           selector,
         )
