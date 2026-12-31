@@ -1,16 +1,10 @@
 import { enableShadowDOM } from "@react-stately/flags";
 import { enableOptics } from "./optics/index.js";
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { I18nProvider, isRTL } from "react-aria-components/I18nProvider";
 import { international, languageTag } from "./international.js";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 
 type Direction = "ltr" | "rtl";
 export interface LocalizationProps {
@@ -91,7 +85,7 @@ function useParent(root?: ShadowRoot) {
 
 export function Localization({ children, locale, dir, timeZone, root }: LocalizationProps) {
   const parent = useParent(root);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!root) return;
     enableShadowDOM();
     return enableOptics(root);

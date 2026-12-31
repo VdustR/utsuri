@@ -1,4 +1,5 @@
 import { useI18n } from "./localization.js";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 import { useControlState } from "./control-state.js";
 import { isComposingKey, commitEnter, SearchInput } from "./input-intelligence.js";
 import { collectionKeys, useScopedState, validateScope } from "./continuity.js";
@@ -51,7 +52,7 @@ export function Pagination({
   const skipped = pages.filter((p, i) => i > 0 && p > pages[i - 1]! + 1).length;
   const length = String(last).length;
   const jump = useRef<HTMLInputElement>(null);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (jump.current) jump.current.value = digits(current);
   }, [current, last, digits]);
   return (
@@ -274,7 +275,7 @@ export function DataTable<TData>({
 
   const rows = table.getRowModel().rows;
   const pageCount = virtualized ? 1 : Math.max(1, table.getPageCount());
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (pageIndex >= pageCount) setPageIndex(pageCount - 1);
   }, [pageCount, pageIndex, setPageIndex]);
   const totalFiltered = table.getFilteredRowModel().rows.length;
@@ -293,7 +294,7 @@ export function DataTable<TData>({
   });
 
   const previousResults = useRef({ globalFilter, sorting, pageIndex, scope });
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const previous = previousResults.current;
     if (
       scope !== previous.scope ||
@@ -384,7 +385,7 @@ export function DataTable<TData>({
               disabled={actionsDisabled}
               onClick={() => setRowSelection({})}
             >
-              Clear
+              {text("clearSelection")}
             </button>
           </div>
         </div>
@@ -585,7 +586,7 @@ export function VirtualList<TItem>({
   const framed = !horizontal && header != null;
   const headerRef = useRef<HTMLDivElement>(null);
   const [barHeight, setBarHeight] = React.useState(0);
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const bar = headerRef.current;
     if (!bar) return;
     setBarHeight(bar.offsetHeight);

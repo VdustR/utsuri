@@ -758,8 +758,8 @@ export function createDualAxesChart(
     ariaLabel,
     renderer: UTSURI_ROLLING_MOTION,
     legend: [
-      { label: barLabel + " (L)", color: toneColor(barTone), square: true },
-      { label: lineLabel + " (R)", color: toneColor(lineTone) },
+      { label: intl.text("leftAxis", barLabel), color: toneColor(barTone), square: true },
+      { label: intl.text("rightAxis", lineLabel), color: toneColor(lineTone) },
     ],
     readout(focused) {
       const active = focused?.datum ?? data[data.length - 1];
@@ -1119,7 +1119,7 @@ export function createScatterChart(
   intl = english,
 ): ChartModel {
   const ariaLabel = customLabel ?? intl.text("scatter");
-  const tones: ChartTone[] = ["accent", "success", "warning", "danger"];
+  const tones = Object.keys(TONE_VAR) as ChartTone[];
   const marks = tones
     .map((t) => {
       const subset = data.filter((d) => (d.tone ?? "accent") === t);
@@ -1153,7 +1153,7 @@ export function createScatterChart(
     definition,
     height,
     ariaLabel,
-    title: xLabel + " vs " + yLabel,
+    title: intl.text("versus", xLabel, yLabel),
     readout(focused) {
       const active = focused?.datum;
       return active

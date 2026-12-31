@@ -131,12 +131,13 @@ export function useRetryableBatch<K extends Id = string>() {
   useEffect(() => batch.dispose, [batch]);
   const failed = jobs.filter((job) => job.phase === "failed").map((job) => job.id);
   const pending = jobs.some((job) => job.phase === "queued" || job.phase === "running");
+  const retry = useCallback(() => batch.retry(jobs), [batch, jobs]);
   return {
     jobs,
     failed,
     pending,
     run: batch.run,
-    retry: () => batch.retry(jobs),
+    retry,
     cancel: batch.cancel,
     reset: batch.reset,
   };

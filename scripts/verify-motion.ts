@@ -60,9 +60,17 @@ export async function verifyMotion(page: Page, base: string) {
     });
     await probe.goto(base + "/fixtures/interaction");
     const fixture = probe.locator("astro-island:not([ssr]) .interaction-fixture");
+    // Astro removes [ssr] immediately after scheduling React's startTransition(hydrateRoot);
+    // wait for useSensoryFeedback's mount effect to enable the switches so click #1 hits hydrated React.
+    await fixture
+      .locator(
+        '[role="switch"][aria-label="Vibration"]:not([aria-disabled="true"]):not([disabled]):not([data-disabled])',
+      )
+      .waitFor();
     const preview = fixture.getByRole("button", { name: "Preview", exact: true });
     const attempts = () => probe.locator("html").getAttribute("data-attempts");
     await preview.click();
+    await fixture.getByText("Previews · 1").waitFor();
     assert.equal(await attempts(), null);
     for (const name of ["Vibration", "Sound"]) {
       const toggle = fixture.getByRole("switch", { name });

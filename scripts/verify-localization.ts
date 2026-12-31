@@ -13,6 +13,45 @@ export async function verifyLocalization(page: Page, base: string) {
     first.locator(`[lang="${tag}"][dir="${dir}"] article`).waitFor();
   await language("zh-TW", "ltr");
   await other.locator('[lang="ar-EG"][dir="rtl"] article').waitFor();
+  const checkSliderEdge = async (widget: typeof first, dir: "ltr" | "rtl") => {
+    const geom = await widget.evaluate((el) => {
+      const root = el.shadowRoot!;
+      const track = root.querySelector<HTMLElement>(".ut-slider-track")!.getBoundingClientRect();
+      const indicator = root.querySelector<HTMLElement>(".ut-slider-indicator")!.getBoundingClientRect();
+      const thumb = root.querySelector<HTMLElement>(".ut-slider-thumb")!.getBoundingClientRect();
+      const thumbCenter = thumb.left + thumb.width / 2;
+      return {
+        trackLeft: track.left,
+        trackRight: track.right,
+        indLeft: indicator.left,
+        indRight: indicator.right,
+        indWidth: indicator.width,
+        thumbCenter,
+      };
+    });
+    assert.ok(geom.indWidth > 10, `Expected visible slider fill width (${dir}): ${JSON.stringify(geom)}`);
+    if (dir === "ltr") {
+      assert.ok(
+        Math.abs(geom.indLeft - geom.trackLeft) <= 2,
+        `LTR slider fill must anchor to track left: ${JSON.stringify(geom)}`,
+      );
+      assert.ok(
+        Math.abs(geom.indRight - geom.thumbCenter) <= 3,
+        `LTR slider fill must meet thumb center: ${JSON.stringify(geom)}`,
+      );
+    } else {
+      assert.ok(
+        Math.abs(geom.indRight - geom.trackRight) <= 2,
+        `RTL slider fill must anchor to track right: ${JSON.stringify(geom)}`,
+      );
+      assert.ok(
+        Math.abs(geom.indLeft - geom.thumbCenter) <= 3,
+        `RTL slider fill must meet thumb center: ${JSON.stringify(geom)}`,
+      );
+    }
+  };
+  await checkSliderEdge(first, "ltr");
+  await checkSliderEdge(other, "rtl");
   const switchTo = async (index: number, label: string) => {
     await pair.locator(".localization-options").first().locator(".ut-select-trigger").nth(index).click();
     await page.getByRole("option", { name: label, exact: true }).click();
