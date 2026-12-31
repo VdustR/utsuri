@@ -15,12 +15,13 @@ function page(
     .replace(/([a-z])([A-Z])/g, "$1-$2")
     .replace("OTPField", "OTP-Field")
     .toLowerCase();
+  const displayName = name.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^OTPField$/, "OTP Field");
   const source = example.startsWith("export ")
     ? example
     : `export function Example() {\n  return (\n    ${example.replaceAll("\n", "\n    ")}\n  );\n}`;
   return {
     slug,
-    name,
+    name: displayName,
     category,
     optics,
     summary,

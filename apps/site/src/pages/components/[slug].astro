@@ -6,19 +6,20 @@ import { CodeBlock } from "../../components/CodeBlock";
 import Layout from "../../layouts/Layout.astro";
 import { renderIconSvg } from "utsuri";
 import CatalogTrail from "../../components/CatalogTrail.astro";
-import { COMPONENT_DOCS, type ComponentDoc } from "../../data/components";
+import { getOrderedComponents, type ComponentDoc } from "../../data/components";
 import { ComponentLiveDemo as UploadQueueDemo } from "../../components/UploadQueueShowcase";
 import { ComponentLiveDemo as CalendarDemo } from "../../components/CalendarShowcase";
 import { ComponentLiveDemo as TreeViewDemo } from "../../components/TreeViewShowcase";
 import { ComponentLiveDemo } from "../../components/ComponentShowcase";
 
 export function getStaticPaths() {
-  return COMPONENT_DOCS.map((doc, index) => ({
+  const ordered = getOrderedComponents();
+  return ordered.map((doc, index) => ({
     params: { slug: doc.slug },
     props: {
       doc,
-      prev: index > 0 ? COMPONENT_DOCS[index - 1] : null,
-      next: index < COMPONENT_DOCS.length - 1 ? COMPONENT_DOCS[index + 1] : null,
+      prev: index > 0 ? ordered[index - 1] : null,
+      next: index < ordered.length - 1 ? ordered[index + 1] : null,
     },
   }));
 }

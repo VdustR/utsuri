@@ -108,6 +108,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
   }
 
   const { prefs, source, theme, polarity } = state;
+  const lowContrast = theme.contrast.textOnCanvas < 3 || theme.contrast.textOnSurface < 3;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: compact ? 14 : 18 }}>
@@ -134,7 +135,11 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span className="ut-color-picker-label">
           <span>Theme Pair Preset</span>
-          {!compact && <span className="ut-mono">localStorage: utsuri-preferences</span>}
+          {!compact && (
+            <span className="ut-muted" style={{ fontSize: "var(--ut-type-caption)" }}>
+              Saved in this browser
+            </span>
+          )}
         </span>
         <Combobox
           hideLabel
@@ -267,6 +272,7 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
         </Button>
         <Button
           className={compact ? undefined : "inspection-reset"}
+          data-low-contrast={!compact && lowContrast ? "true" : undefined}
           variant="ghost"
           onClick={() => {
             importing.clear();
@@ -347,7 +353,7 @@ export function HeaderThemeControls() {
         triggerClassName="ut-icon-btn"
         triggerAriaLabel={`Open theme studio (${state.source.name})`}
         title="Appearance & .itermcolors Studio"
-        description="Settings persist automatically to localStorage (utsuri-preferences). Pick a curated pair, mix Dark/Light presets, tweak any color slot, or import/export .itermcolors."
+        description="Settings are saved automatically in this browser. Pick a curated pair, mix Dark/Light presets, tweak any color slot, or import/export .itermcolors."
       >
         <ThemeEditorBody compact />
       </Drawer>

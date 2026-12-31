@@ -74,12 +74,6 @@ export function MarketingTemplate() {
         <div
           style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "flex-start", minWidth: 0 }}
         >
-          <div className="site-row" style={{ gap: 8 }}>
-            <span className="ut-badge" data-tone="accent">
-              Template · Marketing Landing
-            </span>
-            <span className="ut-tag">Live Theme Synced</span>
-          </div>
           <h1
             className="ut-display"
             style={{ fontSize: "clamp(2rem, 4.4vw, 3.2rem)", lineHeight: 1.12, maxWidth: "18ch", margin: 0 }}
@@ -409,9 +403,6 @@ export function MarketingTemplate() {
 
         <Card>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <span className="ut-badge" data-tone="accent" style={{ alignSelf: "flex-start" }}>
-              Release Dispatch
-            </span>
             <h3 className="ut-display" style={{ fontSize: "1.15rem", margin: 0 }}>
               Monthly craft notes, zero spam.
             </h3>

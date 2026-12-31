@@ -158,10 +158,7 @@ export function StoreTemplate() {
         }}
       >
         <div>
-          <span className="ut-badge" data-tone="accent">
-            Template · E-Commerce Storefront
-          </span>
-          <h1 className="ut-display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.3rem)", margin: "6px 0 4px" }}>
+          <h1 className="ut-display" style={{ fontSize: "clamp(1.7rem, 3vw, 2.3rem)", margin: "0 0 4px" }}>
             Utsuri Objects
           </h1>
           <p className="ut-muted" style={{ margin: 0, fontSize: "var(--ut-type-body)" }}>
