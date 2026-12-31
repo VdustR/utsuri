@@ -103,6 +103,91 @@ export async function verifyEmbedded(page, base) {
       { timeout: 3000 },
     );
     assert.deepEqual(await host(), before);
+    const cascade = await page.evaluate((reduced) => {
+      const parseDurations = (value) => value.split(",").map((part) => parseFloat(part));
+      const hostButton = document.querySelector("#host");
+      const hostHidden = document.querySelector("#host-hidden");
+      const plainItem = document.querySelector("#plain .ut-segmented-item");
+      const plainRoot = document.querySelector("#plain");
+      const shadowRoot = document.querySelector("#widget").shadowRoot;
+
+      const hiddenUt = document.createElement("button");
+      hiddenUt.className = "ut-btn";
+      hiddenUt.hidden = true;
+      const plainDialog = document.createElement("dialog");
+      plainDialog.className = "ut-native-dialog";
+      const shadowDialog = document.createElement("dialog");
+      shadowDialog.className = "ut-native-dialog";
+      const shadowPopover = document.createElement("div");
+      shadowPopover.setAttribute("popover", "manual");
+
+      plainRoot.append(hiddenUt, plainDialog);
+      shadowRoot.append(shadowDialog, shadowPopover);
+      try {
+        const plainDialogStyle = getComputedStyle(plainDialog);
+        const shadowDialogStyle = getComputedStyle(shadowDialog);
+        const shadowPopoverStyle = getComputedStyle(shadowPopover);
+        return {
+          reduced,
+          hostTransition: getComputedStyle(hostButton).transitionDuration,
+          hostHiddenDisplay: getComputedStyle(hostHidden).display,
+          utHiddenDisplay: getComputedStyle(hiddenUt).display,
+          plainItemDurations: parseDurations(getComputedStyle(plainItem).transitionDuration),
+          plainDialogRadius: plainDialogStyle.borderTopLeftRadius,
+          plainDialogPadding: plainDialogStyle.paddingTop,
+          plainDialogDurations: parseDurations(plainDialogStyle.transitionDuration),
+          shadowDialogRadius: shadowDialogStyle.borderTopLeftRadius,
+          shadowDialogPadding: shadowDialogStyle.paddingTop,
+          shadowDialogDurations: parseDurations(shadowDialogStyle.transitionDuration),
+          shadowPopoverReset: [
+            shadowPopoverStyle.borderTopWidth,
+            shadowPopoverStyle.marginTop,
+            shadowPopoverStyle.paddingTop,
+            shadowPopoverStyle.backgroundColor,
+          ],
+        };
+      } finally {
+        hiddenUt.remove();
+        plainDialog.remove();
+        shadowDialog.remove();
+        shadowPopover.remove();
+      }
+    }, reducedMotion === "reduce");
+    assert.equal(cascade.hostTransition, "0.32s", "utsuri/no-reset.css must not override host transitions");
+    assert.equal(cascade.hostHiddenDisplay, "flex", "utsuri/no-reset.css must not override host [hidden]");
+    assert.equal(cascade.utHiddenDisplay, "none", "utsuri/no-reset.css must still hide .ut-*[hidden]");
+    assert.equal(cascade.plainDialogRadius, "14px");
+    assert.equal(cascade.plainDialogPadding, "0px");
+    assert.equal(cascade.shadowDialogRadius, "14px");
+    assert.equal(cascade.shadowDialogPadding, "0px");
+    assert.deepEqual(cascade.shadowPopoverReset, ["0px", "0px", "0px", "rgba(0, 0, 0, 0)"]);
+    if (reducedMotion === "reduce") {
+      assert.ok(
+        cascade.plainItemDurations.every((d) => d === 0),
+        `no-reset.css Utsuri item should snap under reduced motion: ${cascade.plainItemDurations}`,
+      );
+      assert.ok(
+        cascade.plainDialogDurations.every((d) => d === 0),
+        `no-reset.css native dialog should snap under reduced motion: ${cascade.plainDialogDurations}`,
+      );
+      assert.ok(
+        cascade.shadowDialogDurations.every((d) => d === 0),
+        `shadow.ts native dialog should snap under reduced motion: ${cascade.shadowDialogDurations}`,
+      );
+    } else {
+      assert.ok(
+        cascade.plainItemDurations.some((d) => d > 0),
+        `no-reset.css Utsuri item should keep transitions when motion is allowed: ${cascade.plainItemDurations}`,
+      );
+      assert.ok(
+        cascade.plainDialogDurations.some((d) => d > 0),
+        `no-reset.css native dialog should keep transitions when motion is allowed: ${cascade.plainDialogDurations}`,
+      );
+      assert.ok(
+        cascade.shadowDialogDurations.some((d) => d > 0),
+        `shadow.ts native dialog should keep transitions when motion is allowed: ${cascade.shadowDialogDurations}`,
+      );
+    }
   }
   for (const root of [widget, plain]) {
     const pane = root.getByRole("region", { name: "Activity" });

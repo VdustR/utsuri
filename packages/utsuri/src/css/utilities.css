@@ -49,7 +49,7 @@
 }
 
 @layer utsuri.utilities {
-  [hidden] {
+  :where([class^="ut-"], [class*=" ut-"])[hidden] {
     display: none !important;
   }
 
@@ -173,6 +173,7 @@
     /* Base UI waits for popup animations to finish. Scroll timelines may never finish. */
     .ut-menu-content:not([data-ending-style]),
     .ut-dialog-content:not([data-ending-style], :has(> .ut-scroll-body)),
+    dialog.ut-native-dialog[open]:not(:has(> .ut-scroll-body)),
     .ut-popover-content:has(> .ut-popover-title):not([data-ending-style], :has(> .ut-scroll-body)),
     .ut-textarea,
     .ut-composer-input,
@@ -829,7 +830,26 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    :where(
+      [class^="ut-"],
+      [class*=" ut-"],
+      .ut-table tbody tr,
+      .ut-select-trigger > :last-child,
+      .ut-breadcrumb :is(a, button)
+    ),
+    :where([class^="ut-"], [class*=" ut-"])::before,
+    :where([class^="ut-"], [class*=" ut-"])::after,
+    dialog.ut-native-dialog::backdrop {
+      transition-duration: 0s !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    .ut-nav-details::details-content {
+      transition-duration: 0s !important;
+      animation-duration: 0.01ms !important;
+    }
+
+    .ut-oklch-slider::-webkit-slider-thumb {
       transition-duration: 0s !important;
       animation-duration: 0.01ms !important;
     }
