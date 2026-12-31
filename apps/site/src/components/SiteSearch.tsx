@@ -95,6 +95,7 @@ export function SiteSearch() {
       <button
         type="button"
         className="site-search-trigger"
+        data-ut-optics="interactive"
         aria-label={`Search components, tokens... (${modKey})`}
         onClick={() => setOpen(true)}
       >

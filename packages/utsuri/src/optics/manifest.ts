@@ -257,15 +257,11 @@ export const OPTICS_EXEMPT_CLASSES = [
 
 export const AMBIENT_SELECTOR = OPTICS_AMBIENT_CLASSES.map((c) => `.${c}`).join(", ");
 
-export const INTERACTIVE_SELECTOR = [
-  ...OPTICS_INTERACTIVE_CLASSES.map((c) => {
-    if (c === "ut-btn") return ".ut-btn:not([data-variant='ghost']):not(.ut-btn-group .ut-btn)";
-    if (c === "ut-icon-btn")
-      return ".ut-icon-btn:not([data-variant='ghost']):not(.ut-btn-group .ut-icon-btn)";
-    return `.${c}`;
-  }),
-  ".site-search-trigger",
-].join(", ");
+export const INTERACTIVE_SELECTOR = OPTICS_INTERACTIVE_CLASSES.map((c) => {
+  if (c === "ut-btn") return ".ut-btn:not([data-variant='ghost']):not(.ut-btn-group .ut-btn)";
+  if (c === "ut-icon-btn") return ".ut-icon-btn:not([data-variant='ghost']):not(.ut-btn-group .ut-icon-btn)";
+  return `.${c}`;
+}).join(", ");
 
 export const MORPH_SELECTOR = OPTICS_MORPH_CLASSES.map((c) => `.${c}`).join(", ");
 export const PLANAR_CONTAINER_SELECTOR = OPTICS_PLANAR_CONTAINERS.map((c) => `.${c}`).join(", ");
