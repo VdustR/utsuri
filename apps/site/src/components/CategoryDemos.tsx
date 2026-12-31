@@ -186,7 +186,9 @@ export function DisplayOverlaysDemo() {
           title="Anchored Popover"
           description="Smooth enter/exit with collision handling."
         />
-        <Tooltip content="Keyboard & hover accessible tooltip">Hover or Focus Tooltip</Tooltip>
+        <Tooltip content="Keyboard & hover accessible tooltip">
+          <Button>Hover or Focus Tooltip</Button>
+        </Tooltip>
       </div>
       <Accordion
         defaultValue={["one"]}

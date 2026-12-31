@@ -16,6 +16,13 @@ const mention: IncomingNotification = {
 
 test("only unsolicited inbound notifications from a different client are eligible", () => {
   expect(acceptsNotification(mention, "here")).toBe(true);
+  expect(acceptsNotification({ ...mention, tone: "info" }, "here")).toBe(true);
+  expect(acceptsNotification({ ...mention, tone: "success" }, "here")).toBe(true);
+  expect(acceptsNotification({ ...mention, tone: "warning" }, "here")).toBe(true);
+  expect(acceptsNotification({ ...mention, tone: "danger" }, "here")).toBe(true);
+  expect(
+    acceptsNotification({ ...mention, action: { label: "Open thread", onClick: () => {} } }, "here"),
+  ).toBe(true);
   expect(acceptsNotification(mention, " ")).toBe(false);
   for (const invalid of [
     null,
@@ -31,6 +38,12 @@ test("only unsolicited inbound notifications from a different client are eligibl
     { ...mention, id: " " },
     { ...mention, title: "" },
     { ...mention, description: {} },
+    { ...mention, tone: "purple" },
+    { ...mention, tone: 123 },
+    { ...mention, action: null },
+    { ...mention, action: "Open" },
+    { ...mention, action: { label: " ", onClick: () => {} } },
+    { ...mention, action: { label: "Open", onClick: "nope" } },
   ])
     expect(acceptsNotification(invalid, "here")).toBe(false);
 });
