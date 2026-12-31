@@ -9,6 +9,7 @@ import { verifyColors } from "./verify-colors.mjs";
 import { verifyCharts } from "./verify-charts.mjs";
 import { verifyWrap } from "./verify-wrap.mjs";
 import { verifyType } from "./verify-type.mjs";
+import { verifyInitialSegmentedPaint, verifyOpticsSegmented } from "./verify-optics.mjs";
 import { verifyOpenEdges, verifyPinnedEdges, verifyScroll } from "./verify-scroll.mjs";
 import assert from "node:assert/strict";
 import { preview } from "vite";
@@ -217,6 +218,7 @@ try {
     await popover.waitFor({ state: "hidden" });
 
     // 3. SegmentedControl + Tabs keyboard nav
+    await verifyInitialSegmentedPaint(page);
     await root.locator('.ut-segmented-item:has-text("Editorial")').click();
     await page.keyboard.press("ArrowRight");
     const stageChecked = await root
@@ -292,6 +294,7 @@ try {
   console.log("PASS [defensive-css] Zero horizontal overflow under 320px worst-case stress");
 
   await verifyColors(page);
+  await verifyOpticsSegmented(page);
   await verifyFocus(page);
 
   // Verify 0-FPS idle sleep & automatic CSS fallback when optics is disabled

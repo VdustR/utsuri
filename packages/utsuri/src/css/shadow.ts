@@ -29,6 +29,16 @@ const SHADOW_HOST_BASELINE = `
   h1, h2, h3, h4, p, ul, ol {
     margin: 0;
   }
+  [popover] {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+  }
+  [hidden] {
+    display: none !important;
+  }
   :focus-visible {
     outline: 2px solid var(--ut-focus);
     outline-offset: 2px;
@@ -39,11 +49,17 @@ const SHADOW_HOST_BASELINE = `
       box-shadow: none;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }
 `;
 
 const COMBINED_SHADOW_CSS = [
-  "@layer utsuri.reset, utsuri.tokens, utsuri.components, utsuri.utilities;",
+  "@layer utsuri.reset, utsuri.tokens, utsuri.base, utsuri.components, utsuri.utilities;",
   SHADOW_HOST_BASELINE,
   tokensCss,
   componentsCss,

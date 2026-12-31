@@ -269,7 +269,8 @@ export function enableFlip(root: ParentNode = document): () => void {
   const cleanups = new Map<HTMLElement, () => void>();
 
   const wire = (node: ParentNode | Element) => {
-    const isUnhydrated = (el: HTMLElement) => Boolean(el.closest("astro-island[ssr]"));
+    const isUnhydrated = (el: HTMLElement) =>
+      Boolean(el.closest("astro-island[ssr], [data-ut-defer-optics]"));
 
     const matchAll = (selector: string): HTMLElement[] => {
       const list: HTMLElement[] = [];
@@ -317,7 +318,11 @@ export function enableFlip(root: ParentNode = document): () => void {
         })
       : null;
 
-  mo?.observe(observeTarget, { childList: true, subtree: true, attributeFilter: ["ssr"] });
+  mo?.observe(observeTarget, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ["ssr", "data-ut-defer-optics"],
+  });
 
   return () => {
     mo?.disconnect();

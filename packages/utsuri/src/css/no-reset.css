@@ -1,4 +1,5 @@
 /* Host-safe entry: no global reset or html/body rules (for Tailwind, Starlight, or embedded hosts) */
+@layer utsuri.reset, utsuri.tokens, utsuri.base, utsuri.components, utsuri.utilities;
 @import "./tokens.css";
 @import "./components.css";
 @import "./utilities.css";

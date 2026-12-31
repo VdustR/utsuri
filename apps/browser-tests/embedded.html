@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <link rel="icon" href="data:,">
     <title>Independent host</title>
-    <style>button { background: fuchsia !important; border: 9px solid lime !important; } #widget { display: block; width: 360px; }</style>
+    <style>button { background: fuchsia !important; border: 9px solid lime !important; } #host { transition: opacity 320ms linear; } #host-hidden[hidden] { display: flex; } #widget { display: block; width: 360px; }</style>
   </head>
   <body>
     <button id="host">Host</button>
+    <div id="host-hidden" hidden>Host hidden</div>
     <div id="widget" lang="ar-EG"></div>
     <div id="server"></div>
     <button id="dispose">Unmount</button>

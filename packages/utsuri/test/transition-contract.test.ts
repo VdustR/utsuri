@@ -9,8 +9,13 @@ import {
 } from "../src/optics/manifest.ts";
 
 const ROOT = path.resolve(import.meta.dir, "../../..");
+const INDEX_CSS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/index.css"), "utf8");
+const NO_RESET_CSS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/no-reset.css"), "utf8");
+const RESET_CSS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/reset.css"), "utf8");
+const BASE_CSS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/base.css"), "utf8");
 const COMPONENTS_CSS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/components.css"), "utf8");
 const UTILITIES_CSS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/utilities.css"), "utf8");
+const SHADOW_TS = readFileSync(path.join(ROOT, "packages/utsuri/src/css/shadow.ts"), "utf8");
 const OPTICS_ENGINE_TS = readFileSync(path.join(ROOT, "packages/utsuri/src/optics/engine.ts"), "utf8");
 
 function extractBlocks(css: string, selector: string): string[] {
@@ -180,5 +185,44 @@ describe("utsuri/styles.css transition & surface consistency contract", () => {
       }
     }
     expect([...missing]).toEqual([]);
+  });
+
+  test("no-reset.css utilities never declare unscoped universal or [hidden] !important overrides", () => {
+    // Unscoped universal selectors or bare [hidden] with !important inside a cascade layer
+    // override unlayered host-page rules across the entire document.
+    expect(UTILITIES_CSS).not.toMatch(/(?:^|[{\s,])\*(?:::(?:before|after))?\s*[,{][^}]*!important/m);
+    expect(UTILITIES_CSS).not.toMatch(/(?:^|[{\s,])\[hidden\]\s*\{[^}]*!important/m);
+    expect(UTILITIES_CSS).toContain(':where([class^="ut-"], [class*=" ut-"])[hidden]');
+  });
+
+  test("all stylesheet entries declare explicit cascade layer order and stay aligned", () => {
+    const layerHeader =
+      "@layer utsuri.reset, utsuri.tokens, utsuri.base, utsuri.components, utsuri.utilities;";
+    for (const [name, source] of [
+      ["index.css", INDEX_CSS],
+      ["no-reset.css", NO_RESET_CSS],
+      ["shadow.ts", SHADOW_TS],
+    ] as const) {
+      expect(source, name).toContain(layerHeader);
+    }
+    expect(INDEX_CSS.indexOf(layerHeader)).toBeLessThan(INDEX_CSS.indexOf("@import"));
+    expect(NO_RESET_CSS.indexOf(layerHeader)).toBeLessThan(NO_RESET_CSS.indexOf("@import"));
+
+    // Global baseline resets live in reset.css and SHADOW_HOST_BASELINE, never leaking via no-reset.css
+    for (const [name, source] of [
+      ["reset.css", RESET_CSS],
+      ["shadow.ts", SHADOW_TS],
+    ] as const) {
+      expect(source, name).toContain("[popover]");
+      expect(source, name).toContain("[hidden]");
+      expect(source, name).toContain("@media (prefers-reduced-motion: reduce)");
+      expect(source, name).toContain("*, *::before, *::after");
+    }
+
+    // Component-owned rules live in components.css without base.css duplication or drift
+    expect(BASE_CSS).not.toContain(".ut-fieldset");
+    expect(BASE_CSS).not.toContain("ut-native-dialog");
+    expect(COMPONENTS_CSS).toContain(".ut-fieldset");
+    expect(COMPONENTS_CSS).toContain("dialog.ut-native-dialog");
   });
 });
