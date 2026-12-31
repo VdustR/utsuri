@@ -403,40 +403,33 @@ body {
   word-break: normal;
 }
 
-.site-tpl-switcher-frame {
-  --ut-scroll-color: var(--ut-canvas);
+.site-tpl-switcher {
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--ut-border);
 }
 
-.site-tpl-switcher {
-  justify-content: space-between;
-  padding-bottom: 12px;
-}
-
 .site-tpl-links {
-  gap: 6px;
+  gap: 4px 6px;
 }
 
+.site-tpl-back,
 .site-tpl-link {
   min-block-size: var(--ut-touch-target, 32px);
   padding: 4px 10px;
   font-size: var(--ut-type-label);
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 @media (max-width: 860px) {
-  .site-row.site-tpl-switcher {
-    flex-wrap: nowrap;
-    gap: 8px;
+  .site-tpl-switcher {
     padding-bottom: 8px;
   }
 
-  .site-row.site-tpl-switcher > a,
-  .site-row.site-tpl-links {
-    flex-wrap: nowrap;
-    flex-shrink: 0;
-    white-space: nowrap;
+  .site-tpl-back,
+  .site-tpl-link {
+    padding: 4px 9px;
   }
 }
 
@@ -569,14 +562,14 @@ body {
 }
 
 @media (max-width: 860px) {
-  .site-shell[data-full-width] .site-main {
-    padding: 16px 0 48px;
-    gap: 16px;
+  .site-shell[data-full-width]:has(.tpl-ai-shell, .tpl-team-shell) .site-main {
+    padding: 14px 0 36px;
+    gap: 12px;
   }
 
   .tpl-ai-shell,
   .tpl-team-shell {
-    --chat-height: clamp(30rem, 100dvh - 165px, 600px);
+    --chat-height: clamp(30rem, 100dvh - 260px, 555px);
   }
 
   .tpl-chat-grid {
