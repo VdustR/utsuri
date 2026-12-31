@@ -73,16 +73,41 @@ export function useScrollContinuity<T extends HTMLElement = HTMLDivElement>(
       remember();
       cache.set(positionKey, position);
       el.addEventListener("scroll", remember, { passive: true });
+      const observed = new Set<Element>();
       const resize =
         followEnd && typeof ResizeObserver !== "undefined"
           ? new ResizeObserver(() => {
               if (position.pinned && el.clientHeight) jump();
             })
           : null;
+      const syncChildren = () => {
+        if (!resize) return;
+        const currentChildren = new Set<Element>(Array.from(el.children));
+        for (const child of observed) {
+          if (!currentChildren.has(child)) {
+            resize.unobserve(child);
+            observed.delete(child);
+          }
+        }
+        for (const child of currentChildren) {
+          if (!observed.has(child)) {
+            resize.observe(child);
+            observed.add(child);
+          }
+        }
+      };
       if (resize) {
         resize.observe(el);
-        for (const child of el.children) resize.observe(child);
+        syncChildren();
       }
+      const mutations =
+        resize && typeof MutationObserver !== "undefined"
+          ? new MutationObserver(() => {
+              syncChildren();
+              if (position.pinned && el.clientHeight) jump();
+            })
+          : null;
+      mutations?.observe(el, { childList: true });
       let pending = 0;
       current.current = () => {
         cancelAnimationFrame(pending);
@@ -94,7 +119,9 @@ export function useScrollContinuity<T extends HTMLElement = HTMLDivElement>(
       return () => {
         cancelAnimationFrame(pending);
         current.current = null;
+        mutations?.disconnect();
         resize?.disconnect();
+        observed.clear();
         el.removeEventListener("scroll", remember);
       };
     },

@@ -103,7 +103,6 @@ export function createLiveSeries<T>(options: UseLiveSeriesOptions<T>) {
     subscribe(listener: (value: LiveSeriesState<T>) => void) {
       listeners.add(listener);
       if (listeners.size === 1) schedule();
-      listener(state);
       return () => {
         listeners.delete(listener);
         if (!listeners.size) schedule();

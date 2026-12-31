@@ -1,4 +1,6 @@
 import { useI18n } from "./localization.js";
+import { useMergedRefs } from "./merge-refs.js";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 import { useControlState, type ValueProps, type CheckedProps } from "./control-state.js";
 import { commitEnter, guardSuggestionKey, shouldSkipShortcut, isComposingKey } from "./input-intelligence.js";
 export {
@@ -205,6 +207,7 @@ const SECRET_AUTOCOMPLETE_RE = /\b(current-password|new-password|one-time-code|c
 
 export interface InputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, keyof AgentAttributes>, AgentAttributes {
+  ref?: React.Ref<HTMLInputElement>;
   onCommit?: (value: string) => void;
 }
 
@@ -221,12 +224,13 @@ export function Input({
   ...props
 }: InputProps) {
   const isDisabled = useDisabled(disabled);
-  const latchedSecretRef = useRef(false);
-  if (type === "password" || (autoComplete && SECRET_AUTOCOMPLETE_RE.test(autoComplete))) {
-    latchedSecretRef.current = true;
+  const isSecret = type === "password" || (!!autoComplete && SECRET_AUTOCOMPLETE_RE.test(autoComplete));
+  const [latchedSecret, setLatchedSecret] = React.useState(isSecret);
+  if (isSecret && !latchedSecret) {
+    setLatchedSecret(true);
   }
   const secretAttr =
-    agentSecret !== undefined ? toAgentFlag(agentSecret) : latchedSecretRef.current ? "" : undefined;
+    agentSecret !== undefined ? toAgentFlag(agentSecret) : isSecret || latchedSecret ? "" : undefined;
   return (
     <BaseInput
       className={className ? `ut-input ${className}` : "ut-input"}
@@ -259,14 +263,16 @@ export function useOptics<T extends HTMLElement>(mode: OpticsMode) {
 }
 
 export interface ButtonGroupProps extends React.HTMLAttributes<HTMLDivElement> {
+  ref?: React.Ref<HTMLDivElement>;
   children?: React.ReactNode;
 }
 
-export function ButtonGroup({ className, children, ...props }: ButtonGroupProps) {
-  const ref = useOptics<HTMLDivElement>("interactive");
+export function ButtonGroup({ ref, className, children, ...props }: ButtonGroupProps) {
+  const opticsRef = useOptics<HTMLDivElement>("interactive");
+  const mergedRef = useMergedRefs(opticsRef, ref);
   return (
     <div
-      ref={ref}
+      ref={mergedRef}
       role={props.role ?? "group"}
       className={className ? `ut-btn-group ${className}` : "ut-btn-group"}
       {...props}
@@ -277,13 +283,15 @@ export function ButtonGroup({ className, children, ...props }: ButtonGroupProps)
 }
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
+  ref?: React.Ref<HTMLDivElement>;
   children?: React.ReactNode;
 }
 
-export function Card({ className, children, ...props }: CardProps) {
-  const ref = useOptics<HTMLDivElement>("ambient");
+export function Card({ ref, className, children, ...props }: CardProps) {
+  const opticsRef = useOptics<HTMLDivElement>("ambient");
+  const mergedRef = useMergedRefs(opticsRef, ref);
   return (
-    <div ref={ref} className={className ? `ut-card ${className}` : "ut-card"} {...props}>
+    <div ref={mergedRef} className={className ? `ut-card ${className}` : "ut-card"} {...props}>
       {children}
     </div>
   );
@@ -291,6 +299,7 @@ export function Card({ className, children, ...props }: CardProps) {
 
 export interface ButtonProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, keyof AgentAttributes>, AgentAttributes {
+  ref?: React.Ref<HTMLButtonElement>;
   variant?: "default" | "primary" | "ghost" | "warning" | "danger";
   /**
    * Keeps the button Tab-focusable (`aria-disabled="true"`) while blocking activation,
@@ -301,6 +310,7 @@ export interface ButtonProps
 }
 
 export function Button({
+  ref,
   variant = "default",
   type = "button",
   disabled,
@@ -316,7 +326,8 @@ export function Button({
   "data-agent-secret": agentSecret,
   ...props
 }: ButtonProps) {
-  const ref = useOptics<HTMLButtonElement>("interactive");
+  const opticsRef = useOptics<HTMLButtonElement>("interactive");
+  const mergedRef = useMergedRefs(variant === "ghost" ? undefined : opticsRef, ref);
   const softDisabled = ariaDisabled === true || ariaDisabled === "true";
   const isDisabled = useDisabled(disabled) || softDisabled;
   const agentAttrs = resolveAgentAttributes({
@@ -326,7 +337,7 @@ export function Button({
   });
   return (
     <BaseButton
-      ref={variant === "ghost" ? undefined : ref}
+      ref={mergedRef}
       type={type}
       disabled={pending || isDisabled}
       focusableWhenDisabled={focusableWhenDisabled || (softDisabled && !disabled) || (pending && !isDisabled)}
@@ -564,7 +575,7 @@ function ResponsiveSurface({
   const [expanded, setExpanded] = React.useState(false);
   const sheet = mode === "sheet";
   const snaps = sheet && long;
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!viewport) return;
     const visual = viewport.ownerDocument.defaultView?.visualViewport;
     function measure() {
@@ -594,7 +605,7 @@ function ResponsiveSurface({
     };
   }, [viewport, contained, presentation]);
 
-  React.useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = panel.current;
     if (!viewport || !el || !sheet) return;
     const body = el.querySelector<HTMLElement>("[data-dialog-body]");
@@ -2322,6 +2333,7 @@ export function Divider({
 }
 
 export interface SizeMorphProps extends React.HTMLAttributes<HTMLSpanElement> {
+  ref?: React.Ref<HTMLSpanElement>;
   axis?: AutoSizeAxis;
   children?: React.ReactNode;
 }
@@ -2331,9 +2343,10 @@ export interface SizeMorphProps extends React.HTMLAttributes<HTMLSpanElement> {
  * Use for isolated floating pills, status indicators, popovers, or drawers — never inside
  * crowded toolbars where adjacent buttons would shift.
  */
-export function SizeMorph({ axis = "width", className, children, ...props }: SizeMorphProps) {
+export function SizeMorph({ ref, axis = "width", className, children, ...props }: SizeMorphProps) {
   const outerRef = useRef<HTMLSpanElement | null>(null);
   const innerRef = useRef<HTMLSpanElement | null>(null);
+  const mergedRef = useMergedRefs(outerRef, ref);
 
   useEffect(() => {
     const outer = outerRef.current;
@@ -2343,7 +2356,7 @@ export function SizeMorph({ axis = "width", className, children, ...props }: Siz
   }, [axis]);
 
   return (
-    <span ref={outerRef} className={className ? `ut-size-morph ${className}` : "ut-size-morph"} {...props}>
+    <span ref={mergedRef} className={className ? `ut-size-morph ${className}` : "ut-size-morph"} {...props}>
       <span ref={innerRef} className="ut-size-morph-inner">
         {children}
       </span>
@@ -2376,6 +2389,7 @@ export function useSidebar(): SidebarContextValue {
 }
 
 export interface SidebarShellProps extends React.HTMLAttributes<HTMLDivElement> {
+  ref?: React.Ref<HTMLDivElement>;
   /** Single source of sidebar content: rendered inline on desktop, inside a Left Modal Drawer below breakpoint. */
   sidebar: React.ReactNode;
   /** Accessible title used for the mobile modal Drawer and sidebar landmark. */
@@ -2400,6 +2414,7 @@ export interface SidebarShellProps extends React.HTMLAttributes<HTMLDivElement> 
  * mobile drawer never collapses the desktop sidebar when resizing back up.
  */
 export function SidebarShell({
+  ref,
   sidebar,
   sidebarTitle,
   scope,
@@ -2414,6 +2429,7 @@ export function SidebarShell({
   const { root } = useI18n();
   scope ??= root ? "container" : "viewport";
   const shellRef = useRef<HTMLDivElement>(null);
+  const mergedShellRef = useMergedRefs(shellRef, ref);
   const [isCompact, setIsCompact] = React.useState(false);
   const [open, setOpen] = React.useState(defaultOpen);
   const [openMobile, setOpenMobile] = React.useState(false);
@@ -2472,7 +2488,7 @@ export function SidebarShell({
   return (
     <SidebarContext.Provider value={ctx}>
       <div
-        ref={shellRef}
+        ref={mergedShellRef}
         className={className ? `ut-sidebar-shell ${className}` : "ut-sidebar-shell"}
         data-sidebar={open ? "open" : "collapsed"}
         data-compact={isCompact ? "true" : undefined}

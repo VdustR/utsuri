@@ -9,11 +9,12 @@ import {
   NumberField,
   Pagination,
   Select,
+  Slider,
   useLocalization,
 } from "utsuri";
 
 const editions = {
-  "zh-TW": ["繁體中文", "台北", "預約人數", "場次", "上午", "下午", "檢視預約", "預約日期", "指令"],
+  "zh-TW": ["繁體中文", "台北", "預約人數", "場次", "上午", "下午", "檢視預約", "預約日期", "指令", "預算"],
   "en-US": [
     "English",
     "Taipei",
@@ -24,8 +25,9 @@ const editions = {
     "Review booking",
     "Visit date",
     "Commands",
+    "Budget",
   ],
-  "ja-JP": ["日本語", "台北", "人数", "時間帯", "午前", "午後", "予約の確認", "訪問日", "コマンド"],
+  "ja-JP": ["日本語", "台北", "人数", "時間帯", "午前", "午後", "予約の確認", "訪問日", "コマンド", "予算"],
   "de-DE": [
     "Deutsch",
     "Taipeh",
@@ -36,6 +38,7 @@ const editions = {
     "Buchung prüfen",
     "Besuchstag",
     "Befehle",
+    "Budget",
   ],
   "ar-EG": [
     "العربية",
@@ -47,6 +50,7 @@ const editions = {
     "مراجعة الحجز",
     "تاريخ الزيارة",
     "الأوامر",
+    "الميزانية",
   ],
 } as const;
 type Edition = keyof typeof editions;
@@ -56,11 +60,13 @@ const instant = "2028-02-29T00:30:00Z";
 
 function Receipt() {
   const { formatInstant, formatDate, locale, formatNumber } = useLocalization();
-  const [, city, guests, session, morning, afternoon, review, date, commands] = editions[locale as Edition];
+  const [, city, guests, session, morning, afternoon, review, date, commands, budget] =
+    editions[locale as Edition];
   const [day, setDay] = useState("2028-02-29");
   const [page, setPage] = useState(1);
   const [count, setCount] = useState(2);
   const [slot, setSlot] = useState("am");
+  const [limit, setLimit] = useState(40);
   const total = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "TWD",
@@ -91,6 +97,7 @@ function Receipt() {
         </time>
       </div>
       <NumberField label={guests} min={1} max={12} value={count} onValueChange={(n) => setCount(n ?? 1)} />
+      <Slider label={budget} min={0} max={100} value={limit} onValueChange={setLimit} />
       <Select
         label={session}
         value={slot}

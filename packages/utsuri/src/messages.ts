@@ -277,6 +277,13 @@ export const messages = {
     de: "# ausgewählt",
     ar: "عدد الصفوف المحددة #",
   },
+  clearSelection: {
+    en: "Clear",
+    zh: "清除",
+    ja: "クリア",
+    de: "Auswahl aufheben",
+    ar: "مسح",
+  },
   clearFilter: {
     en: "Clear filter",
     zh: "清除篩選",
@@ -383,5 +390,26 @@ export const messages = {
     ja: "# ノード · @ フロー",
     de: "# Knoten · @ Flüsse",
     ar: "عدد العقد # · عدد التدفقات @",
+  },
+  leftAxis: {
+    en: "# (L)",
+    zh: "#（左軸）",
+    ja: "#（左）",
+    de: "# (L)",
+    ar: "# (يسار)",
+  },
+  rightAxis: {
+    en: "# (R)",
+    zh: "#（右軸）",
+    ja: "#（右）",
+    de: "# (R)",
+    ar: "# (يمين)",
+  },
+  versus: {
+    en: "# vs @",
+    zh: "# 與 @",
+    ja: "# 対 @",
+    de: "# vs. @",
+    ar: "# مقابل @",
   },
 };

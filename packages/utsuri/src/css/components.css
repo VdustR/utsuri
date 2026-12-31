@@ -1261,7 +1261,7 @@
 
   .ut-divider[data-orientation="vertical"] {
     border-top: 0;
-    border-left: var(--ut-hairline) solid var(--ut-border);
+    border-inline-start: var(--ut-hairline) solid var(--ut-border);
     width: var(--ut-hairline);
     height: auto;
     min-height: 1.25em;
@@ -1271,11 +1271,11 @@
   }
 
   .ut-divider[data-orientation="vertical"][data-variant="dashed"] {
-    border-left-style: dashed;
+    border-inline-start-style: dashed;
   }
 
   .ut-divider[data-orientation="vertical"][data-variant="fade"] {
-    border-left: 0;
+    border-inline-start: 0;
     background: linear-gradient(
       180deg,
       transparent 0%,
@@ -1903,6 +1903,7 @@
   }
 
   .ut-flow-back {
+    margin-inline-start: -10px;
     margin-block-end: var(--ut-space-2);
     padding-inline: 10px;
 
@@ -2336,7 +2337,7 @@
   /* Toast Queue */
   .ut-toast-viewport {
     position: fixed;
-    right: 20px;
+    inset-inline-end: 20px;
     bottom: 20px;
     z-index: var(--ut-z-toast);
     display: flex;
@@ -3345,7 +3346,7 @@
 
   .ut-slider-indicator {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     top: 0;
     bottom: 0;
     width: var(--slider-percent, 0%);
@@ -3745,9 +3746,11 @@
     font-weight: 500;
     color: var(--ut-text-muted);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 2px 8px;
+    overflow-wrap: break-word;
   }
 
   .ut-color-picker-control {
@@ -4321,7 +4324,7 @@
     flex-direction: column;
     min-height: 0;
     min-inline-size: 0;
-    border-right: var(--ut-hairline) solid var(--ut-border);
+    border-inline-end: var(--ut-hairline) solid var(--ut-border);
     background: var(--ut-surface-sunken);
   }
 
@@ -4396,7 +4399,7 @@
 
   .ut-avatar-status {
     position: absolute;
-    right: -3px;
+    inset-inline-end: -3px;
     bottom: -3px;
     width: 10px;
     height: 10px;
@@ -4407,7 +4410,7 @@
   }
 
   .ut-avatar[data-size="sm"] .ut-avatar-status {
-    right: -3px;
+    inset-inline-end: -3px;
     bottom: -3px;
     width: 8px;
     height: 8px;
@@ -4502,8 +4505,8 @@
 
   /* AI Reasoning Disclosure */
   .ut-thinking {
-    border-left: 2px solid var(--ut-border-strong);
-    padding-left: 12px;
+    border-inline-start: 2px solid var(--ut-border-strong);
+    padding-inline-start: 12px;
     margin: 2px 0;
     color: var(--ut-text-muted);
     font-size: var(--ut-type-label);

@@ -1,3 +1,4 @@
+import { CoreBugs } from "./CoreBugs";
 import { Defaults } from "./Defaults";
 import "utsuri/styles.css";
 import "./fixture.css";
@@ -58,13 +59,16 @@ engine.onTelemetry((t) => {
   }
 });
 
-const standalone = new URLSearchParams(location.search).has("standalone");
+const params = new URLSearchParams(location.search);
+const standalone = params.has("standalone");
 const reactEl = document.getElementById("fixture-react");
 if (reactEl)
   createRoot(reactEl).render(
-    new URLSearchParams(location.search).has("defaults")
-      ? React.createElement(Defaults)
-      : React.createElement(ReactShowcase, { standalone }),
+    params.has("core-bugs")
+      ? React.createElement(CoreBugs)
+      : params.has("defaults")
+        ? React.createElement(Defaults)
+        : React.createElement(ReactShowcase, { standalone }),
   );
 
 const shadowHost = document.getElementById("fixture-shadow-host");

@@ -1,0 +1,5 @@
+---
+"utsuri": patch
+---
+
+Fix React 19 `ref` clobbering and dropping across `Button`, `ButtonGroup`, `Card`, `SizeMorph`, `SidebarShell`, and `PasswordInput` using a cleanup-aware `mergeRefs` helper. Fix core component, accessibility/RTL, escaping, localization, and hook lifecycle bugs: render all 8 `ChartTone` values in `ScatterChart`, migrate physical `left`/`right` CSS rules to logical properties for RTL (`Slider` indicator, `SidebarShell` pane, `Thinking` disclosure, `Avatar` status, `ToastViewport`, vertical `Divider`) plus optical `.ut-flow-back` alignment and `.ut-color-picker-label` wrapping, escape `&`/`"`/`<`/`>` and validate size/name in `renderIconSvg`, localize `DataTable` Clear selection button and chart axis/comparison strings, eliminate SSR `useLayoutEffect` warnings and render-time ref mutations in `Input`/`FlowView`, cancel pending timeouts and stop listener churn in `useFormReset`, stabilize `useRetryableBatch.retry`, observe appended children in `useScrollContinuity`, and drop the redundant synchronous subscriber callback in `createLiveSeries`.

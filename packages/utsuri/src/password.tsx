@@ -1,8 +1,10 @@
 import { useI18n } from "./localization.js";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { Icon } from "./icons/react.js";
 import { useDisabled } from "./disabled.js";
+import { useMergedRefs } from "./merge-refs.js";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 import type { InputProps } from "./index.js";
 
 export interface PasswordInputProps extends Omit<
@@ -15,6 +17,7 @@ export interface PasswordInputProps extends Omit<
 
 /** A password field with a reveal button. Submitting or resetting its form hides the value again. */
 export function PasswordInput({
+  ref,
   revealLabel,
   disabled,
   className,
@@ -24,19 +27,19 @@ export function PasswordInput({
   const { text } = useI18n();
   const inactive = useDisabled(disabled);
   const input = useRef<HTMLInputElement>(null);
+  const mergedInputRef = useMergedRefs(input, ref);
   const caret = useRef<[number | null, number | null] | null>(null);
   const [visible, setVisible] = useState(false);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const range = caret.current;
     caret.current = null;
     // Changing the type moves the caret in some browsers.
     if (range) input.current?.setSelectionRange(...range);
   }, [visible]);
 
-  useLayoutEffect(() => {
-    const field = input.current!;
-    const form = field.form;
+  useIsomorphicLayoutEffect(() => {
+    const form = input.current?.form;
     if (!form) return;
     const hide = () => setVisible(false);
     form.addEventListener("submit", hide);
@@ -54,7 +57,7 @@ export function PasswordInput({
         autoCapitalize="none"
         autoCorrect="off"
         {...props}
-        ref={input}
+        ref={mergedInputRef}
         className={className}
         type={visible ? "text" : "password"}
         autoComplete={autoComplete}
@@ -73,7 +76,8 @@ export function PasswordInput({
           if (input.current?.matches(":focus")) event.preventDefault();
         }}
         onClick={() => {
-          const field = input.current!;
+          const field = input.current;
+          if (!field) return;
           caret.current = field.matches(":focus") ? [field.selectionStart, field.selectionEnd] : null;
           setVisible((shown) => !shown);
         }}

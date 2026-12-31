@@ -1,8 +1,9 @@
 import { useI18n } from "./localization.js";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Icon } from "./icons/react.js";
 import { attachAutoSize } from "./optics/index.js";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 
 export interface FlowViewProps {
   /** Identifies the current step. A new key plays the transition and moves focus. */
@@ -47,19 +48,28 @@ function findEntry(view: HTMLElement, { from = "", direction }: Flow) {
 function View({ content, leaving, onLeft }: { content: Content; leaving: boolean; onLeft: () => void }) {
   const { text } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
-  const shown = useRef(content);
+  const [snapshot, setSnapshot] = useState<Content>(content);
   const left = useRef(onLeft);
   const titleId = useId();
   const descriptionId = useId();
-  if (!leaving) shown.current = content;
-  const { title, description, onBack, headingLevel = 2, children } = shown.current;
+  if (
+    !leaving &&
+    (snapshot.title !== content.title ||
+      snapshot.description !== content.description ||
+      snapshot.onBack !== content.onBack ||
+      snapshot.headingLevel !== content.headingLevel ||
+      snapshot.children !== content.children)
+  ) {
+    setSnapshot(content);
+  }
+  const { title, description, onBack, headingLevel = 2, children } = leaving ? snapshot : content;
   const Heading = `h${headingLevel}` as const;
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     left.current = onLeft;
   });
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!leaving) return;
     let active = true;
     const settle = async () => {
@@ -126,7 +136,7 @@ export function FlowView({ viewKey, depth = 0, ...content }: FlowViewProps) {
 
   useEffect(() => attachAutoSize(root.current!, track.current!, { axis: "height" }), []);
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const host = root.current!;
     if (!flow.direction) return;
     const page = host.ownerDocument;

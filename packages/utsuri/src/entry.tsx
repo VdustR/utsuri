@@ -6,9 +6,10 @@ import { Swap } from "./swap.js";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Icon } from "./icons/react.js";
 import { Input } from "@base-ui/react/input";
-import { useImperativeHandle, useId, useLayoutEffect, useRef, useState } from "react";
+import { useImperativeHandle, useId, useRef, useState } from "react";
 import { useDisabled } from "./disabled.js";
 import { useFormReset } from "./form-reset.js";
+import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 
 interface EntryProps {
   label: string;
@@ -137,7 +138,7 @@ export function TagInput({
   const [edit, setEdit] = useState<{ before: string[]; after: string[]; paste?: boolean }>();
   const canUndo =
     edit && edit.after.length === tags.length && edit.after.every((tag, index) => tags[index] === tag);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (edit && !canUndo) setEdit(undefined);
   }, [edit, canUndo]);
   const [draft, setDraft] = useState("");
