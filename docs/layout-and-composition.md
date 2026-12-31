@@ -28,9 +28,9 @@ export function Guide() {
 
 If the header sticks, reserve its height plus any fade in the root scroll padding. Let the footer follow the text. A fixed action bar needs its own clearance for keyboard focus and device safe areas. Give each boundary one effect.
 
-The [Astro layout](../apps/site/src/layouts/Layout.astro) opts the reading column into a bottom edge. The [catalog styles](../apps/site/src/styles/site.css) follow the document scroll range. The top edge grows as text passes the header. The lower edge shrinks over the last 48 pixels and disappears at the end. Short pages stay clear. These are site implementation details. Importing Utsuri does not turn on the document effect.
+The [Astro layout](../apps/site/src/layouts/Layout.astro) pins the top `.site-header` (`.ut-page-header`) and leaves the bottom of the main browser viewport clear so reading text and primary actions stay sharp at every viewport height. The top edge grows as text scrolls beneath the sticky header and disappears at the top of the page.
 
-The catalog keeps the desktop rail independent and switches to a drawer at 860px and below. The document edge follows the reading column in either direction. Full-width templates choose their own layout. Keep focused sections and independently scrolling panels above the fade. Leave native scrolling available when motion or transparency is reduced, forced colors are active or the browser cannot render the effect.
+The catalog keeps the desktop rail independent and switches to a drawer at 860px and below. Full-width templates choose their own layout. Leave native scrolling available when motion or transparency is reduced, forced colors are active or the browser cannot render the sticky header effect.
 
 ## App pane
 

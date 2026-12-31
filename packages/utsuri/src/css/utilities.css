@@ -715,6 +715,24 @@
           &::after { content: ""; }
         }
       }
+
+      /* Dialogs and form-bearing overlays use a shallow pure gradient instead of blur so active inputs stay sharp. */
+      :is(
+        .ut-dialog-content,
+        :is(.ut-drawer-content, .ut-popover-content):not(:has(.ut-nav)):has(
+          > :is(.ut-scroll-body, .ut-drawer-body) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="search"]), textarea, select)
+        )
+      ) {
+        --ut-scroll-depth: var(--ut-space-4);
+
+        &:not(:has(> .ut-scroll-header))::before,
+        &:not(:has(> .ut-scroll-footer))::after,
+        & > :is(.ut-scroll-header, .ut-scroll-footer)::before,
+        & > .ut-scroll-body.ut-scroll-y::before,
+        & > .ut-scroll-body.ut-scroll-y::after {
+          backdrop-filter: none;
+        }
+      }
     }
   }
 
