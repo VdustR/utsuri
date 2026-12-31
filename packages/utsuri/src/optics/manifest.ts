@@ -122,6 +122,7 @@ export const OPTICS_EXEMPT_CLASSES = [
   "ut-dialog-viewport",
   "ut-sheet-toggle",
   "ut-dialog-title",
+  "ut-native-dialog",
   "ut-divider",
   "ut-divider-labeled",
   "ut-drawer-body",

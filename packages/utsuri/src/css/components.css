@@ -1927,6 +1927,61 @@
     margin-top: 6px;
   }
 
+  /* Native <dialog> enter/exit transition with @starting-style + allow-discrete */
+  dialog.ut-native-dialog {
+    padding: 0;
+    border: var(--ut-hairline) solid var(--ut-border-strong);
+    border-radius: var(--ut-radius-lg);
+    background: var(--ut-surface-raised);
+    color: var(--ut-text);
+    box-shadow: var(--ut-shadow-lg);
+    max-width: min(460px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    width: 100%;
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    transition:
+      opacity var(--ut-dur-exit) var(--ut-ease-out),
+      transform var(--ut-dur-exit) var(--ut-ease-out),
+      overlay var(--ut-dur-exit) var(--ut-ease-out) allow-discrete,
+      display var(--ut-dur-exit) var(--ut-ease-out) allow-discrete;
+  }
+
+  dialog.ut-native-dialog[open] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-duration: var(--ut-dur-enter);
+  }
+
+  @starting-style {
+    dialog.ut-native-dialog[open] {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
+  }
+
+  dialog.ut-native-dialog::backdrop {
+    background: var(--ut-scrim-color);
+    backdrop-filter: blur(var(--ut-scrim-blur));
+    opacity: 0;
+    transition:
+      opacity var(--ut-dur-exit) var(--ut-ease-out),
+      overlay var(--ut-dur-exit) var(--ut-ease-out) allow-discrete,
+      display var(--ut-dur-exit) var(--ut-ease-out) allow-discrete;
+  }
+
+  dialog.ut-native-dialog[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--ut-dur-enter);
+  }
+
+  @starting-style {
+    dialog.ut-native-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
   /* Segmented Control (WebGL2 morph + CSS fallback, automatic concentric outer radius) */
   .ut-segmented {
     --_pad: var(--ut-space-1);
