@@ -4937,7 +4937,7 @@
     direction: ltr;
     unicode-bidi: isolate;
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     font-family: var(--ut-font-mono);
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
@@ -4955,14 +4955,14 @@
   .ut-rolling-digit {
     position: relative;
     display: inline-block;
-    height: 1lh;
+    height: 1.2lh;
     overflow: hidden;
     vertical-align: bottom;
     mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 14%,
-      #000 86%,
+      #000 6%,
+      #000 94%,
       transparent 100%
     );
   }
@@ -4975,8 +4975,10 @@
   }
 
   .ut-rolling-reel > span {
-    display: block;
-    height: 1lh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.2lh;
     text-align: center;
   }
 

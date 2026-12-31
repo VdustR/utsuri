@@ -184,8 +184,9 @@ export function ChartsShowcase() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 36 }}>
       <p>
-        Lines label each series at its latest value. Single-series vertical charts use narrow stems. Pause
-        updates to inspect a point with the arrow keys or toggle a series in the legend.
+        Lines label each series at its latest value. Single-series vertical bar charts render filled bars by
+        default, with optional narrow stems via <code>variant="stem"</code>. Pause updates to inspect a point
+        with the arrow keys or toggle a series in the legend.
       </p>
       {/* Active .itermcolors 8-Color OKLCH Chart Palette */}
       <div
@@ -288,6 +289,7 @@ export function ChartsShowcase() {
             suffix=" ms"
             delta={Number(((latestTick?.p95 ?? 12.4) - (prevTick?.p95 ?? 12.4)).toFixed(1))}
             deltaSuffix="ms"
+            trendPolarity="lower-is-better"
             sparkline={stream.data.slice(-12).map((d) => d.p95)}
             sparklineVariant="area"
             tone="warning"
@@ -299,6 +301,7 @@ export function ChartsShowcase() {
             suffix="%"
             delta={Number(((latestTick?.errRate ?? 0.42) - (prevTick?.errRate ?? 0.42)).toFixed(2))}
             deltaSuffix="%"
+            trendPolarity="lower-is-better"
             sparkline={stream.data.slice(-12).map((d) => d.errRate)}
             sparklineVariant="line"
             tone="danger"

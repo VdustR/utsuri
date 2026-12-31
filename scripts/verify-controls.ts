@@ -313,7 +313,7 @@ export async function verifyControl(page: Page, slug: string) {
       const before = await amount();
       await button("+$1,250").press("Enter");
       assert.equal(await amount(), before + 1250);
-      await button("Resume").click();
+      await demo.getByRole("button", { name: /^(?:Resume|Jump to Live)/ }).click();
       break;
     }
     case "breadcrumb": {
@@ -637,6 +637,7 @@ export async function verifyControl(page: Page, slug: string) {
     }
     case "tag-input": {
       await waitForFlip(demo.locator("ul.ut-control-row"));
+      assert.equal(await button("Undo removal").count(), 0);
       const tags = () =>
         demo.locator("form").evaluate((el: HTMLFormElement) => new FormData(el).getAll("topics"));
       await input.fill("設計");
@@ -653,7 +654,7 @@ export async function verifyControl(page: Page, slug: string) {
       await button("Undo removal").press("Enter");
       assert.deepEqual(await tags(), ["Design", "Research", "設計"]);
       assert.equal(await input.inputValue(), "Draft");
-      assert(await button("Undo removal").isDisabled());
+      await button("Undo removal").waitFor({ state: "detached" });
       await button("Remove 設計").press("Space");
       assert.deepEqual(await tags(), ["Design", "Research"]);
       await focused(input);
@@ -771,11 +772,13 @@ export async function verifyControl(page: Page, slug: string) {
           },
         });
       });
+      const beforeCopyBox = await copy.boundingBox();
       await copy.click();
       await page.locator(".ut-tooltip-content").filter({ hasText: "Copy failed" }).waitFor();
       await copy.click();
       await copy.locator(':scope + [role="status"]').filter({ hasText: "Copied" }).waitFor();
-      assert.equal(await copy.innerText(), "Copy code");
+      assert.equal(await copy.innerText(), "Copied");
+      assert.deepEqual(await copy.boundingBox(), beforeCopyBox);
       assert.equal(
         await page.locator("body").getAttribute("data-copied"),
         await page.locator(".ut-code-body code").textContent(),

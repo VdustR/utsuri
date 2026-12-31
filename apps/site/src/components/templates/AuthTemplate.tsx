@@ -329,6 +329,7 @@ function PasswordView({
               The demo password is <code>{DEMO_PASSWORD}</code>.
             </>
           }
+          reserveErrorSpace
           invalid={Boolean(request.fieldError)}
           error={request.fieldError ?? "Enter the demo password."}
         >
@@ -455,6 +456,7 @@ function CodeView({
             value={code}
             readOnly={!message || request.pending}
             error={request.fieldError}
+            reserveErrorSpace
             onValueChange={(value) => {
               setCode(value);
               if (request.fieldError) request.clear();
@@ -649,6 +651,7 @@ export function AuthTemplate() {
             label="New password"
             name="password"
             description="The demo checks the length, then forgets it."
+            reserveErrorSpace
             error="Use at least 8 characters."
             validate={(value) => (String(value).length < 8 ? "Use at least 8 characters." : null)}
           >

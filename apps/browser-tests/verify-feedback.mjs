@@ -34,14 +34,13 @@ export async function verifyFeedback(page, root, item) {
   assert.equal(await root.getByText("Copied CSS tokens", { exact: true }).count(), 1);
   const copy = root.getByRole("button", { name: "Copy preset" });
   const status = copy.locator(':scope + [role="status"]');
-  const layout = () =>
+  const geometry = () =>
     copy.evaluate((el) => {
       const rect = (node) => {
         const { x, y, width, height } = node.getBoundingClientRect();
         return [x, y, width, height];
       };
       return [
-        el.innerText,
         rect(el),
         rect(el.querySelector("svg")),
         rect(el.previousElementSibling),
@@ -49,7 +48,8 @@ export async function verifyFeedback(page, root, item) {
       ];
     });
   await copy.focus();
-  const initial = await layout();
+  const initial = await geometry();
+  assert.equal(await copy.innerText(), "Copy preset");
   const icon = () => copy.locator("svg > g").innerHTML();
   const original = await icon();
   await page.keyboard.press("Enter");
@@ -57,11 +57,13 @@ export async function verifyFeedback(page, root, item) {
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => window.pendingWrite.count), 4);
   await status.filter({ hasText: "Copying…" }).waitFor();
-  assert.deepEqual(await layout(), initial);
+  assert.equal(await copy.innerText(), "Copy preset");
+  assert.deepEqual(await geometry(), initial);
   await page.evaluate(() => window.pendingWrite.reject(new Error("Denied")));
   await status.filter({ hasText: "Copy failed" }).waitFor();
   await page.locator(".ut-tooltip-content").filter({ hasText: "Copy failed" }).waitFor();
-  assert.deepEqual(await layout(), initial);
+  assert.equal(await copy.innerText(), "Copy preset");
+  assert.deepEqual(await geometry(), initial);
   await page.keyboard.press("Escape");
   await page.locator(".ut-copy-detail").waitFor({ state: "hidden" });
   assert.equal(await status.textContent(), "Copy failed");
@@ -72,10 +74,12 @@ export async function verifyFeedback(page, root, item) {
   await status.filter({ hasText: "Copied" }).waitFor();
   assert.notEqual(await icon(), original);
   assert.notEqual(await icon(), warning);
-  assert.deepEqual(await layout(), initial);
+  assert.equal(await copy.innerText(), "Copied");
+  assert.deepEqual(await geometry(), initial);
   await status.filter({ hasText: "Copied" }).waitFor({ state: "detached" });
   assert.equal(await icon(), original);
-  assert.deepEqual(await layout(), initial);
+  assert.equal(await copy.innerText(), "Copy preset");
+  assert.deepEqual(await geometry(), initial);
   assert.equal(await copy.evaluate((el) => document.activeElement === el), true);
 
   assert.equal(await notifications.count(), 0);

@@ -24,7 +24,7 @@ test("a password starts hidden, marked as a secret and excluded from spelling ch
   expect(html).toMatch(/<button[^>]*aria-label="Show password"[^>]*aria-pressed="false"/);
 });
 
-test("a rejected code marks every cell and keeps the reason in a live region", () => {
+test("a rejected code marks every cell and reserves error space only when asked", () => {
   const rejected = renderToStaticMarkup(<OTPField label="Code" error="That code expired." />);
   expect(
     rejected.match(
@@ -32,18 +32,28 @@ test("a rejected code marks every cell and keeps the reason in a live region", (
     ),
   ).toHaveLength(6);
   expect(rejected).toMatch(/role="status">.*That code expired\./);
-  const empty = renderToStaticMarkup(<OTPField label="Code" error={undefined} />);
-  expect(empty).toContain('role="status"></span>');
+  expect(renderToStaticMarkup(<OTPField label="Code" error={undefined} />)).not.toContain('role="status"');
   expect(renderToStaticMarkup(<OTPField label="Code" />)).not.toContain('role="status"');
+  expect(renderToStaticMarkup(<OTPField label="Code" reserveErrorSpace />)).toContain(
+    'role="status"></span>',
+  );
 });
 
-test("Field shows an error that the application supplies with invalid", () => {
-  const field = (invalid: boolean) =>
+test("Field renders an active error and reserves error space only when reserveErrorSpace is set", () => {
+  const field = (invalid: boolean, reserveErrorSpace?: boolean) =>
     renderToStaticMarkup(
-      <Field label="Email" invalid={invalid} error="This address is taken.">
+      <Field
+        label="Email"
+        invalid={invalid}
+        error="This address is taken."
+        reserveErrorSpace={reserveErrorSpace}
+      >
         <Input />
       </Field>,
     );
   expect(field(true)).toMatch(/<div[^>]*>This address is taken\.<\/div>/);
+  expect(field(false)).not.toContain("ut-feedback");
   expect(field(false)).not.toMatch(/<div[^>]*>This address is taken\.<\/div>/);
+  expect(field(false, true)).toContain("ut-feedback");
+  expect(field(false, true)).toContain('data-sample="This address is taken."');
 });
