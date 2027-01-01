@@ -292,12 +292,31 @@ export function TagInput({
 
 export interface FileDropZoneProps extends EntryProps {
   multiple?: boolean;
+  accept?: string;
   maxBytes?: number;
   onFilesChange?: (files: File[]) => void;
   browseLabel?: string;
   clearLabel?: string;
   sizeError?: string;
   multipleError?: string;
+  typeError?: string;
+}
+
+export function matchesAccept(file: Pick<File, "name" | "type">, accept?: string): boolean {
+  if (!accept?.trim()) return true;
+  const tokens = accept
+    .split(",")
+    .map((token) => token.trim().toLowerCase())
+    .filter(Boolean);
+  if (!tokens.length) return true;
+  const name = file.name.toLowerCase();
+  const mime = (file.type.split(";")[0] ?? "").trim().toLowerCase();
+  return tokens.some((token) => {
+    if (token === "*/*") return true;
+    if (token.startsWith(".")) return token.length > 1 && name.endsWith(token);
+    if (token.endsWith("/*")) return mime !== "" && mime.startsWith(token.slice(0, -1));
+    return mime !== "" && mime === token;
+  });
 }
 
 export function FileDropZone(props: FileDropZoneProps) {
@@ -319,12 +338,14 @@ export function FilePicker({
   onBatch,
   batchRef,
   multiple = false,
+  accept,
   maxBytes,
   onFilesChange,
   browseLabel,
   clearLabel,
   sizeError,
   multipleError,
+  typeError,
 }: Omit<FileDropZoneProps, "name"> & {
   name?: string;
   onBatch?: (files: File[]) => void;
@@ -335,13 +356,21 @@ export function FilePicker({
   clearLabel ??= text("clear");
   if (!sizeError?.trim()) sizeError = text("sizeError");
   if (!multipleError?.trim()) multipleError = text("multipleError");
+  if (!typeError?.trim()) typeError = text("typeError");
   const inactive = useDisabled(disabled);
   const picker = useRef<HTMLInputElement>(null);
   const browse = useRef<HTMLButtonElement>(null);
   const [dragging, setDragging] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
-  const [issue, setIssue] = useState<"multiple" | "size">();
-  const error = issue === "multiple" ? multipleError : issue === "size" ? sizeError : undefined;
+  const [issue, setIssue] = useState<"multiple" | "type" | "size">();
+  const error =
+    issue === "multiple"
+      ? multipleError
+      : issue === "type"
+        ? typeError
+        : issue === "size"
+          ? sizeError
+          : undefined;
   const status = useId();
   const root = useFormReset<HTMLFieldSetElement>(() => {
     setFiles([]);
@@ -362,9 +391,11 @@ export function FilePicker({
     const rejection =
       !multiple && next.length > 1
         ? "multiple"
-        : maxBytes !== undefined && next.some((file) => file.size > maxBytes)
-          ? "size"
-          : undefined;
+        : accept?.trim() && next.some((file) => !matchesAccept(file, accept))
+          ? "type"
+          : maxBytes !== undefined && next.some((file) => file.size > maxBytes)
+            ? "size"
+            : undefined;
     if (onBatch || rejection || !list) input.value = "";
     else if (list instanceof FileList && list !== input.files) input.files = list;
     const accepted = rejection ? [] : next;
@@ -403,6 +434,7 @@ export function FilePicker({
         type="file"
         name={name}
         multiple={multiple}
+        accept={accept}
         ref={picker}
         disabled={inactive}
         onChange={(event) => select(event.currentTarget.files)}
@@ -432,7 +464,13 @@ export function FilePicker({
         )}
       </div>
       <div id={status} role="status" className={error ? "ut-field-error" : "ut-field-hint"}>
-        <Swap reserve={[multiple ? "" : multipleError, maxBytes == null ? "" : sizeError]}>
+        <Swap
+          reserve={[
+            multiple ? "" : multipleError,
+            accept?.trim() ? typeError : "",
+            maxBytes == null ? "" : sizeError,
+          ]}
+        >
           {error || new Intl.ListFormat(locale).format(files.map((file) => file.name))}
         </Swap>
       </div>

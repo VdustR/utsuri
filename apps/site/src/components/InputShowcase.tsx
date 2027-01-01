@@ -9,9 +9,11 @@ import {
   Fieldset,
   Icon,
   Input,
+  Kbd,
   PasswordInput,
   Select,
   Switch,
+  Textarea,
 } from "utsuri";
 
 const bioError = "Keep theme descriptions to 80 characters or fewer for compact cards.";
@@ -19,6 +21,7 @@ const bioError = "Keep theme descriptions to 80 characters or fewer for compact 
 export function InputShowcase() {
   const [search, setSearch] = useState("everforest");
   const [bio, setBio] = useState("Quiet optical frames powered by OKLCH tokens.");
+  const [committedBio, setCommittedBio] = useState("");
   const [locked, setLocked] = useState(false);
   const [scope, setScope] = useState("all");
   const [match, setMatch] = useState<SearchEntry | null>();
@@ -41,6 +44,22 @@ export function InputShowcase() {
           <Input id="in-basic" defaultValue="Utsuri Studio" />
           <span className="ut-field-hint">
             Uses 16px floor on coarse touch pointers to prevent iOS Safari zoom.
+          </span>
+        </div>
+
+        <div className="ut-field">
+          <label className="ut-field-label" htmlFor="in-notes">
+            Release Notes (Autosize)
+          </label>
+          <Textarea
+            id="in-notes"
+            autosize
+            defaultValue="Quiet optical frames powered by OKLCH tokens."
+            onCommit={(val) => setCommittedBio(val.trim())}
+          />
+          <span className="ut-field-hint">
+            Auto-sizes as you type. Press <Kbd>Ctrl</Kbd> + <Kbd>Enter</Kbd> to commit.
+            {committedBio ? ` Committed (${countGraphemes(committedBio)} chars).` : ""}
           </span>
         </div>
       </section>
@@ -125,9 +144,8 @@ export function InputShowcase() {
                 {length} / 80
               </span>
             </div>
-            <textarea
+            <Textarea
               id="in-bio"
-              className="ut-textarea"
               disabled={locked}
               aria-describedby={bioTooLong ? "in-bio-error" : undefined}
               aria-invalid={bioTooLong || undefined}

@@ -8,12 +8,14 @@ import {
   Calendar,
   Checkbox,
   CheckboxGroup,
+  Code,
   Collapsible,
   ColorPicker,
   Combobox,
   ContextMenu,
   CopyButton,
   DataTable,
+  DatePicker,
   DateRangeField,
   Divider,
   EmptyState,
@@ -21,8 +23,10 @@ import {
   Fieldset,
   FileDropZone,
   FlowView,
+  IconButton,
   InlineFeedback,
   Input,
+  Kbd,
   Link,
   Menubar,
   Meter,
@@ -37,10 +41,13 @@ import {
   SegmentedControl,
   Select,
   Slider,
+  Spinner,
+  Stepper,
   Swap,
   Switch,
   Tabs,
   TagInput,
+  Textarea,
   Toggle,
   ToggleGroup,
   Toolbar,
@@ -106,6 +113,13 @@ describe("Root className, style, and React 19 ref passthrough", () => {
     const dropRef = createRef<HTMLFieldSetElement>();
     const feedbackRef = createRef<HTMLSpanElement>();
     const swapRef = createRef<HTMLSpanElement>();
+    const textareaRef = createRef<HTMLTextAreaElement>();
+    const iconBtnRef = createRef<HTMLButtonElement>();
+    const kbdRef = createRef<HTMLElement>();
+    const codeRef = createRef<HTMLElement>();
+    const spinnerRef = createRef<HTMLSpanElement>();
+    const stepperRef = createRef<HTMLOListElement>();
+    const datePickerRef = createRef<HTMLDivElement>();
 
     const html = renderToStaticMarkup(
       <>
@@ -332,6 +346,33 @@ describe("Root className, style, and React 19 ref passthrough", () => {
         <Swap ref={swapRef} className="custom-swap" style={{ marginTop: 49 }}>
           Idle
         </Swap>
+        <Textarea ref={textareaRef} className="custom-textarea" style={{ marginTop: 50 }} aria-label="Note" />
+        <IconButton
+          ref={iconBtnRef}
+          className="custom-icon-btn"
+          style={{ marginTop: 51 }}
+          icon="plus"
+          aria-label="Add"
+        />
+        <Kbd ref={kbdRef} className="custom-kbd" style={{ marginTop: 52 }}>
+          K
+        </Kbd>
+        <Code ref={codeRef} className="custom-code" style={{ marginTop: 53 }}>
+          utsuri
+        </Code>
+        <Spinner ref={spinnerRef} className="custom-spinner" style={{ marginTop: 54 }} />
+        <Stepper
+          ref={stepperRef}
+          className="custom-stepper"
+          style={{ marginTop: 55 }}
+          steps={[{ id: "one", label: "One" }]}
+        />
+        <DatePicker
+          ref={datePickerRef}
+          className="custom-datepicker"
+          style={{ marginTop: 56 }}
+          label="Date"
+        />
       </>,
     );
 
@@ -380,6 +421,13 @@ describe("Root className, style, and React 19 ref passthrough", () => {
     expect(html).toContain('class="ut-drop-zone custom-drop"');
     expect(html).toContain('class="ut-feedback ut-field-hint custom-feedback"');
     expect(html).toContain('class="ut-stable-text custom-swap"');
+    expect(html).toContain('class="ut-textarea custom-textarea"');
+    expect(html).toContain('class="ut-icon-btn custom-icon-btn"');
+    expect(html).toContain('class="ut-kbd custom-kbd"');
+    expect(html).toContain('class="ut-code custom-code"');
+    expect(html).toContain('class="ut-spinner custom-spinner"');
+    expect(html).toContain('class="ut-stepper-list custom-stepper"');
+    expect(html).toContain('class="ut-field custom-datepicker"');
 
     // Component CSS custom properties and layout defaults are preserved when merging style
     expect(html).toContain("--slider-percent:40%");

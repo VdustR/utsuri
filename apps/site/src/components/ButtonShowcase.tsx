@@ -9,6 +9,7 @@ import {
   DropdownMenu,
   Fieldset,
   Icon,
+  IconButton,
   SizeMorph,
   Swap,
   Switch,
@@ -73,6 +74,57 @@ export function ButtonShowcase() {
         <output className="ut-muted">
           <Swap reserve={["Click any button to observe Studio Specular optics"]}>{status}</Swap>
         </output>
+      </section>
+
+      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div>
+          <h3 className="ut-display site-example-title">
+            <code>IconButton</code> variants, sizes &amp; tooltips
+          </h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
+            Icon-only actions require an accessible <code>aria-label</code> and optionally attach a{" "}
+            <code>Tooltip</code> directly.
+          </p>
+        </div>
+
+        <div className="site-row" style={{ alignItems: "center" }}>
+          <IconButton
+            icon="plus"
+            variant="primary"
+            size="sm"
+            aria-label="Create preset"
+            tooltip="Create preset"
+            onClick={() => setStatus("Clicked Create IconButton")}
+          />
+          <IconButton
+            icon="swatches"
+            aria-label="Inspect swatches"
+            tooltip="Inspect swatches"
+            onClick={() => setStatus("Clicked Swatches IconButton")}
+          />
+          <IconButton
+            icon="gear-six"
+            variant="ghost"
+            aria-label="Workspace settings"
+            tooltip="Workspace settings"
+            onClick={() => setStatus("Clicked Settings IconButton")}
+          />
+          <IconButton
+            icon="trash"
+            variant="danger"
+            size="lg"
+            aria-label="Delete draft"
+            tooltip="Delete draft"
+            onClick={() => setStatus("Clicked Delete IconButton")}
+          />
+          <IconButton
+            icon="bell"
+            disabled
+            focusableWhenDisabled
+            aria-label="Notifications muted"
+            tooltip="Notifications are muted in this workspace"
+          />
+        </div>
       </section>
 
       <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>

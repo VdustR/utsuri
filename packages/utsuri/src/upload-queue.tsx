@@ -125,6 +125,7 @@ const keys = [
   "start",
   "browse",
   "sizeError",
+  "typeError",
 ] as const;
 
 export interface UploadQueueProps {
@@ -134,10 +135,12 @@ export interface UploadQueueProps {
   label: string;
   upload: UploadHandler;
   concurrency?: number;
+  accept?: string;
   maxBytes?: number;
   autoStart?: boolean;
   disabled?: boolean;
   labels?: Partial<Record<(typeof keys)[number], string>>;
+  typeError?: string;
   onChange?: (items: readonly Readonly<UploadItem>[]) => void;
   formatError?: (error: unknown) => string;
 }
@@ -149,10 +152,12 @@ export function UploadQueue({
   label,
   upload,
   concurrency = 3,
+  accept,
   maxBytes,
   autoStart = true,
   disabled,
   labels,
+  typeError,
   onChange,
   formatError,
 }: UploadQueueProps) {
@@ -201,10 +206,12 @@ export function UploadQueue({
         batchRef={picker}
         label={label}
         multiple
+        accept={accept}
         maxBytes={maxBytes}
         disabled={inactive}
         browseLabel={copy.browse}
         sizeError={copy.sizeError}
+        typeError={typeError ?? copy.typeError}
         onBatch={(files) => scheduler.add(files, autoStart ? upload : undefined)}
       />
       <ul ref={reorderRef} aria-label={label}>

@@ -27,6 +27,7 @@ import {
   OTPField,
   PreviewCard,
   ScrollArea,
+  Stepper,
   Toggle,
   ToggleGroup,
   Toolbar,
@@ -39,12 +40,18 @@ const presets = names.map((label) => ({ label, value: label }));
 const formats = ["Bold", "Italic", "Underline"].map((label) => ({ label, value: label }));
 const channels = ["Email", "Push", "Digest"].map((label) => ({ label, value: label }));
 
+const flowSteps = [
+  { id: "name", label: "Studio", description: "Choose a name" },
+  { id: "palette", label: "Palette", description: "Pick a theme preset" },
+] as const;
+
 function FlowDemo() {
   const [step, setStep] = useState("name");
   const [studio, setStudio] = useState("Quiet Frame");
   const [palette, setPalette] = useState("Gruvbox");
   return (
-    <div style={{ minBlockSize: 210, maxWidth: 420 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 16, minBlockSize: 250, maxWidth: 440 }}>
+      <Stepper steps={flowSteps} activeId={step} aria-label="Studio setup progress" />
       {step === "name" ? (
         <FlowView viewKey="name" title="Name your studio" description={`Current palette: ${palette}`}>
           <Field label="Studio name" name="studio">
@@ -220,7 +227,13 @@ function Format() {
 export const controlDemos = {
   "file-drop-zone": () => (
     <form>
-      <FileDropZone label="Drop attachments here (1 MiB each)" name="files" multiple maxBytes={1048576} />
+      <FileDropZone
+        label="Drop themes, text, or images here (1 MiB each)"
+        name="files"
+        multiple
+        accept=".itermcolors,.xml,.plist,.txt,image/*"
+        maxBytes={1048576}
+      />
     </form>
   ),
   "tag-input": () => (
@@ -271,15 +284,18 @@ export const controlDemos = {
     <Autocomplete label="Palette name" placeholder="Type a name or choose a suggestion" items={names} />
   ),
   avatar: () => (
-    <div className="site-row">
-      <Avatar size="lg" shape="circle" src={sitePath("/utsuri.svg")} alt="Utsuri">
+    <div className="site-row" style={{ gap: 14 }}>
+      <Avatar size="lg" shape="circle" src={sitePath("/utsuri.svg")} alt="Utsuri" status="online">
         UT
       </Avatar>
-      <Avatar shape="circle" tone="accent" role="img" aria-label="Aki Kato">
+      <Avatar shape="circle" tone="accent" status="away" role="img" aria-label="Aki Kato">
         AK
       </Avatar>
-      <Avatar shape="square" size="sm" tone="success">
+      <Avatar shape="square" size="sm" tone="success" status="busy">
         YM
+      </Avatar>
+      <Avatar shape="circle" status="offline">
+        NO
       </Avatar>
     </div>
   ),

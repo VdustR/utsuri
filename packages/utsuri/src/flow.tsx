@@ -183,3 +183,75 @@ export function FlowView({ ref, className, style, viewKey, depth = 0, ...content
     </div>
   );
 }
+
+export interface StepperItem {
+  id: string;
+  label: string;
+  description?: string;
+}
+
+export interface StepperProps {
+  ref?: Ref<HTMLOListElement>;
+  className?: string;
+  style?: CSSProperties;
+  steps: readonly StepperItem[];
+  activeStep?: number;
+  activeId?: string;
+  orientation?: "horizontal" | "vertical";
+  "aria-label"?: string;
+}
+
+export function Stepper({
+  ref,
+  className,
+  style,
+  steps,
+  activeStep,
+  activeId,
+  orientation = "horizontal",
+  "aria-label": ariaLabel,
+}: StepperProps) {
+  const { text, digits } = useI18n();
+  const activeIndex =
+    activeId !== undefined ? steps.findIndex((step) => step.id === activeId) : (activeStep ?? 0);
+  return (
+    <ol
+      ref={ref}
+      className={className ? `ut-stepper-list ${className}` : "ut-stepper-list"}
+      style={style}
+      data-orientation={orientation}
+      aria-label={ariaLabel ?? text("progress")}
+    >
+      {steps.map((step, index) => {
+        const state =
+          activeIndex >= 0 && index < activeIndex
+            ? "complete"
+            : index === activeIndex
+              ? "current"
+              : "upcoming";
+        return (
+          <li
+            key={step.id}
+            className="ut-stepper-item"
+            data-state={state}
+            aria-current={state === "current" ? "step" : undefined}
+          >
+            <div className="ut-stepper-head">
+              <span className="ut-stepper-marker" aria-hidden="true">
+                {state === "complete" ? <Icon name="check" size="sm" weight="bold" /> : digits(index + 1)}
+              </span>
+              {index < steps.length - 1 && <span className="ut-stepper-connector" aria-hidden="true" />}
+            </div>
+            <div className="ut-stepper-body">
+              <span className="ut-stepper-label">
+                {step.label}
+                {state === "complete" && <span className="ut-sr-only"> ({text("stepCompleted")})</span>}
+              </span>
+              {step.description && <span className="ut-stepper-desc">{step.description}</span>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

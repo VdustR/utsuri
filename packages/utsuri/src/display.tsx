@@ -1,3 +1,4 @@
+import { useI18n } from "./localization.js";
 import { reorderRef } from "./optics/flip.js";
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
 import { useCallback, useImperativeHandle, useRef, type ComponentPropsWithRef } from "react";
@@ -18,6 +19,62 @@ export function Tag({ tone, className, ...props }: SpanProps & { tone?: "accent"
   return <span {...props} className={classes("ut-tag", className)} data-tone={tone} />;
 }
 
+export type KbdProps = ComponentPropsWithRef<"kbd">;
+
+export function Kbd({ className, ...props }: KbdProps) {
+  return <kbd {...props} className={classes("ut-kbd", className)} />;
+}
+
+export type CodeProps = ComponentPropsWithRef<"code">;
+
+export function Code({ className, ...props }: CodeProps) {
+  return <code {...props} className={classes("ut-code", className)} />;
+}
+
+export interface SpinnerProps extends Omit<ComponentPropsWithRef<"span">, "children"> {
+  size?: "sm" | "md" | "lg";
+  label?: string;
+}
+
+export function Spinner({
+  size = "md",
+  label,
+  className,
+  role,
+  "aria-label": ariaLabel,
+  ...props
+}: SpinnerProps) {
+  const { text } = useI18n();
+  return (
+    <span
+      {...props}
+      role={role ?? "status"}
+      aria-label={ariaLabel ?? label ?? text("loading")}
+      data-size={size === "md" ? undefined : size}
+      className={classes("ut-spinner", className)}
+    />
+  );
+}
+
+export type AvatarStatus = "online" | "busy" | "away" | "offline";
+
+export type AvatarProps = SpanProps & {
+  tone?: Tone;
+  src?: string;
+  alt?: string;
+  size?: "sm" | "md" | "lg";
+  shape?: "circle" | "square";
+  status?: AvatarStatus;
+  statusLabel?: string;
+};
+
+const STATUS_KEYS = {
+  online: "statusOnline",
+  busy: "statusBusy",
+  away: "statusAway",
+  offline: "statusOffline",
+} as const;
+
 export function Avatar({
   src,
   alt,
@@ -25,15 +82,12 @@ export function Avatar({
   tone,
   size,
   shape,
+  status,
+  statusLabel,
   className,
   ...props
-}: SpanProps & {
-  tone?: Tone;
-  src?: string;
-  alt?: string;
-  size?: "sm" | "md" | "lg";
-  shape?: "circle" | "square";
-}) {
+}: AvatarProps) {
+  const { text } = useI18n();
   return (
     <BaseAvatar.Root
       {...props}
@@ -49,6 +103,14 @@ export function Avatar({
         </>
       ) : (
         children
+      )}
+      {status && (
+        <span
+          className="ut-avatar-status"
+          data-status={status}
+          role="img"
+          aria-label={statusLabel ?? text(STATUS_KEYS[status])}
+        />
       )}
     </BaseAvatar.Root>
   );

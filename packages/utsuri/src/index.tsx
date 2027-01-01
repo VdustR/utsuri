@@ -36,10 +36,11 @@ export {
 export type { CalendarDay, Instant } from "./international.js";
 export * from "./display.js";
 export { Link, type LinkProps } from "./link.js";
-export { FlowView, type FlowViewProps } from "./flow.js";
+export { FlowView, Stepper, type FlowViewProps, type StepperItem, type StepperProps } from "./flow.js";
 export { PasswordInput, type PasswordInputProps } from "./password.js";
 export * from "./controls.js";
 export * from "./calendar.js";
+export { DatePicker, type DatePickerProps } from "./date-picker.js";
 export * from "./tree.js";
 export {
   DateRangeField,
@@ -76,6 +77,8 @@ export {
   useForm,
   type ColumnDef,
   type DataTableProps,
+  type PinnedColumns,
+  type SortingState,
   type TableDensity,
   type VirtualListHandle,
   type VirtualListProps,
@@ -267,6 +270,69 @@ export function Input({
   );
 }
 
+export interface TextareaProps
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, keyof AgentAttributes>, AgentAttributes {
+  ref?: React.Ref<HTMLTextAreaElement>;
+  autosize?: boolean;
+  onCommit?: (value: string) => void;
+}
+
+export function Textarea({
+  ref,
+  autosize = false,
+  onCommit,
+  onFocus,
+  onKeyDown,
+  disabled,
+  className,
+  "data-agent-confirm": agentConfirm,
+  "data-agent-hidden": agentHidden,
+  "data-agent-secret": agentSecret,
+  ...props
+}: TextareaProps) {
+  const isDisabled = useDisabled(disabled);
+  const agentAttrs = resolveAgentAttributes({
+    "data-agent-confirm": agentConfirm,
+    "data-agent-hidden": agentHidden,
+    "data-agent-secret": agentSecret,
+  });
+  return (
+    <textarea
+      ref={ref}
+      className={className ? `ut-textarea ${className}` : "ut-textarea"}
+      data-autosize={autosize ? "" : undefined}
+      disabled={isDisabled}
+      onFocus={(event) => {
+        onFocus?.(event);
+        if (!event.defaultPrevented && event.currentTarget.matches(":focus-visible")) {
+          // Chromium scrolls only the first caret line of a textarea on Tab focus, leaving the
+          // rest of the box clipped at the viewport edge. Reveal the full control box cleanly.
+          event.currentTarget.scrollIntoView?.({ behavior: "instant", block: "nearest", inline: "nearest" });
+        }
+      }}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (
+          !onCommit ||
+          event.defaultPrevented ||
+          event.currentTarget.matches(":disabled") ||
+          event.currentTarget.readOnly ||
+          event.key !== "Enter" ||
+          !(event.ctrlKey || event.metaKey) ||
+          event.altKey ||
+          isComposingKey(event.nativeEvent)
+        ) {
+          return;
+        }
+        event.preventDefault();
+        if (!event.repeat) onCommit(event.currentTarget.value);
+      }}
+      {...agentAttrs}
+      {...props}
+    />
+  );
+}
+
 export function useOptics<T extends HTMLElement>(mode: OpticsMode) {
   const ref = useRef<T | null>(null);
   useEffect(() => {
@@ -374,6 +440,80 @@ export function Button({
       </IconSelection>
     </BaseButton>
   );
+}
+
+export interface IconButtonProps
+  extends
+    Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, keyof AgentAttributes | "aria-label">,
+    AgentAttributes {
+  ref?: React.Ref<HTMLButtonElement>;
+  "aria-label": string;
+  icon?: IconName;
+  variant?: "default" | "primary" | "ghost" | "warning" | "danger";
+  size?: "sm" | "md" | "lg";
+  focusableWhenDisabled?: boolean;
+  pending?: boolean;
+  tooltip?: string;
+}
+
+export function IconButton({
+  ref,
+  "aria-label": ariaLabel,
+  icon,
+  variant = "default",
+  size = "md",
+  type = "button",
+  disabled,
+  focusableWhenDisabled = false,
+  "aria-disabled": ariaDisabled,
+  pending = false,
+  tooltip,
+  onClick,
+  onKeyDown,
+  className,
+  children,
+  "data-agent-confirm": agentConfirm,
+  "data-agent-hidden": agentHidden,
+  "data-agent-secret": agentSecret,
+  ...props
+}: IconButtonProps) {
+  const opticsRef = useOptics<HTMLButtonElement>("interactive");
+  const mergedRef = useMergedRefs(variant === "ghost" ? undefined : opticsRef, ref);
+  const softDisabled = ariaDisabled === true || ariaDisabled === "true";
+  const isDisabled = useDisabled(disabled) || softDisabled;
+  const agentAttrs = resolveAgentAttributes({
+    "data-agent-confirm": agentConfirm,
+    "data-agent-hidden": agentHidden,
+    "data-agent-secret": agentSecret,
+  });
+  const button = (
+    <BaseButton
+      ref={mergedRef}
+      type={type}
+      aria-label={ariaLabel}
+      disabled={pending || isDisabled}
+      focusableWhenDisabled={focusableWhenDisabled || (softDisabled && !disabled) || (pending && !isDisabled)}
+      data-ut-enabled={disabled === false ? "true" : undefined}
+      onClick={onClick}
+      onKeyDown={onKeyDown}
+      className={className ? `ut-icon-btn ${className}` : "ut-icon-btn"}
+      data-variant={variant === "default" ? undefined : variant}
+      data-size={size === "md" ? undefined : size}
+      {...agentAttrs}
+      {...props}
+      aria-busy={pending || props["aria-busy"]}
+      data-pending={pending && !isDisabled ? "" : undefined}
+    >
+      <IconSelection value={isPressed(props["aria-pressed"]) || props["aria-current"] === "page"}>
+        {icon && <Icon name={icon} size={size} />}
+        {children}
+      </IconSelection>
+    </BaseButton>
+  );
+  if (tooltip) {
+    return <Tooltip content={tooltip}>{button}</Tooltip>;
+  }
+  return button;
 }
 
 export interface SelectOption {
