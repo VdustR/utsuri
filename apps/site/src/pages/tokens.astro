@@ -1,6 +1,6 @@
 ---
 import "../styles/inspector.css";
-import {COMPONENT_DOCS} from "../data/components";
+import { getOrderedComponents } from "../data/components";
 import {sitePath} from "../lib/sitePath";
 import Layout from "../layouts/Layout.astro";
 import { ThemeEditorBody } from "../components/ThemeSettingsControls";
@@ -51,7 +51,7 @@ import { ThemeEditorBody } from "../components/ThemeSettingsControls";
     <details class="inspection inspection-directory">
       <summary><strong>Inspect a live component</strong></summary>
       <p>Open a preview to sample hover, press, selection and keyboard focus with your current palette.</p>
-      <div>{COMPONENT_DOCS.map(doc=><a href={sitePath(`/components/${doc.slug}/#inspect`)}>{doc.name}</a>)}</div>
+      <div>{getOrderedComponents().map(doc=><a href={sitePath(`/components/${doc.slug}/#inspect`)}>{doc.name}</a>)}</div>
     </details>
     <p class="ut-muted">
       For solid token pairs in your app, import <code>inspectContrast</code> and <code>resolveTheme</code> from <code>utsuri/tokens</code>.

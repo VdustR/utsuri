@@ -15,6 +15,7 @@ export async function auditLinks(page: Page) {
       ".ut-nav-heading",
       ".ut-breadcrumb a",
       ".site-brand",
+      ".site-header-nav a",
       ".site-footer-links a",
     ].join(",");
     for (const link of document.querySelectorAll<HTMLAnchorElement>("a[href]")) {
@@ -42,6 +43,12 @@ export async function auditLinks(page: Page) {
     for (const link of document.querySelectorAll<HTMLElement>('[role="link"][aria-disabled="true"]')) {
       if (link.hasAttribute("href") || link.tabIndex >= 0)
         issues.push("Active placeholder " + link.textContent);
+    }
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(
+      '.site-header-nav a[aria-current="page"]',
+    )) {
+      if (!getComputedStyle(link).textDecorationLine.includes("underline"))
+        issues.push("Missing header current marker " + link.href);
     }
     for (const link of document.querySelectorAll<HTMLAnchorElement>(".site-footer-links a")) {
       const current = link.pathname === (location.pathname.replace(/\/$/, "") || "/");

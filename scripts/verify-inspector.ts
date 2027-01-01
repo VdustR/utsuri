@@ -18,6 +18,8 @@ export async function verifyInspector(page: Page, base: string) {
     gray.swatches[key] = hexToRgb("#777777")!;
   const xml = serializeItermColors(gray);
   const editor = page.locator('astro-island[component-export="ThemeEditorBody"]:not([ssr])');
+  const reset = editor.getByRole("button", { name: "Reset Defaults" });
+  assert.equal(await reset.getAttribute("data-low-contrast"), null);
   await editor
     .locator("input[type=file]")
     .setInputFiles({ name: "Neutral.itermcolors", mimeType: "application/xml", buffer: Buffer.from(xml) });
@@ -68,8 +70,9 @@ export async function verifyInspector(page: Page, base: string) {
   const exported = parseItermColors(await Bun.file(await (await edited).path()).text());
   assert.equal(rgbToHex(exported.swatches.accent), "#ff9492");
   assert.equal(rgbToHex(exported.swatches.link), "#777777");
-  await editor.getByRole("button", { name: "Reset Defaults" }).click();
+  await reset.click();
   await inspector.getByText(/Neutral/).waitFor({ state: "hidden" });
+  assert.equal(await reset.getAttribute("data-low-contrast"), null);
   await verifyPreview(page);
   for (const slug of ["avatar", "switch", "color-picker", "charts"]) {
     await page.goto(base + "/components/" + slug + "/#inspect", { waitUntil: "networkidle" });

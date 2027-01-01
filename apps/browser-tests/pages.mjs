@@ -79,13 +79,17 @@ try {
     proof
       .getByRole("button", { name: "Copy hex" })
       .evaluate((el) => getComputedStyle(el).getPropertyValue("--ut-accent"));
-  const initial = await accent();
   await page
     .locator('astro-island[component-export="PalettePreview"]:not([ssr])')
     .waitFor({ state: "attached" });
+  const polarity = await page.locator("html").getAttribute("data-ut-polarity");
+  const expectedInitial = polarity === "light" ? "Dawn" : "Gruvbox";
+  await proof.getByRole("radio", { name: expectedInitial, checked: true }).waitFor();
+  const initial = await accent();
   await proof.getByRole("radio", { checked: true }).focus();
   await page.keyboard.press("ArrowRight");
-  await proof.getByRole("radio", { name: "Dawn", checked: true }).waitFor();
+  const expectedNext = polarity === "light" ? "Gruvbox" : "Wave";
+  await proof.getByRole("radio", { name: expectedNext, checked: true }).waitFor();
   assert.notEqual(await accent(), initial);
   await page.getByRole("link", { name: "Explore Components" }).click();
   await page.locator('main a[href="/utsuri/components/button"]').first().click();

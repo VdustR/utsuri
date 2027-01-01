@@ -3,17 +3,9 @@ import { sitePath } from "../../lib/sitePath";
 import Layout from "../../layouts/Layout.astro";
 import {
   CATEGORY_LABELS,
+  CATEGORY_ORDER,
   getComponentsByCategory,
-  type ComponentCategory,
 } from "../../data/components";
-
-const categories: ComponentCategory[] = [
-  "general",
-  "navigation",
-  "data-entry",
-  "data-display",
-  "feedback",
-];
 ---
 
 <Layout title="Components" current="components">
@@ -25,7 +17,7 @@ const categories: ComponentCategory[] = [
   </article>
 
   <section class="site-grid">
-    {categories.map((cat) => {
+    {CATEGORY_ORDER.map((cat) => {
       const docs = getComponentsByCategory(cat);
       return (
         <div class="ut-card" style="display:flex;flex-direction:column;gap:12px;">

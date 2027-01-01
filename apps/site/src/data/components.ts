@@ -21,6 +21,14 @@ export interface ComponentDoc {
   example: string;
 }
 
+export const CATEGORY_ORDER: readonly ComponentCategory[] = [
+  "general",
+  "navigation",
+  "data-entry",
+  "data-display",
+  "feedback",
+];
+
 export const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   general: "General & Layout",
   navigation: "Navigation",
@@ -86,7 +94,7 @@ export function Example() {
   },
   {
     slug: "icon",
-    name: "Icon (Phosphor)",
+    name: "Icon",
     category: "general",
     optics: "none",
     summary:
@@ -344,7 +352,7 @@ export function Example() {
   },
   {
     slug: "command-palette",
-    name: "Command Palette (⌘K)",
+    name: "Command Palette",
     category: "navigation",
     optics: "none",
     summary:
@@ -448,7 +456,7 @@ export function Example() {
   },
   {
     slug: "input",
-    name: "Input, Textarea & Field",
+    name: "Input",
     category: "data-entry",
     optics: "none",
     summary: "Form fields with themed caret color, focus-visible ring, helper hints, and error messaging.",
@@ -602,7 +610,7 @@ export function Example() {
   // 4. Data Display
   {
     slug: "badge",
-    name: "Badge, Tag & Avatar",
+    name: "Badge & Tag",
     category: "data-display",
     optics: "none",
     summary: "Compact status indicators, category labels, and circular user initials/portraits.",
@@ -678,7 +686,7 @@ export function Example() {
     category: "data-display",
     optics: "ambient",
     summary:
-      "H1 Direct labels the latest values on lines and the tips of single-series columns. Charts use the active Utsuri palette and support live updates with TanStack Charts.",
+      "Direct value labels mark the latest values on lines and the tips of single-series columns. Charts use the active Utsuri palette and support live updates with TanStack Charts.",
     variants: [
       {
         name: "ChartStreamBar",
@@ -756,33 +764,6 @@ export function Example() {
   );
 }`,
   },
-  {
-    slug: "popover",
-    name: "Popover & Tooltip",
-    category: "data-display",
-    optics: "interactive",
-    summary: "Anchored floating surfaces for rich contextual info (Popover) or brief text hints (Tooltip).",
-    variants: [
-      {
-        name: "Popover",
-        usage: "Click-triggered interactive panel with title, description, and close action.",
-      },
-      { name: "Tooltip", usage: "Hover/focus-triggered brief label (never put interactive buttons inside)." },
-    ],
-    useCases: {
-      whenToUse: ["Supplemental explanations or lightweight secondary controls without leaving context."],
-      whenNotToUse: ["Critical confirmations requiring attention — use Dialog."],
-    },
-    a11y: ["Escape closes immediately and restores focus; smooth 200ms/150ms anchored transition."],
-    example: `import { Button, Popover, Tooltip } from "utsuri";
-
-export function Example() {
-  return <>
-    <Popover trigger="Info" title="Details" description="..." />
-    <Tooltip content="Shortcut ⌘K"><Button>Hint</Button></Tooltip>
-  </>;
-}`,
-  },
 
   // 5. Feedback & Overlays
   {
@@ -826,7 +807,7 @@ export function Example() {
   },
   {
     slug: "color-picker",
-    name: "ColorPicker",
+    name: "Color Picker",
     category: "data-entry",
     optics: "none",
     summary:
@@ -1008,6 +989,33 @@ export function Example() {
 }`,
   },
   {
+    slug: "popover",
+    name: "Popover",
+    category: "feedback",
+    optics: "interactive",
+    summary: "Anchored floating surface for rich contextual information and lightweight secondary controls.",
+    variants: [
+      {
+        name: "Popover",
+        usage: "Click-triggered interactive panel with title, description, and close action.",
+      },
+      { name: "Tooltip", usage: "Hover/focus-triggered brief label (never put interactive buttons inside)." },
+    ],
+    useCases: {
+      whenToUse: ["Supplemental explanations or lightweight secondary controls without leaving context."],
+      whenNotToUse: ["Critical confirmations requiring attention — use Dialog."],
+    },
+    a11y: ["Escape closes immediately and restores focus; smooth 200ms/150ms anchored transition."],
+    example: `import { Button, Popover, Tooltip } from "utsuri";
+
+export function Example() {
+  return <>
+    <Popover trigger="Info" title="Details" description="..." />
+    <Tooltip content="Shortcut ⌘K"><Button>Hint</Button></Tooltip>
+  </>;
+}`,
+  },
+  {
     slug: "toast",
     name: "Toast & Notifications",
     category: "feedback",
@@ -1082,4 +1090,8 @@ export function Example() {
 
 export function getComponentsByCategory(category: ComponentCategory): ComponentDoc[] {
   return COMPONENT_DOCS.filter((c) => c.category === category);
+}
+
+export function getOrderedComponents(): ComponentDoc[] {
+  return CATEGORY_ORDER.flatMap((category) => getComponentsByCategory(category));
 }

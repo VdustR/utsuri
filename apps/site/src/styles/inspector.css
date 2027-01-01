@@ -171,7 +171,7 @@
   }
 }
 
-.inspection-reset.ut-btn {
+.inspection-reset.ut-btn[data-low-contrast="true"] {
   background: light-dark(#faf9f5, #212120);
   color: light-dark(#24231f, #faf9f5);
   border-color: currentColor;
