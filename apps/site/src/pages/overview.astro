@@ -1,6 +1,55 @@
 ---
 import { sitePath } from "../lib/sitePath";
+import { version } from "../../../../packages/utsuri/package.json";
 import Layout from "../layouts/Layout.astro";
+import { CodeBlock } from "../components/CodeBlock";
+
+const installSnippet = `# Install the beta package (or pack a local tarball with \`bun --cwd packages/utsuri pack\`)
+bun add utsuri
+
+# Or clone the workspace and open the local catalog
+git clone https://github.com/VdustR/utsuri.git && cd utsuri
+bun install && bun run build:packages && bun run site:dev`;
+
+const stylesSnippet = `// Full stylesheet with layered reset, tokens, base, components, and utilities
+import "utsuri/styles.css";
+
+// Skip global reset when Tailwind or your host owns the reset:
+// import "utsuri/no-reset.css";
+
+// Adopt the shared Constructable Stylesheet inside a ShadowRoot:
+// import { adoptStyles } from "utsuri/shadow";
+// adoptStyles(shadowRoot);`;
+
+const ssrSnippet = `import { preferencesScript } from "utsuri/tokens";
+
+const initTheme = preferencesScript({
+  defaultDark: "gruvbox-dark",
+  defaultLight: "rose-pine-dawn",
+});
+
+// Inline synchronously in <head> before first paint (Astro, Next.js, or custom SSR):
+// <script dangerouslySetInnerHTML={{ __html: initTheme }} />`;
+
+const providerSnippet = `import "utsuri/styles.css";
+import { Button, ThemeProvider, useTheme } from "utsuri";
+
+function ThemeToggle() {
+  const { polarity, setMode } = useTheme();
+  return (
+    <Button onClick={() => setMode(polarity === "dark" ? "light" : "dark")}>
+      Switch to {polarity === "dark" ? "light" : "dark"}
+    </Button>
+  );
+}
+
+export function App() {
+  return (
+    <ThemeProvider defaultDark="gruvbox-dark" defaultLight="rose-pine-dawn">
+      <ThemeToggle />
+    </ThemeProvider>
+  );
+}`;
 
 const landingJsonLd = {
   "@context": "https://schema.org",
@@ -48,6 +97,48 @@ const landingJsonLd = {
       <div class="ut-muted" style="font-size:var(--ut-type-caption);">GPU budget</div>
       <strong class="ut-display" style="font-size:1.35rem;">0 FPS Idle</strong>
       <div class="ut-muted" style="font-size:var(--ut-type-caption);">Auto CSS fallback</div>
+    </div>
+  </section>
+
+  <!-- Installation & SSR Setup Guide -->
+  <section class="ut-card" id="setup" style="scroll-margin-block-start:80px;">
+    <div class="site-row" style="justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+      <h2 class="ut-display" style="font-size:1.35rem;margin:0;">Installation &amp; Setup</h2>
+      <span class="ut-badge" data-tone="accent">Beta · v{version}</span>
+    </div>
+    <p class="ut-muted" style="margin-bottom:16px;">
+      Utsuri is currently in public beta (<code>v{version}</code>, Apache-2.0) for <strong>React 19</strong> (<code>react</code> &amp; <code>react-dom &gt;= 19</code>) and <strong>Node.js 22+</strong>. Install the package directly or test from a local workspace checkout.
+    </p>
+
+    <div class="site-setup-steps">
+      <div class="site-setup-step">
+        <h3 class="site-setup-step-title">Install or run locally</h3>
+        <CodeBlock client:visible lang="bash" filename="Terminal" code={installSnippet} />
+      </div>
+
+      <div class="site-setup-step">
+        <h3 class="site-setup-step-title">1. Load a stylesheet entry</h3>
+        <p class="ut-muted">
+          Import <code>utsuri/styles.css</code> once per document. Use <code>utsuri/no-reset.css</code> when Tailwind or your host owns the reset, or <code>adoptStyles(shadowRoot)</code> from <code>utsuri/shadow</code> for isolated Shadow DOM trees.
+        </p>
+        <CodeBlock client:visible lang="tsx" filename="styles.ts" code={stylesSnippet} />
+      </div>
+
+      <div class="site-setup-step">
+        <h3 class="site-setup-step-title">2. Zero-FOUC SSR &lt;head&gt; script</h3>
+        <p class="ut-muted">
+          Call <code>preferencesScript()</code> from the DOM-free <code>utsuri/tokens</code> entry to restore polarity, <code>color-scheme</code>, and cached <code>.itermcolors</code> CSS variables synchronously before first paint.
+        </p>
+        <CodeBlock client:visible lang="tsx" filename="Document.tsx" code={ssrSnippet} />
+      </div>
+
+      <div class="site-setup-step">
+        <h3 class="site-setup-step-title">3. Drop-in React theming with &lt;ThemeProvider&gt;</h3>
+        <p class="ut-muted">
+          Wrap your app root in <code>&lt;ThemeProvider&gt;</code> and call <code>useTheme()</code> from <code>utsuri</code> to switch modes, presets, or custom palettes. Need pre-configured code for your favorite palette? <a href={sitePath("/tokens")}>Export CSS or setup code in Theme Studio</a>.
+        </p>
+        <CodeBlock client:visible lang="tsx" filename="App.tsx" code={providerSnippet} />
+      </div>
     </div>
   </section>
 

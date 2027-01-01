@@ -317,6 +317,15 @@ export function importItermColorsXml(xmlText: string, fileName = "Imported Theme
   return parsed;
 }
 
+export function getCompanionTheme(prefs: SitePreferences = currentPrefs): ResolvedTheme {
+  const polarity = getEffectivePolarity(prefs.mode);
+  const companionSource =
+    polarity === "dark"
+      ? (prefs.customLight ?? PRESETS[prefs.lightTheme])
+      : (prefs.customDark ?? PRESETS[prefs.darkTheme]);
+  return resolveTheme(companionSource);
+}
+
 export function exportActiveItermColors(): void {
   if (typeof document === "undefined") return;
   const source = getActiveSource(currentPrefs);
