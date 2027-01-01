@@ -3,9 +3,7 @@ import { HOUSE_ICON_FILL, HOUSE_ICON_REGULAR } from "../lib/homeIcon";
 import { revealCurrent } from "../lib/navigationPosition";
 import React, { useState } from "react";
 import { Drawer, Icon } from "utsuri";
-import { CATEGORY_LABELS, getComponentsByCategory, type ComponentCategory } from "../data/components";
-
-const CATEGORIES: ComponentCategory[] = ["general", "navigation", "data-entry", "data-display", "feedback"];
+import { CATEGORY_LABELS, CATEGORY_ORDER, getComponentsByCategory } from "../data/components";
 
 export function MobileNavDrawer({ current, currentSlug }: { current?: string; currentSlug?: string }) {
   const [open, setOpen] = useState(false);
@@ -121,7 +119,7 @@ export function MobileNavDrawer({ current, currentSlug }: { current?: string; cu
             </a>
           </div>
 
-          {CATEGORIES.map((cat) => {
+          {CATEGORY_ORDER.map((cat) => {
             const items = getComponentsByCategory(cat);
             const isOpen = current === `components-${cat}` || items.some((doc) => doc.slug === currentSlug);
             return (

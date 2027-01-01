@@ -10,8 +10,8 @@ import { MobileNavDrawer } from "../components/MobileNavDrawer";
 import { SiteSearch } from "../components/SiteSearch";
 import {
   CATEGORY_LABELS,
+  CATEGORY_ORDER,
   getComponentsByCategory,
-  type ComponentCategory,
 } from "../data/components";
 
 interface Props {
@@ -71,12 +71,16 @@ const structuredData = jsonLd
     ? [defaultJsonLd, ...jsonLd]
     : [defaultJsonLd, jsonLd]
   : [defaultJsonLd];
-const categories: ComponentCategory[] = [
-  "general",
-  "navigation",
-  "data-entry",
-  "data-display",
-  "feedback",
+const isComponents =
+  current === "components" ||
+  Boolean(current?.startsWith("components-")) ||
+  Boolean(currentSlug);
+const headerNav: ReadonlyArray<{ href: string; label: string; active: boolean }> = [
+  { href: "/overview", label: "Overview", active: current === "overview" },
+  { href: "/why-utsuri", label: "Why Utsuri", active: current === "why-utsuri" },
+  { href: "/components", label: "Components", active: isComponents },
+  { href: "/templates", label: "Templates", active: current === "templates" },
+  { href: "/tokens", label: "Tokens", active: current === "tokens" },
 ];
 
 const iconHouse = renderHouseIconSvg(current === "home");
@@ -155,7 +159,16 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
           </a>
         </div>
 
-        <slot name="navigation" />
+        <nav class="site-header-nav" aria-label="Primary">
+          {headerNav.map((item) => (
+            <a
+              href={sitePath(item.href)}
+              aria-current={item.active ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
         <div class="site-row" style="gap:10px;">
           <SiteSearch client:load />
           <HeaderThemeControls client:load />
@@ -200,7 +213,7 @@ const iconCaret = renderIconSvg("caret-right", { size: "sm" });
             </a>
           </div>
 
-          {categories.map((cat) => {
+          {CATEGORY_ORDER.map((cat) => {
             const items = getComponentsByCategory(cat);
             const isOpen =
               current === `components-${cat}` ||

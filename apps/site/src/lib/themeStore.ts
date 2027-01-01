@@ -241,6 +241,38 @@ export function setPolarityPreset(polarity: Polarity, presetId: PresetId): void 
   }
 }
 
+export function applyPresetToSite(presetId: PresetId, origin?: ThemeTransitionOrigin): void {
+  const preset = PRESETS[presetId];
+  const pairMatch = Object.values(THEME_PAIRS).find(
+    (pair) => pair.dark === presetId || pair.light === presetId,
+  );
+  if (preset.polarity === "dark") {
+    applyPreferences(
+      {
+        ...currentPrefs,
+        mode: "dark",
+        pairId: pairMatch && currentPrefs.lightTheme === pairMatch.light ? pairMatch.id : "custom",
+        darkTheme: presetId,
+        customDark: null,
+      },
+      true,
+      origin ?? null,
+    );
+  } else {
+    applyPreferences(
+      {
+        ...currentPrefs,
+        mode: "light",
+        pairId: pairMatch && currentPrefs.darkTheme === pairMatch.dark ? pairMatch.id : "custom",
+        lightTheme: presetId,
+        customLight: null,
+      },
+      true,
+      origin ?? null,
+    );
+  }
+}
+
 export function updateSwatchColor(key: keyof ItermSwatches, hex: string): void {
   const rgb = hexToRgb(hex);
   if (!rgb) return;
