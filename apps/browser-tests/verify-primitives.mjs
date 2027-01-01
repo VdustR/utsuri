@@ -28,6 +28,43 @@ export async function verifyPrimitives(page, base) {
   await page.keyboard.press("Control+Enter");
   assert.equal(await page.evaluate(() => window.__wave5.committed.length), 1);
 
+  // Tab focus into a Textarea near the bottom viewport edge reveals the full box (not just caret line 1)
+  const edgeReveal = await page.evaluate(async () => {
+    const el = document.querySelector("#ta-autosize");
+    const rect = el.getBoundingClientRect();
+    const targetScrollY = Math.max(0, window.scrollY + rect.top - (window.innerHeight - 24));
+    const spacer = document.createElement("div");
+    spacer.style.height = "1200px";
+    document.body.prepend(spacer);
+    const updatedRect = el.getBoundingClientRect();
+    window.scrollTo({
+      top: window.scrollY + updatedRect.top - (window.innerHeight - 24),
+      behavior: "instant",
+    });
+    const anchor = document.createElement("button");
+    el.before(anchor);
+    anchor.focus();
+    anchor.remove();
+    return { targetScrollY };
+  });
+  assert.ok(edgeReveal);
+  await page.keyboard.press("Tab");
+  const afterEdgeTab = await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    const el = document.activeElement;
+    const r = el.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    const ok = el.id === "ta-autosize" && el.contains(hit) && r.bottom <= window.innerHeight;
+    document.body.firstElementChild?.remove();
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return { ok, id: el.id, bottom: Math.round(r.bottom), innerHeight: window.innerHeight };
+  });
+  assert.equal(
+    afterEdgeTab.ok,
+    true,
+    `Textarea Tab focus should reveal full box: ${JSON.stringify(afterEdgeTab)}`,
+  );
+
   // 2. IconButton optics, tooltip, and focusableWhenDisabled
   const ibPrimary = page.locator("#ib-primary");
   const ibGhost = page.locator("#ib-ghost");
@@ -205,6 +242,7 @@ export async function verifyPrimitives(page, base) {
   assert.equal(await tableSection.locator("table.ut-table").getAttribute("aria-busy"), "true");
   assert.equal(await tableSection.locator("tbody tr[data-loading]").count(), 3);
 
+  await page.mouse.move(0, 0);
   console.log(
     "PASS [primitives] Wave 5B primitives, FileDropZone accept, DatePicker, and DataTable production features",
   );

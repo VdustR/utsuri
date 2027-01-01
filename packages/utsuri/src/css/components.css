@@ -999,6 +999,7 @@
   .ut-textarea {
     padding: 8px 11px;
     min-height: 84px;
+    scroll-margin-block: var(--ut-space-2);
     resize: vertical;
   }
 

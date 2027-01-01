@@ -281,6 +281,7 @@ export function Textarea({
   ref,
   autosize = false,
   onCommit,
+  onFocus,
   onKeyDown,
   disabled,
   className,
@@ -301,6 +302,14 @@ export function Textarea({
       className={className ? `ut-textarea ${className}` : "ut-textarea"}
       data-autosize={autosize ? "" : undefined}
       disabled={isDisabled}
+      onFocus={(event) => {
+        onFocus?.(event);
+        if (!event.defaultPrevented && event.currentTarget.matches(":focus-visible")) {
+          // Chromium scrolls only the first caret line of a textarea on Tab focus, leaving the
+          // rest of the box clipped at the viewport edge. Reveal the full control box cleanly.
+          event.currentTarget.scrollIntoView?.({ behavior: "instant", block: "nearest", inline: "nearest" });
+        }
+      }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         if (
