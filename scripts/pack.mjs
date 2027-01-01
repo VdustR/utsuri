@@ -26,18 +26,22 @@ try {
     import assert from "node:assert/strict";
     import { createElement } from "react";
     import { renderToString } from "react-dom/server";
-    import { Button } from "utsuri";
+    import { Button, ThemeProvider, useTheme } from "utsuri";
     import { enableOptics } from "utsuri/optics";
     import { adoptStyles } from "utsuri/shadow";
-    import { inspectContrast, preferencesScript, resolveTheme } from "utsuri/tokens";
+    import { createThemeStore, inspectContrast, preferencesScript, resolveTheme } from "utsuri/tokens";
     import { existsSync } from "node:fs";
     import { createRequire } from "node:module";
     const resolve=createRequire(import.meta.url).resolve;
-    for(const file of ["LICENSE","NOTICE","THIRD_PARTY_NOTICES.md","TRADEMARKS.md","dist/index.d.ts"]) assert(existsSync("node_modules/utsuri/"+file),file);
+    assert(!existsSync("node_modules/utsuri/src"), "published tarball must not include src/");
+    for(const file of ["LICENSE","NOTICE","THIRD_PARTY_NOTICES.md","TRADEMARKS.md","dist/index.d.ts","dist/css/index.css","dist/css/no-reset.css"]) assert(existsSync("node_modules/utsuri/"+file),file);
     for(const css of ["utsuri/styles.css","utsuri/no-reset.css"]) assert(existsSync(resolve(css)));
-    for(const fn of [enableOptics,adoptStyles,preferencesScript]) assert.equal(typeof fn,"function");
+    for(const fn of [enableOptics,adoptStyles,preferencesScript,createThemeStore,ThemeProvider,useTheme]) assert.equal(typeof fn,"function");
     assert.equal(inspectContrast(resolveTheme("gruvbox-dark"), "AAA").minimum, 7);
-    assert.match(renderToString(createElement(Button,null,"Save")),/Save/);
+    const store = createThemeStore();
+    assert.equal(store.getState().polarity, "dark");
+    store.dispose();
+    assert.match(renderToString(createElement(ThemeProvider,null,createElement(Button,null,"Save"))),/Save/);
   `,
   );
   await Bun.$`node test.mjs`.cwd(folder);

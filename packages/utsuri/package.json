@@ -11,7 +11,6 @@
     "directory": "packages/utsuri"
   },
   "files": [
-    "src",
     "dist",
     "LICENSE",
     "NOTICE",
@@ -43,8 +42,14 @@
       "types": "./dist/css/shadow.d.ts",
       "default": "./dist/css/shadow.js"
     },
-    "./styles.css": "./src/css/index.css",
-    "./no-reset.css": "./src/css/no-reset.css"
+    "./styles.css": {
+      "utsuri-source": "./src/css/index.css",
+      "default": "./dist/css/index.css"
+    },
+    "./no-reset.css": {
+      "utsuri-source": "./src/css/no-reset.css",
+      "default": "./dist/css/no-reset.css"
+    }
   },
   "publishConfig": {
     "access": "public"

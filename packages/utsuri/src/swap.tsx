@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
 
 type Key = string | number | boolean;
 
@@ -7,7 +7,11 @@ type LabelKey<L extends Labels> =
   | (keyof L & (string | number))
   | ("true" | "false" extends keyof L ? boolean : never);
 
-export type SwapProps<L extends Labels = Labels> = { className?: string } & (
+export type SwapProps<L extends Labels = Labels> = {
+  ref?: Ref<HTMLSpanElement>;
+  className?: string;
+  style?: CSSProperties;
+} & (
   | { stateKey: LabelKey<NoInfer<L>>; labels: L; children?: never; reserve?: never }
   | { stateKey?: Key; children: ReactNode; reserve?: readonly string[]; labels?: never }
 );
@@ -31,11 +35,13 @@ export function ActionLabel({ children }: { children: ReactNode }) {
 }
 
 export function Swap<const L extends Labels>({
+  ref,
   stateKey,
   labels,
   children,
   reserve,
   className,
+  style,
 }: SwapProps<L>) {
   const key = String(stateKey);
   const choices: Record<string, string> | undefined = labels;
@@ -49,7 +55,7 @@ export function Swap<const L extends Labels>({
   const animated = stateKey !== undefined;
   const base = animated ? "ut-swap" : "ut-stable-text";
   return (
-    <span className={className ? base + " " + className : base}>
+    <span ref={ref} className={className ? base + " " + className : base} style={style}>
       {samples?.map((text, index) => (
         <span
           key={index}

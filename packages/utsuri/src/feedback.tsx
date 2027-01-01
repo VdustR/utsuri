@@ -1,22 +1,36 @@
 import { useI18n } from "./localization.js";
 import { reorderRef } from "./optics/flip.js";
 import { Swap } from "./swap.js";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { Icon } from "./icons/react.js";
 
 export interface InlineFeedbackProps {
+  ref?: Ref<HTMLSpanElement>;
+  className?: string;
+  style?: CSSProperties;
   children?: ReactNode;
   error?: boolean;
   reserve?: readonly string[];
 }
 
-export function InlineFeedback({ children, error, reserve }: InlineFeedbackProps) {
+export function InlineFeedback({ ref, className, style, children, error, reserve }: InlineFeedbackProps) {
+  const baseClass = error ? "ut-feedback ut-field-error" : "ut-feedback ut-field-hint";
   return (
     <span
+      ref={ref}
       role="status"
       aria-atomic="true"
-      className={error ? "ut-feedback ut-field-error" : "ut-feedback ut-field-hint"}
+      className={className ? `${baseClass} ${className}` : baseClass}
+      style={style}
     >
       {reserve ? <Swap reserve={reserve}>{children}</Swap> : children}
     </span>

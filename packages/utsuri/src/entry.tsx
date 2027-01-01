@@ -6,12 +6,16 @@ import { Swap } from "./swap.js";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Icon } from "./icons/react.js";
 import { Input } from "@base-ui/react/input";
-import { useImperativeHandle, useId, useRef, useState } from "react";
+import { useImperativeHandle, useId, useRef, useState, type CSSProperties, type Ref } from "react";
 import { useDisabled } from "./disabled.js";
 import { useFormReset } from "./form-reset.js";
+import { useMergedRefs } from "./merge-refs.js";
 import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 
 interface EntryProps {
+  ref?: Ref<HTMLFieldSetElement>;
+  className?: string;
+  style?: CSSProperties;
   label: string;
   name: string;
   disabled?: boolean;
@@ -32,6 +36,9 @@ export interface DateRangeFieldProps extends EntryProps {
 }
 
 export function DateRangeField({
+  ref,
+  className,
+  style,
   name,
   label,
   startLabel,
@@ -54,7 +61,8 @@ export function DateRangeField({
   const range = { start: source.start && isoDay(source.start), end: source.end && isoDay(source.end) };
   min = min && isoDay(min);
   max = max && isoDay(max);
-  const root = useFormReset(() => setLocal(defaultValue));
+  const root = useFormReset<HTMLFieldSetElement>(() => setLocal(defaultValue));
+  const mergedRoot = useMergedRefs(root, ref);
   const inactive = useDisabled(disabled);
   const errorId = useId();
   const reversed = !inactive && range.end !== "" && range.end < range.start;
@@ -64,7 +72,12 @@ export function DateRangeField({
     onValueChange?.(next);
   };
   return (
-    <fieldset className="ut-fieldset" ref={root} disabled={inactive}>
+    <fieldset
+      className={className ? `ut-fieldset ${className}` : "ut-fieldset"}
+      style={style}
+      ref={mergedRoot}
+      disabled={inactive}
+    >
       <legend className="ut-field-label">{label}</legend>
       <div className="ut-control-row">
         {(["start", "end"] as const).map((part) => (
@@ -113,6 +126,9 @@ export function uniqueTags(tags: readonly string[]) {
 }
 
 export function TagInput({
+  ref,
+  className,
+  style,
   label,
   name,
   disabled,
@@ -145,13 +161,14 @@ export function TagInput({
   const [duplicate, setDuplicate] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const errorId = useId();
-  const root = useFormReset(() => {
+  const root = useFormReset<HTMLFieldSetElement>(() => {
     setEdit(undefined);
     composing.current = false;
     setLocal(uniqueTags(defaultValue));
     setDraft("");
     setDuplicate(false);
   });
+  const mergedRoot = useMergedRefs(root, ref);
   const update = (next: string[]) => {
     if (value === undefined) setLocal(next);
     setDuplicate(false);
@@ -171,7 +188,12 @@ export function TagInput({
     update([...tags, tag]);
   };
   return (
-    <fieldset className="ut-fieldset" ref={root} disabled={inactive}>
+    <fieldset
+      className={className ? `ut-fieldset ${className}` : "ut-fieldset"}
+      style={style}
+      ref={mergedRoot}
+      disabled={inactive}
+    >
       <legend className="ut-field-label">{label}</legend>
       {tags.length > 0 && (
         <ul ref={reorderRef} className="ut-control-row">
@@ -288,6 +310,9 @@ export interface UploadQueueHandle {
 }
 
 export function FilePicker({
+  ref,
+  className,
+  style,
   label,
   name,
   disabled,
@@ -318,11 +343,12 @@ export function FilePicker({
   const [issue, setIssue] = useState<"multiple" | "size">();
   const error = issue === "multiple" ? multipleError : issue === "size" ? sizeError : undefined;
   const status = useId();
-  const root = useFormReset(() => {
+  const root = useFormReset<HTMLFieldSetElement>(() => {
     setFiles([]);
     setIssue(undefined);
     onFilesChange?.([]);
   });
+  const mergedRoot = useMergedRefs(root, ref);
   useImperativeHandle(batchRef, () => ({
     enqueue: (files) => {
       if (files.length) select(files);
@@ -352,8 +378,9 @@ export function FilePicker({
   };
   return (
     <fieldset
-      ref={root}
-      className="ut-drop-zone"
+      ref={mergedRoot}
+      className={className ? `ut-drop-zone ${className}` : "ut-drop-zone"}
+      style={style}
       disabled={inactive}
       data-dragging={(!inactive && dragging) || undefined}
       onDragOver={(event) => {

@@ -26,6 +26,11 @@ const shadow = await Bun.build({
 });
 if (!shadow.success) throw new AggregateError(shadow.logs, "Failed to inline Shadow DOM styles");
 
+const cssDir = resolve(root, "src/css");
+for (const file of new Bun.Glob("*.css").scanSync(cssDir)) {
+  await Bun.write(resolve(root, "dist/css", file), Bun.file(resolve(cssDir, file)));
+}
+
 for (const name of ["LICENSE", "NOTICE", "TRADEMARKS.md", "THIRD_PARTY_NOTICES.md"]) {
   await Bun.write(resolve(root, name), Bun.file(resolve(import.meta.dir, "..", name)));
 }

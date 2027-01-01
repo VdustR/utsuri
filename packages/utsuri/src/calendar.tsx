@@ -26,6 +26,9 @@ type Selection<T> = {
 };
 
 type CalendarConfig = {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   label: string;
   name?: string;
   locale?: string;
@@ -296,9 +299,10 @@ function DateSelection<T>({
 export function Calendar(props: CalendarProps) {
   const { locale, direction } = useI18n(props.locale);
   const inactive = useDisabled(props.disabled);
+  const { ref, className, style } = props;
   return (
     <I18nProvider locale={locale}>
-      <div dir={direction} lang={locale}>
+      <div ref={ref} className={className} style={style} dir={direction} lang={locale}>
         <CalendarBody key={props.mode ?? "single"} {...normalize(props)} inactive={inactive} />
       </div>
     </I18nProvider>

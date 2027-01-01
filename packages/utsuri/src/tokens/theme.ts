@@ -333,7 +333,7 @@ export function applyThemeWithTransition(
     options.onApplied?.();
   };
 
-  if (typeof document === "undefined" || typeof window === "undefined") {
+  if (typeof document === "undefined" || typeof window === "undefined" || el !== document.documentElement) {
     applyNow();
     return;
   }
@@ -405,5 +405,5 @@ export function preferencesScript(options: PreferencesScriptOptions = {}): strin
   const varsKey = JSON.stringify(`${storageKey}-vars`);
   const dark = JSON.stringify(options.defaultDark ?? THEME_PAIRS.default.dark);
   const light = JSON.stringify(options.defaultLight ?? THEME_PAIRS.default.light);
-  return `(function(){try{var raw=localStorage.getItem(${key});var p=raw?JSON.parse(raw):{};var mode=p.mode||p.polarity||"device";var isLight=mode==="light"||(mode==="device"&&window.matchMedia("(prefers-color-scheme: light)").matches);var pol=isLight?"light":"dark";var tid=isLight?(p.customLight&&p.customLight.id?p.customLight.id:(p.pairId==="default"?${light}:p.lightTheme||p.theme||${light})):(p.customDark&&p.customDark.id?p.customDark.id:(p.darkTheme||p.theme||${dark}));var el=document.documentElement;el.dataset.utPolarity=pol;el.dataset.utTheme=tid;el.style.colorScheme=pol;if(p.surface)el.dataset.utSurface=p.surface;if(p.opticsEnabled===false){el.dataset.utOptics="off";el.style.setProperty("--ut-optics-indicator-opacity","1");}var vRaw=localStorage.getItem(${varsKey});if(vRaw){var cache=JSON.parse(vRaw);var slot=cache&&cache[pol];if(slot&&slot.id===tid&&slot.vars){var ks=Object.keys(slot.vars);for(var i=0;i<ks.length;i++)el.style.setProperty(ks[i],slot.vars[ks[i]]);if(slot.vars["--ut-link"])el.style.setProperty("--ut-focus",slot.vars["--ut-link"]);}}}catch(e){}})();`;
+  return `(function(){try{var raw=localStorage.getItem(${key});var p=raw?JSON.parse(raw):{};var mode=p.mode||p.polarity||"device";var isLight=mode==="light"||(mode==="device"&&window.matchMedia("(prefers-color-scheme: light)").matches);var pol=isLight?"light":"dark";var tid=isLight?(p.customLight&&p.customLight.id?p.customLight.id:(p.pairId==="default"?${light}:p.lightTheme||p.theme||${light})):(p.customDark&&p.customDark.id?p.customDark.id:(p.pairId==="default"?${dark}:p.darkTheme||p.theme||${dark}));var el=document.documentElement;el.dataset.utPolarity=pol;el.dataset.utTheme=tid;el.style.colorScheme=pol;if(p.surface)el.dataset.utSurface=p.surface;if(p.opticsEnabled===false){el.dataset.utOptics="off";el.style.setProperty("--ut-optics-indicator-opacity","1");}var vRaw=localStorage.getItem(${varsKey});if(vRaw){var cache=JSON.parse(vRaw);var slot=cache&&cache[pol];if(slot&&slot.id===tid&&slot.vars){var ks=Object.keys(slot.vars);for(var i=0;i<ks.length;i++)el.style.setProperty(ks[i],slot.vars[ks[i]]);if(slot.vars["--ut-link"])el.style.setProperty("--ut-focus",slot.vars["--ut-link"]);}}}catch(e){}})();`;
 }

@@ -1,4 +1,5 @@
 import { useI18n } from "./localization.js";
+import { useMergedRefs } from "./merge-refs.js";
 import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 import { useControlState } from "./control-state.js";
 import { isComposingKey, commitEnter, SearchInput } from "./input-intelligence.js";
@@ -31,11 +32,17 @@ export type PaginationProps = (
   | { page: number; defaultPage?: never }
   | { page?: undefined; defaultPage?: number }
 ) & {
+  ref?: React.Ref<HTMLElement>;
+  className?: string;
+  style?: React.CSSProperties;
   totalPages: number;
   onPageChange: (page: number) => void;
 };
 
 export function Pagination({
+  ref,
+  className,
+  style,
   page: controlled,
   defaultPage = 1,
   totalPages,
@@ -56,7 +63,7 @@ export function Pagination({
     if (jump.current) jump.current.value = digits(current);
   }, [current, last, digits]);
   return (
-    <nav aria-label={text("pagination")}>
+    <nav ref={ref} className={className} style={style} aria-label={text("pagination")}>
       <ul
         ref={glideRef}
         className="ut-pagination-list"
@@ -149,6 +156,9 @@ export function Pagination({
 export type TableDensity = "compact" | "default" | "relaxed";
 
 export interface DataTableProps<TData> {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   viewKey?: string | number;
   data: TData[];
   getRowId?: (row: TData) => string | number;
@@ -175,6 +185,9 @@ function revealTableFocus(target: HTMLElement) {
 }
 
 export function DataTable<TData>({
+  ref,
+  className,
+  style,
   viewKey,
   data,
   getRowId,
@@ -313,7 +326,11 @@ export function DataTable<TData>({
     virtualRows.length > 0 ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end : 0;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div
+      ref={ref}
+      className={className}
+      style={{ display: "flex", flexDirection: "column", gap: 12, ...style }}
+    >
       {(searchable || toolbarExtra) && (
         <div className="ut-toolbar">
           <div className="ut-toolbar-group">
@@ -554,6 +571,9 @@ export interface VirtualListHandle {
 }
 
 export interface VirtualListProps<TItem> {
+  ref?: React.Ref<VirtualListHandle>;
+  className?: string;
+  style?: React.CSSProperties;
   header?: React.ReactNode;
   items: readonly TItem[];
   getItemKey?: (item: TItem) => string | number;
@@ -563,11 +583,15 @@ export interface VirtualListProps<TItem> {
   orientation?: "vertical" | "horizontal";
   dynamicSize?: boolean;
   gap?: number;
+  /** @deprecated Pass React 19 `ref` instead. Kept for backward compatibility. */
   listRef?: React.Ref<VirtualListHandle>;
   renderItem: (item: TItem, index: number) => React.ReactNode;
 }
 
 export function VirtualList<TItem>({
+  ref,
+  className,
+  style,
   header,
   items,
   getItemKey,
@@ -610,8 +634,9 @@ export function VirtualList<TItem>({
     gap,
   });
 
+  const handleRef = useMergedRefs(ref, listRef);
   React.useImperativeHandle(
-    listRef,
+    handleRef,
     () => ({
       scrollToIndex: (index, options) => {
         virtualizer.scrollToIndex(index, options);
@@ -624,10 +649,10 @@ export function VirtualList<TItem>({
 
   return (
     <div
-      className="ut-scroll-frame"
+      className={className ? `ut-scroll-frame ${className}` : "ut-scroll-frame"}
       tabIndex={framed ? 0 : undefined}
       ref={framed ? parentRef : undefined}
-      style={framed ? { height: height + barHeight, boxSizing: "content-box" } : undefined}
+      style={framed ? { ...style, height: height + barHeight, boxSizing: "content-box" } : style}
     >
       {header != null && (
         <div ref={framed ? headerRef : undefined} className="ut-scroll-header">

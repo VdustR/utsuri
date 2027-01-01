@@ -51,7 +51,7 @@ test("new public components require a catalog example or an explicit composition
     ],
     input: ["ComposerInput", "PasswordInput", "SearchInput"],
     button: ["ButtonGroup", "Swap", "SizeMorph"],
-    fieldset: ["DisabledProvider", "Localization"],
+    fieldset: ["DisabledProvider", "Localization", "ThemeProvider"],
     card: ["Callout"],
     breadcrumb: ["Link"],
     drawer: ["SidebarShell"],

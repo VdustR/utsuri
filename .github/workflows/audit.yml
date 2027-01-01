@@ -14,5 +14,28 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: bun scripts/licenses.mjs
-      - run: bun audit --audit-level=high
+      - name: Verify dependency licenses
+        run: bun scripts/licenses.mjs
+      - name: Audit published utsuri package dependencies
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          (cd packages/utsuri && bun pm pack --quiet --destination "$tmp")
+          tarball="$(ls "$tmp"/utsuri-*.tgz)"
+          cat > "$tmp/package.json" <<EOF
+          {
+            "private": true,
+            "type": "module",
+            "dependencies": {
+              "utsuri": "file:$tarball",
+              "react": "19",
+              "react-dom": "19"
+            }
+          }
+          EOF
+          (cd "$tmp" && bun install --ignore-scripts && bun audit --audit-level=high)
+      - name: Audit workspace dev tooling (advisory — see #11)
+        # Tracks build-only catalog advisories such as @utsuri/site -> astro -> svgo -> css-select -> domutils.
+        continue-on-error: true
+        run: bun audit --audit-level=high

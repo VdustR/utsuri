@@ -27,6 +27,12 @@ export {
 export { useScrollContinuity, useScopedState } from "./continuity.js";
 export { useSensoryFeedback } from "./sensory.js";
 export { Localization, useLocalization, type LocalizationProps } from "./localization.js";
+export {
+  ThemeProvider,
+  useTheme,
+  type ThemeContextValue,
+  type ThemeProviderProps,
+} from "./theme-provider.js";
 export type { CalendarDay, Instant } from "./international.js";
 export * from "./display.js";
 export { Link, type LinkProps } from "./link.js";
@@ -168,16 +174,28 @@ import { DisabledContext, useDisabled } from "./disabled.js";
 export { DisabledProvider, useDisabled } from "./disabled.js";
 
 export interface FieldsetProps extends React.HTMLAttributes<HTMLFieldSetElement> {
+  ref?: React.Ref<HTMLFieldSetElement>;
   legend?: React.ReactNode;
   disabled?: boolean;
   children?: React.ReactNode;
 }
 
-export function Fieldset({ legend, disabled: localDisabled, className, children, ...props }: FieldsetProps) {
+export function Fieldset({
+  ref,
+  legend,
+  disabled: localDisabled,
+  className,
+  children,
+  ...props
+}: FieldsetProps) {
   const disabled = useDisabled(localDisabled);
   return (
     <DisabledContext.Provider value={disabled}>
-      <BaseFieldset.Root className={className ? `ut-fieldset ${className}` : "ut-fieldset"} {...props}>
+      <BaseFieldset.Root
+        ref={ref}
+        className={className ? `ut-fieldset ${className}` : "ut-fieldset"}
+        {...props}
+      >
         {legend && <BaseFieldset.Legend className="ut-field-label">{legend}</BaseFieldset.Legend>}
         {children}
       </BaseFieldset.Root>
@@ -365,6 +383,9 @@ export interface SelectOption {
 }
 
 type SelectOptions = AgentAttributes & {
+  ref?: React.Ref<HTMLButtonElement>;
+  className?: string;
+  style?: React.CSSProperties;
   name?: string;
   label: string;
   hideLabel?: boolean;
@@ -390,6 +411,9 @@ export function Combobox(props: ComboboxProps) {
 }
 
 function ChoiceField({
+  ref,
+  className,
+  style,
   name,
   label,
   hideLabel = false,
@@ -414,6 +438,7 @@ function ChoiceField({
   emptyText ??= text("noOptions");
   const [value, onValueChange, attach] = useControlState(controlled, defaultValue ?? "", notify, true);
   const triggerRef = useOptics<HTMLButtonElement>("interactive");
+  const mergedTriggerRef = useMergedRefs(triggerRef, ref);
   const isDisabled = useDisabled(disabled);
   const byValue = new Map(options.map((option) => [option.value, option]));
   if (byValue.size !== options.length)
@@ -431,8 +456,9 @@ function ChoiceField({
     </>
   );
   const triggerProps = {
-    ref: triggerRef,
-    className: "ut-select-trigger",
+    ref: mergedTriggerRef,
+    className: className ? `ut-select-trigger ${className}` : "ut-select-trigger",
+    style,
     "aria-label": triggerLabel ?? label,
     ...agentAttrs,
   };
@@ -998,6 +1024,9 @@ export interface SegmentedOption<T extends string = string> {
 }
 
 export type SegmentedControlProps<T extends string = string> = ValueProps<T> & {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   name?: string;
   disabled?: boolean;
   options: readonly SegmentedOption<T>[];
@@ -1005,6 +1034,9 @@ export type SegmentedControlProps<T extends string = string> = ValueProps<T> & {
 };
 
 export function SegmentedControl<T extends string = string>({
+  ref: userRef,
+  className,
+  style,
   disabled,
   name,
   value: controlled,
@@ -1025,13 +1057,8 @@ export function SegmentedControl<T extends string = string>({
     controlled ?? options.find((opt) => opt.value === selected)?.value ?? options[0]?.value ?? null;
   const inactive = useDisabled(disabled);
   const ref = useOptics<HTMLDivElement>("morph");
-  const bind = React.useCallback(
-    (node: HTMLDivElement | null) => {
-      ref.current = node;
-      attach(node);
-    },
-    [ref, attach],
-  );
+  const internalRef = useMergedRefs<HTMLDivElement>(ref, attach);
+  const bind = useMergedRefs<HTMLDivElement>(internalRef, userRef);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -1051,7 +1078,8 @@ export function SegmentedControl<T extends string = string>({
     <BaseRadioGroup
       ref={bind}
       name={name}
-      className="ut-segmented"
+      className={className ? `ut-segmented ${className}` : "ut-segmented"}
+      style={style}
       disabled={inactive}
       value={value}
       onValueChange={onValueChange}
@@ -1088,6 +1116,9 @@ export interface TabItem {
 }
 
 export type TabsProps = ValueProps<string> & {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   disabled?: boolean;
   keepMounted?: boolean;
   items: readonly TabItem[];
@@ -1095,6 +1126,9 @@ export type TabsProps = ValueProps<string> & {
 };
 
 export function Tabs({
+  ref,
+  className,
+  style,
   disabled,
   keepMounted,
   value: controlled,
@@ -1172,7 +1206,13 @@ export function Tabs({
   };
 
   return (
-    <BaseTabs.Root value={value} onValueChange={(next) => next !== null && onValueChange(next)}>
+    <BaseTabs.Root
+      ref={ref}
+      className={className}
+      style={style}
+      value={value}
+      onValueChange={(next) => next !== null && onValueChange(next)}
+    >
       <div
         className="ut-tabs-bar"
         data-overflow={overflow || undefined}
@@ -1241,12 +1281,18 @@ export function Tabs({
 
 export type SwitchProps = AgentAttributes &
   CheckedProps & {
+    ref?: React.Ref<HTMLSpanElement>;
+    className?: string;
+    style?: React.CSSProperties;
     name?: string;
     disabled?: boolean;
     "aria-label": string;
   };
 
 export function Switch({
+  ref,
+  className,
+  style,
   name,
   checked: controlled,
   defaultChecked,
@@ -1263,6 +1309,7 @@ export function Switch({
     notify,
     true,
   );
+  const mergedRef = useMergedRefs(attach, ref);
   const isDisabled = useDisabled(disabled);
   const agentAttrs = resolveAgentAttributes({
     "data-agent-confirm": agentConfirm,
@@ -1271,8 +1318,9 @@ export function Switch({
   });
   return (
     <BaseSwitch.Root
-      ref={attach}
-      className="ut-switch"
+      ref={mergedRef}
+      className={className ? `ut-switch ${className}` : "ut-switch"}
+      style={style}
       name={name}
       checked={checked}
       disabled={isDisabled}
@@ -1287,6 +1335,9 @@ export function Switch({
 
 export type CheckboxProps = AgentAttributes &
   CheckedProps & {
+    ref?: React.Ref<HTMLLabelElement>;
+    className?: string;
+    style?: React.CSSProperties;
     name?: string;
     indeterminate?: boolean;
     disabled?: boolean;
@@ -1294,6 +1345,9 @@ export type CheckboxProps = AgentAttributes &
   };
 
 export function Checkbox({
+  ref,
+  className,
+  style,
   name,
   checked: controlled,
   indeterminate,
@@ -1318,7 +1372,12 @@ export function Checkbox({
     "data-agent-secret": agentSecret,
   });
   return (
-    <label className="ut-checkbox-row" data-disabled={isDisabled ? "" : undefined}>
+    <label
+      ref={ref}
+      className={className ? `ut-checkbox-row ${className}` : "ut-checkbox-row"}
+      style={style}
+      data-disabled={isDisabled ? "" : undefined}
+    >
       <BaseCheckbox.Root
         ref={attach}
         className="ut-checkbox"
@@ -1340,6 +1399,9 @@ export function Checkbox({
 }
 
 export type PopoverProps = OverlayState & {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   title?: string;
   description?: string;
   children?: React.ReactNode;
@@ -1353,6 +1415,9 @@ export type PopoverProps = OverlayState & {
 };
 
 export function Popover({
+  ref,
+  className,
+  style,
   open,
   onOpenChange,
   finalFocus,
@@ -1387,7 +1452,12 @@ export function Popover({
       )}
       <BasePopover.Portal {...portal}>
         <BasePopover.Positioner side={side} align={align} sideOffset={6} style={overlayLayer}>
-          <BasePopover.Popup className="ut-popover-content" finalFocus={finalFocus}>
+          <BasePopover.Popup
+            ref={ref}
+            className={className ? `ut-popover-content ${className}` : "ut-popover-content"}
+            style={style}
+            finalFocus={finalFocus}
+          >
             {title && (
               <BasePopover.Title className="ut-popover-title ut-scroll-header">{title}</BasePopover.Title>
             )}
@@ -1440,6 +1510,9 @@ function hasVisibleText(node: React.ReactNode): boolean {
 }
 
 export interface TooltipProps {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   "aria-label"?: string;
   content: string;
   children: React.ReactNode;
@@ -1447,7 +1520,16 @@ export interface TooltipProps {
   delay?: number;
 }
 
-export function Tooltip({ content, children, "aria-label": label, side, delay }: TooltipProps) {
+export function Tooltip({
+  ref,
+  className,
+  style,
+  content,
+  children,
+  "aria-label": label,
+  side,
+  delay,
+}: TooltipProps) {
   const { portal } = useI18n();
   let trigger: React.ReactNode;
   if (isInteractiveTooltipChild(children)) {
@@ -1478,7 +1560,13 @@ export function Tooltip({ content, children, "aria-label": label, side, delay }:
       {trigger}
       <BaseTooltip.Portal {...portal}>
         <BaseTooltip.Positioner side={side} sideOffset={6} style={{ zIndex: "var(--ut-z-tooltip)" }}>
-          <BaseTooltip.Popup className="ut-tooltip-content">{content}</BaseTooltip.Popup>
+          <BaseTooltip.Popup
+            ref={ref}
+            className={className ? `ut-tooltip-content ${className}` : "ut-tooltip-content"}
+            style={style}
+          >
+            {content}
+          </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>
     </BaseTooltip.Root>
@@ -1495,6 +1583,9 @@ export interface AccordionItemData {
 }
 
 export interface AccordionProps extends AgentAttributes {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   disabled?: boolean;
   keepMounted?: boolean;
   items: readonly AccordionItemData[];
@@ -1507,6 +1598,9 @@ export interface AccordionProps extends AgentAttributes {
 }
 
 export function Accordion({
+  ref,
+  className,
+  style,
   disabled,
   keepMounted,
   items,
@@ -1528,7 +1622,9 @@ export function Accordion({
   });
   return (
     <BaseAccordion.Root
-      className="ut-accordion"
+      ref={ref}
+      className={className ? `ut-accordion ${className}` : "ut-accordion"}
+      style={style}
       data-variant={variant === "flush" ? "flush" : undefined}
       multiple={multiple}
       defaultValue={defaultValue}
@@ -1573,6 +1669,9 @@ export interface RadioOption {
 
 export type RadioGroupProps = AgentAttributes &
   ValueProps<string> & {
+    ref?: React.Ref<HTMLDivElement>;
+    className?: string;
+    style?: React.CSSProperties;
     name?: string;
     options: readonly RadioOption[];
     disabled?: boolean;
@@ -1580,6 +1679,9 @@ export type RadioGroupProps = AgentAttributes &
   };
 
 export function RadioGroup({
+  ref,
+  className,
+  style,
   name,
   value: controlled,
   defaultValue,
@@ -1592,6 +1694,7 @@ export function RadioGroup({
   "data-agent-secret": agentSecret,
 }: RadioGroupProps) {
   const [value, onValueChange, attach] = useControlState(controlled, defaultValue ?? "", notify, true);
+  const mergedRef = useMergedRefs<HTMLDivElement>(attach, ref);
   const isDisabled = useDisabled(disabled);
   const agentAttrs = resolveAgentAttributes({
     "data-agent-confirm": agentConfirm,
@@ -1601,8 +1704,9 @@ export function RadioGroup({
   return (
     <BaseRadioGroup
       name={name}
-      ref={attach}
-      className="ut-radio-group"
+      ref={mergedRef}
+      className={className ? `ut-radio-group ${className}` : "ut-radio-group"}
+      style={style}
       value={value}
       disabled={isDisabled}
       onValueChange={(next) => next !== null && onValueChange(next)}
@@ -1755,20 +1859,25 @@ function MenuPopup({
 }
 
 export interface ContextMenuProps {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   label: string;
   children: React.ReactNode;
   items: readonly MenuItemData[];
   disabled?: boolean;
 }
 
-export function ContextMenu({ label, children, items, disabled }: ContextMenuProps) {
+export function ContextMenu({ ref, className, style, label, children, items, disabled }: ContextMenuProps) {
   const triggerRef = useRef<HTMLDivElement>(null);
+  const mergedTriggerRef = useMergedRefs(triggerRef, ref);
   const inactive = useDisabled(disabled);
   return (
     <BaseContext.Root disabled={inactive}>
       <BaseContext.Trigger
-        className="ut-context"
-        ref={triggerRef}
+        className={className ? `ut-context ${className}` : "ut-context"}
+        style={style}
+        ref={mergedTriggerRef}
         role="group"
         aria-label={label}
         aria-haspopup="menu"
@@ -1803,14 +1912,23 @@ export function ContextMenu({ label, children, items, disabled }: ContextMenuPro
 }
 
 export interface MenubarProps {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   label: string;
   menus: readonly { label: string; items: readonly MenuItemData[]; disabled?: boolean }[];
 }
 
-export function Menubar({ label, menus }: MenubarProps) {
+export function Menubar({ ref, className, style, label, menus }: MenubarProps) {
   const { root } = useI18n();
   return (
-    <BaseMenubar modal={root ? false : undefined} aria-label={label} className="ut-control-row">
+    <BaseMenubar
+      ref={ref}
+      modal={root ? false : undefined}
+      aria-label={label}
+      className={className ? `ut-control-row ${className}` : "ut-control-row"}
+      style={style}
+    >
       {menus.map((menu) => (
         <DropdownMenu key={menu.label} trigger={menu.label} items={menu.items} disabled={menu.disabled} />
       ))}
@@ -1936,6 +2054,9 @@ export function CommandPalette({
 }
 
 export interface CopyButtonProps {
+  ref?: React.Ref<HTMLButtonElement>;
+  className?: string;
+  style?: React.CSSProperties;
   value: string | (() => string);
   label?: string;
   copiedLabel?: string;
@@ -1945,6 +2066,9 @@ export interface CopyButtonProps {
 }
 
 export function CopyButton({
+  ref,
+  className,
+  style,
   value,
   label,
   copiedLabel,
@@ -1969,6 +2093,9 @@ export function CopyButton({
   return (
     <>
       <Button
+        ref={ref}
+        className={className}
+        style={style}
         variant={variant}
         aria-label={label}
         disabled={disabled}
@@ -2016,6 +2143,9 @@ export function CopyButton({
 }
 
 export type SliderProps = ValueProps<number> & {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   name?: string;
   label: string;
   disabled?: boolean;
@@ -2025,6 +2155,9 @@ export type SliderProps = ValueProps<number> & {
 };
 
 export function Slider({
+  ref,
+  className,
+  style,
   label,
   name,
   value: controlled,
@@ -2037,13 +2170,14 @@ export function Slider({
 }: SliderProps) {
   const { locale } = useI18n();
   const [value, onValueChange, attach] = useControlState(controlled, defaultValue ?? min, notify, true);
+  const mergedRef = useMergedRefs<HTMLDivElement>(attach, ref);
   const isDisabled = useDisabled(disabled);
   const pct = `${Math.max(0, Math.min(100, ((value - min) / (max > min ? max - min : 1)) * 100))}%`;
   return (
     <BaseSlider.Root
       locale={locale}
-      ref={attach}
-      className="ut-slider"
+      ref={mergedRef}
+      className={className ? `ut-slider ${className}` : "ut-slider"}
       name={name}
       value={value}
       disabled={isDisabled}
@@ -2054,7 +2188,7 @@ export function Slider({
         if (typeof next === "number") onValueChange(next);
       }}
       aria-label={label}
-      style={{ "--slider-percent": pct } as React.CSSProperties}
+      style={{ ...style, "--slider-percent": pct } as React.CSSProperties}
     >
       <div className="ut-progress-head">
         <span>{label}</span>
@@ -2152,16 +2286,19 @@ export interface BreadcrumbItem {
 }
 
 export interface BreadcrumbProps {
+  ref?: React.Ref<HTMLElement>;
+  className?: string;
+  style?: React.CSSProperties;
   items: readonly BreadcrumbItem[];
   "aria-label"?: string;
 }
 
-export function Breadcrumb({ items, "aria-label": ariaLabel }: BreadcrumbProps) {
+export function Breadcrumb({ ref, className, style, items, "aria-label": ariaLabel }: BreadcrumbProps) {
   const { text } = useI18n();
   ariaLabel ??= text("breadcrumb");
   const disabled = useDisabled();
   return (
-    <nav aria-label={ariaLabel}>
+    <nav ref={ref} className={className} style={style} aria-label={ariaLabel}>
       <ol className="ut-breadcrumb">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
@@ -2208,6 +2345,9 @@ export function Breadcrumb({ items, "aria-label": ariaLabel }: BreadcrumbProps) 
 }
 
 export type ColorPickerProps = ValueProps<string> & {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   name?: string;
   label?: string;
   meta?: string;
@@ -2230,6 +2370,9 @@ function normalizeHex(input: string): string | null {
 }
 
 export function ColorPicker({
+  ref,
+  className,
+  style,
   label,
   meta,
   name,
@@ -2242,6 +2385,7 @@ export function ColorPicker({
 }: ColorPickerProps) {
   const { text, portal } = useI18n();
   const [value, onValueChange, attach] = useControlState(controlled, defaultValue ?? "#458588", notify, true);
+  const mergedRef = useMergedRefs<HTMLDivElement>(attach, ref);
   const isDisabled = useDisabled(disabled);
   const [draft, setDraft] = React.useState(value);
   const id = React.useId();
@@ -2280,7 +2424,11 @@ export function ColorPicker({
   const previewInk = contrastInk(rgb);
 
   return (
-    <div ref={attach} className="ut-color-picker">
+    <div
+      ref={mergedRef}
+      className={className ? `ut-color-picker ${className}` : "ut-color-picker"}
+      style={style}
+    >
       {(label || meta) && (
         <label className="ut-color-picker-label" htmlFor={id}>
           <span>{label}</span>
@@ -2438,6 +2586,7 @@ export function ColorPicker({
 }
 
 export interface DividerProps {
+  ref?: React.Ref<HTMLElement>;
   orientation?: "horizontal" | "vertical";
   variant?: "solid" | "dashed" | "fade";
   label?: React.ReactNode;
@@ -2447,6 +2596,7 @@ export interface DividerProps {
 }
 
 export function Divider({
+  ref,
   orientation = "horizontal",
   variant = "solid",
   label,
@@ -2457,6 +2607,7 @@ export function Divider({
   if (label && orientation === "horizontal") {
     return (
       <div
+        ref={ref as React.Ref<HTMLDivElement>}
         role="separator"
         aria-orientation="horizontal"
         className={className ? `ut-divider-labeled ${className}` : "ut-divider-labeled"}
@@ -2472,6 +2623,7 @@ export function Divider({
   if (orientation === "vertical") {
     return (
       <span
+        ref={ref as React.Ref<HTMLSpanElement>}
         role="separator"
         aria-orientation="vertical"
         className={className ? `ut-divider ${className}` : "ut-divider"}
@@ -2484,6 +2636,7 @@ export function Divider({
 
   return (
     <hr
+      ref={ref as React.Ref<HTMLHRElement>}
       className={className ? `ut-divider ${className}` : "ut-divider"}
       data-variant={variant === "solid" ? undefined : variant}
       style={style}

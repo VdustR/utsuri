@@ -41,4 +41,13 @@ export {
   type ThemeTransitionOrigin,
 } from "./theme.js";
 
+export {
+  createThemeStore,
+  type ThemeMode,
+  type ThemePreferences,
+  type ThemeStore,
+  type ThemeStoreOptions,
+  type ThemeStoreState,
+} from "./store.js";
+
 export { contrastInk, inspectContrast, type ContrastLevel } from "./contrast.js";
