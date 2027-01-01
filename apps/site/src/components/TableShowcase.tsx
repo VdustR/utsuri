@@ -171,6 +171,7 @@ export function TableShowcase() {
     [history.removed],
   );
   const [statusFilter, setStatusFilter] = useState("all");
+  const [tableLoading, setTableLoading] = useState(false);
 
   // Tier 4 state (Inspect Drawer + Delete Dialog)
   const [virtualRows, setVirtualRows] = useState<ServiceRow[]>(VIRTUAL_10K_ROWS);
@@ -465,6 +466,41 @@ export function TableShowcase() {
           maxHeight={300}
           density="compact"
           searchPlaceholder="Filter 10,000 nodes..."
+        />
+      </section>
+
+      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="site-row" style={{ justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div>
+            <h3 className="ut-display site-example-title">
+              Pinned Columns, Column Toggle, Loading Skeleton &amp; Keyboard Row Activation
+            </h3>
+            <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
+              Click or press Enter on any row to inspect details. Nested controls stay independent.
+            </p>
+          </div>
+          <label className="site-row" style={{ gap: 6, fontSize: "var(--ut-type-label)" }}>
+            <Switch
+              aria-label="Toggle table loading skeleton"
+              checked={tableLoading}
+              onCheckedChange={setTableLoading}
+            />
+            <span>Loading</span>
+          </label>
+        </div>
+
+        <DataTable
+          data={INITIAL_SERVICES}
+          columns={tier3Columns}
+          pageSize={5}
+          striped
+          stickyHeader
+          columnToggle
+          loading={tableLoading}
+          loadingRows={5}
+          pinnedColumns={{ left: ["name"], right: ["requestsPerMin"] }}
+          onRowClick={(row) => setInspectedRow(row)}
+          searchPlaceholder="Filter services..."
         />
       </section>
 

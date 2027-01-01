@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Input, useRemovalHistory, Badge, Tag, Avatar, Button, Icon, Tooltip } from "utsuri";
+import { Input, useRemovalHistory, Badge, Tag, Avatar, Button, Code, Icon, Kbd, Tooltip } from "utsuri";
 
 const INITIAL_TAGS = ["React", "OKLCH", "WebGL2", "WCAG AA", "Portal"];
 
@@ -51,6 +51,32 @@ export function BadgeShowcase() {
           <Badge tone="danger">Breaking</Badge>
           <Tag>React</Tag>
           <Tag tone="accent">OKLCH</Tag>
+        </div>
+      </section>
+
+      <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div>
+          <h3 className="ut-display site-example-title">
+            <code>Kbd</code>, Inline <code>Code</code> &amp; Avatar Presence
+          </h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
+            Press <Kbd>⌘</Kbd> + <Kbd>K</Kbd> to search or import <Code>utsuri/tokens</Code> on the server.
+          </p>
+        </div>
+
+        <div className="site-row" style={{ gap: 14, alignItems: "center" }}>
+          <Avatar status="online" tone="success">
+            UT
+          </Avatar>
+          <Avatar status="away" tone="warning">
+            VD
+          </Avatar>
+          <Avatar status="busy" tone="danger">
+            QA
+          </Avatar>
+          <Avatar status="offline" size="sm">
+            OP
+          </Avatar>
         </div>
       </section>
 

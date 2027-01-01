@@ -24,6 +24,7 @@ export const INTERACTIVE_CONTROLS = [
 
 export const DELEGATED_CONTROLS = [
   ".ut-table-check",
+  ".ut-table-row",
   ".ut-day",
   ".ut-tree-item",
   ".ut-badge",

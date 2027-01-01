@@ -25,7 +25,8 @@ export function ComponentLiveDemo() {
       </div>
       <UploadQueue
         ref={queue}
-        label="Drop files here · Local simulation"
+        label="Drop JSON, CSS, or text files here · Local simulation"
+        accept=".json,.css,.txt,text/plain"
         concurrency={2}
         upload={(file, { signal, onProgress }) =>
           new Promise<void>((resolve, reject) => {

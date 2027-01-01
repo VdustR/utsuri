@@ -17,16 +17,19 @@ import {
   type ColumnDef,
   type RowSelectionState,
   type SortingState,
+  type VisibilityState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useForm } from "@tanstack/react-form";
 import { DisabledProvider, useDisabled } from "./disabled.js";
-import { EmptyState } from "./display.js";
+import { EmptyState, Skeleton } from "./display.js";
 import { Icon, IndicatorSlot } from "./icons/react.js";
 import { Button as BaseButton } from "@base-ui/react/button";
+import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import { Popover as BasePopover } from "@base-ui/react/popover";
 
 export { useForm };
-export type { ColumnDef };
+export type { ColumnDef, SortingState };
 
 export type PaginationProps = (
   | { page: number; defaultPage?: never }
@@ -155,6 +158,11 @@ export function Pagination({
 
 export type TableDensity = "compact" | "default" | "relaxed";
 
+export interface PinnedColumns {
+  left?: readonly string[];
+  right?: readonly string[];
+}
+
 export interface DataTableProps<TData> {
   ref?: React.Ref<HTMLDivElement>;
   className?: string;
@@ -176,12 +184,35 @@ export interface DataTableProps<TData> {
   estimateRowHeight?: number;
   toolbarExtra?: React.ReactNode;
   batchActions?: (selectedRows: TData[], clearSelection: () => void) => React.ReactNode;
+  sorting?: SortingState;
+  onSortingChange?: (next: SortingState) => void;
+  globalFilter?: string;
+  onGlobalFilterChange?: (next: string) => void;
+  pageIndex?: number;
+  onPageIndexChange?: (next: number) => void;
+  manualSorting?: boolean;
+  manualFiltering?: boolean;
+  manualPagination?: boolean;
+  totalRows?: number;
+  pinnedColumns?: PinnedColumns;
+  loading?: boolean;
+  loadingRows?: number;
+  onRowClick?: (row: TData) => void;
+  columnToggle?: boolean;
 }
 
 function revealTableFocus(target: HTMLElement) {
   if (target.matches(":focus-visible")) {
     target.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
   }
+}
+
+function isInteractiveDescendant(target: EventTarget | null, rowEl: HTMLElement): boolean {
+  if (!(target instanceof Element)) return false;
+  const interactive = target.closest(
+    'a[href], button, input, select, textarea, summary, label, [role="button"], [role="link"], [role="checkbox"], [role="switch"], [role="menuitem"], [contenteditable="true"]',
+  );
+  return Boolean(interactive && interactive !== rowEl && rowEl.contains(interactive));
 }
 
 export function DataTable<TData>({
@@ -205,23 +236,71 @@ export function DataTable<TData>({
   estimateRowHeight = 42,
   toolbarExtra,
   batchActions,
+  sorting: controlledSorting,
+  onSortingChange,
+  globalFilter: controlledGlobalFilter,
+  onGlobalFilterChange,
+  pageIndex: controlledPageIndex,
+  onPageIndexChange,
+  manualSorting = false,
+  manualFiltering = false,
+  manualPagination = false,
+  totalRows,
+  pinnedColumns,
+  loading = false,
+  loadingRows,
+  onRowClick,
+  columnToggle = false,
 }: DataTableProps<TData>) {
-  const { text, formatNumber, plural } = useI18n();
+  const { text, formatNumber, plural, portal } = useI18n();
   searchPlaceholder ??= text("filter");
   emptyText ??= text("noRows");
   if (viewKey !== undefined) validateScope(viewKey);
   const scope = viewKey === undefined ? "default" : JSON.stringify([viewKey]);
-  const [sorting, setSorting] = useScopedState<SortingState>(scope, []);
-  const [globalFilter, setGlobalFilter] = useScopedState(scope, "");
-  const [pageIndex, setPageIndex] = useScopedState(scope, 0);
+  const [localSorting, setLocalSorting] = useScopedState<SortingState>(scope, []);
+  const [localGlobalFilter, setLocalGlobalFilter] = useScopedState(scope, "");
+  const [localPageIndex, setLocalPageIndex] = useScopedState(scope, 0);
   const [rowSelection, setRowSelection] = useScopedState<RowSelectionState>(scope, {});
+  const [columnVisibility, setColumnVisibility] = useScopedState<VisibilityState>(scope, {});
+  const [pinOffsets, setPinOffsets] = React.useState<Record<string, number>>({});
   const searchRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
+
+  const sorting = controlledSorting ?? localSorting;
+  const globalFilter = controlledGlobalFilter ?? localGlobalFilter;
+  const pageIndex = controlledPageIndex ?? localPageIndex;
+
+  const updateSorting = React.useCallback(
+    (updater: SortingState | ((prev: SortingState) => SortingState)) => {
+      const next = typeof updater === "function" ? updater(sorting) : updater;
+      if (controlledSorting === undefined) setLocalSorting(next);
+      onSortingChange?.(next);
+    },
+    [controlledSorting, onSortingChange, setLocalSorting, sorting],
+  );
+
+  const updateGlobalFilter = React.useCallback(
+    (next: string) => {
+      if (controlledGlobalFilter === undefined) setLocalGlobalFilter(next);
+      onGlobalFilterChange?.(next);
+    },
+    [controlledGlobalFilter, onGlobalFilterChange, setLocalGlobalFilter],
+  );
+
+  const updatePageIndex = React.useCallback(
+    (next: number) => {
+      if (controlledPageIndex === undefined) setLocalPageIndex(next);
+      onPageIndexChange?.(next);
+    },
+    [controlledPageIndex, onPageIndexChange, setLocalPageIndex],
+  );
 
   const inactive = useDisabled();
   const selectionColumn = React.useMemo<ColumnDef<TData, unknown>>(
     () => ({
       id: "__select",
+      enableHiding: false,
       header: ({ table }) => (
         <label className="ut-table-check">
           <input
@@ -253,6 +332,10 @@ export function DataTable<TData>({
   );
 
   const resolvedColumns = selectable ? [selectionColumn, ...columns] : columns;
+  const manualPageCount =
+    manualPagination && !virtualized
+      ? Math.max(1, Math.ceil((totalRows ?? data.length) / pageSize))
+      : undefined;
 
   const keys = React.useMemo(() => collectionKeys(data, getRowId), [data, getRowId]);
   const table = useReactTable({
@@ -263,44 +346,128 @@ export function DataTable<TData>({
       sorting,
       globalFilter,
       rowSelection,
+      columnVisibility,
       ...(virtualized ? {} : { pagination: { pageIndex, pageSize } }),
     },
     enableRowSelection: selectable,
     onRowSelectionChange: setRowSelection,
-    autoResetPageIndex: viewKey === undefined,
+    onColumnVisibilityChange: setColumnVisibility,
+    autoResetPageIndex: viewKey === undefined && !manualPagination && controlledPageIndex === undefined,
+    manualSorting,
+    manualFiltering,
+    manualPagination,
+    ...(manualPageCount !== undefined ? { pageCount: manualPageCount } : {}),
     onSortingChange: (next) => {
-      setSorting(next);
-      setPageIndex(0);
+      updateSorting(next);
+      if (pageIndex !== 0) updatePageIndex(0);
     },
     onGlobalFilterChange: (next) => {
-      setGlobalFilter(String(next ?? ""));
-      setPageIndex(0);
+      updateGlobalFilter(String(next ?? ""));
+      if (pageIndex !== 0) updatePageIndex(0);
     },
     onPaginationChange: (updater) => {
       const next = typeof updater === "function" ? updater({ pageIndex, pageSize }) : updater;
-      setPageIndex(next.pageIndex);
+      updatePageIndex(next.pageIndex);
     },
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    ...(virtualized ? {} : { getPaginationRowModel: getPaginationRowModel() }),
+    ...(manualSorting ? {} : { getSortedRowModel: getSortedRowModel() }),
+    ...(manualFiltering ? {} : { getFilteredRowModel: getFilteredRowModel() }),
+    ...(virtualized || manualPagination ? {} : { getPaginationRowModel: getPaginationRowModel() }),
   });
 
   const rows = table.getRowModel().rows;
-  const pageCount = virtualized ? 1 : Math.max(1, table.getPageCount());
+  const visibleLeafColumns = table.getVisibleLeafColumns();
+  const visibleColCount = Math.max(1, visibleLeafColumns.length);
+  const pageCount = virtualized ? 1 : (manualPageCount ?? Math.max(1, table.getPageCount()));
   useIsomorphicLayoutEffect(() => {
-    if (pageIndex >= pageCount) setPageIndex(pageCount - 1);
-  }, [pageCount, pageIndex, setPageIndex]);
-  const totalFiltered = table.getFilteredRowModel().rows.length;
-  const summary = (rows: number, page: number) =>
-    text(plural.select(rows) === "one" ? "oneRow" : "rows", formatNumber(rows)) +
+    if (!loading && pageIndex >= pageCount) updatePageIndex(pageCount - 1);
+  }, [loading, pageCount, pageIndex, updatePageIndex]);
+  const totalFiltered =
+    (manualPagination || manualFiltering) && totalRows !== undefined
+      ? totalRows
+      : table.getFilteredRowModel().rows.length;
+  const summary = (count: number, page: number) =>
+    text(plural.select(count) === "one" ? "oneRow" : "rows", formatNumber(count)) +
     (virtualized ? "" : " · " + text("pages", page, pageCount));
   const selectedRows = table.getSelectedRowModel().rows.map((r) => r.original);
   const actionsDisabled = inactive || !selectedRows.length;
 
+  const pinnedLeft = pinnedColumns?.left;
+  const pinnedRight = pinnedColumns?.right;
+  const hasPinned = Boolean(pinnedLeft?.length || pinnedRight?.length);
+
+  const pinSide = React.useCallback(
+    (columnId: string): "left" | "right" | undefined => {
+      if (pinnedLeft?.includes(columnId)) return "left";
+      if (pinnedRight?.includes(columnId)) return "right";
+      return undefined;
+    },
+    [pinnedLeft, pinnedRight],
+  );
+
+  const pinCellProps = (columnId: string) => {
+    const side = pinSide(columnId);
+    if (!side) return undefined;
+    const offset = pinOffsets[columnId];
+    return {
+      className: side === "left" ? "ut-sticky-left" : "ut-sticky-right",
+      style:
+        offset && offset > 0
+          ? side === "left"
+            ? ({ insetInlineStart: offset } as React.CSSProperties)
+            : ({ insetInlineEnd: offset } as React.CSSProperties)
+          : undefined,
+    };
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    const tableEl = tableRef.current;
+    if (!tableEl || !hasPinned) {
+      setPinOffsets((prev) => (Object.keys(prev).length ? {} : prev));
+      return;
+    }
+    const measure = () => {
+      const headers = Array.from(tableEl.querySelectorAll<HTMLTableCellElement>("thead tr:last-child th"));
+      const next: Record<string, number> = {};
+      let leftAcc = 0;
+      for (const th of headers) {
+        const id = th.dataset.colId;
+        if (id && pinnedLeft?.includes(id)) {
+          next[id] = leftAcc;
+          leftAcc += Math.round(th.getBoundingClientRect().width || th.offsetWidth);
+        }
+      }
+      let rightAcc = 0;
+      for (let i = headers.length - 1; i >= 0; i--) {
+        const th = headers[i]!;
+        const id = th.dataset.colId;
+        if (id && pinnedRight?.includes(id)) {
+          next[id] = rightAcc;
+          rightAcc += Math.round(th.getBoundingClientRect().width || th.offsetWidth);
+        }
+      }
+      setPinOffsets((prev) => {
+        const prevKeys = Object.keys(prev);
+        const nextKeys = Object.keys(next);
+        if (prevKeys.length === nextKeys.length && nextKeys.every((k) => prev[k] === next[k])) {
+          return prev;
+        }
+        return next;
+      });
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    for (const th of tableEl.querySelectorAll<HTMLTableCellElement>("thead tr:last-child th")) {
+      const id = th.dataset.colId;
+      if (id && (pinnedLeft?.includes(id) || pinnedRight?.includes(id))) observer.observe(th);
+    }
+    return () => observer.disconnect();
+  }, [hasPinned, pinnedLeft, pinnedRight, visibleColCount, density, columnVisibility]);
+
   const rowVirtualizer = useVirtualizer({
     getItemKey: React.useCallback((index: number) => rows[index]!.id, [rows]),
-    count: virtualized ? rows.length : 0,
+    count: virtualized && !loading ? rows.length : 0,
     getScrollElement: () => scrollContainerRef.current,
     estimateSize: () => estimateRowHeight,
     overscan: 8,
@@ -320,10 +487,42 @@ export function DataTable<TData>({
     }
   }, [globalFilter, sorting, pageIndex, scope]);
 
-  const virtualRows = virtualized ? rowVirtualizer.getVirtualItems() : [];
+  const virtualRows = virtualized && !loading ? rowVirtualizer.getVirtualItems() : [];
   const paddingTop = virtualRows.length > 0 ? virtualRows[0]!.start : 0;
   const paddingBottom =
     virtualRows.length > 0 ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1]!.end : 0;
+
+  const toggleableColumns = table
+    .getAllLeafColumns()
+    .filter((col) => col.id !== "__select" && col.getCanHide());
+  const showColumnToggle = columnToggle && toggleableColumns.length > 0;
+  const skeletonCount = Math.max(1, loadingRows ?? Math.min(pageSize, 6));
+  const rowInteractive = Boolean(onRowClick) && !inactive;
+
+  const handleRowClick = (event: React.MouseEvent<HTMLTableRowElement>, rowData: TData) => {
+    if (!onRowClick || inactive || event.defaultPrevented) return;
+    if (isInteractiveDescendant(event.target, event.currentTarget)) return;
+    const selection = event.currentTarget.ownerDocument.defaultView?.getSelection();
+    if (selection && selection.type === "Range" && selection.toString().length > 0) return;
+    onRowClick(rowData);
+  };
+
+  const handleRowKeyDown = (event: React.KeyboardEvent<HTMLTableRowElement>, rowData: TData) => {
+    if (
+      !onRowClick ||
+      inactive ||
+      event.defaultPrevented ||
+      event.repeat ||
+      isComposingKey(event.nativeEvent) ||
+      event.target !== event.currentTarget
+    ) {
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onRowClick(rowData);
+    }
+  };
 
   return (
     <div
@@ -331,7 +530,7 @@ export function DataTable<TData>({
       className={className}
       style={{ display: "flex", flexDirection: "column", gap: 12, ...style }}
     >
-      {(searchable || toolbarExtra) && (
+      {(searchable || showColumnToggle || toolbarExtra) && (
         <div className="ut-toolbar">
           <div className="ut-toolbar-group">
             {searchable && (
@@ -359,12 +558,64 @@ export function DataTable<TData>({
                   value={globalFilter}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  onValueChange={(text) => {
-                    setGlobalFilter(text);
-                    setPageIndex(0);
+                  onValueChange={(nextText) => {
+                    updateGlobalFilter(nextText);
+                    if (pageIndex !== 0) updatePageIndex(0);
                   }}
                 />
               </div>
+            )}
+            {showColumnToggle && (
+              <BasePopover.Root>
+                <BasePopover.Trigger
+                  className="ut-btn"
+                  disabled={inactive}
+                  aria-label={text("toggleColumns")}
+                >
+                  <Icon name="sliders-horizontal" size="sm" />
+                  {text("columns")}
+                </BasePopover.Trigger>
+                <BasePopover.Portal {...portal}>
+                  <BasePopover.Positioner
+                    side="bottom"
+                    align="end"
+                    sideOffset={6}
+                    style={{ zIndex: "var(--ut-z-overlay)" }}
+                  >
+                    <BasePopover.Popup className="ut-popover-content ut-table-columns-popover">
+                      <BasePopover.Title className="ut-popover-title ut-scroll-header">
+                        {text("columns")}
+                      </BasePopover.Title>
+                      <div className="ut-scroll-body">
+                        {toggleableColumns.map((col) => {
+                          const colLabel =
+                            typeof col.columnDef.header === "string" ? col.columnDef.header : col.id;
+                          return (
+                            <label
+                              key={col.id}
+                              className="ut-checkbox-row"
+                              data-disabled={inactive ? "" : undefined}
+                            >
+                              <BaseCheckbox.Root
+                                className="ut-checkbox"
+                                checked={col.getIsVisible()}
+                                disabled={inactive}
+                                aria-label={colLabel}
+                                onCheckedChange={(checked) => col.toggleVisibility(Boolean(checked))}
+                              >
+                                <BaseCheckbox.Indicator keepMounted className="ut-checkbox-indicator">
+                                  <Icon name="check" size="sm" weight="bold" />
+                                </BaseCheckbox.Indicator>
+                              </BaseCheckbox.Root>
+                              <span>{colLabel}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </BasePopover.Popup>
+                  </BasePopover.Positioner>
+                </BasePopover.Portal>
+              </BasePopover.Root>
             )}
             {toolbarExtra}
           </div>
@@ -373,7 +624,9 @@ export function DataTable<TData>({
             className="ut-mono ut-muted"
             style={{ fontSize: "var(--ut-type-caption)", lineHeight: "var(--ut-control-h)" }}
           >
-            <Swap reserve={[summary(data.length, pageCount)]}>{summary(totalFiltered, pageIndex + 1)}</Swap>
+            <Swap reserve={[summary(Math.max(data.length, totalRows ?? 0), pageCount), text("loading")]}>
+              {loading ? text("loading") : summary(totalFiltered, pageIndex + 1)}
+            </Swap>
           </span>
         </div>
       )}
@@ -386,7 +639,9 @@ export function DataTable<TData>({
           data-empty={!selectedRows.length || undefined}
         >
           <span style={{ fontSize: "var(--ut-type-label)", fontWeight: 600 }}>
-            <Swap reserve={[text("selected", data.length)]}>{text("selected", selectedRows.length)}</Swap>
+            <Swap reserve={[text("selected", Math.max(data.length, totalRows ?? 0))]}>
+              {text("selected", selectedRows.length)}
+            </Swap>
           </span>
           <div
             inert={actionsDisabled}
@@ -430,7 +685,9 @@ export function DataTable<TData>({
           style={maxHeight || virtualized ? { maxHeight: maxHeight ?? 320, overflow: "auto" } : undefined}
         >
           <table
+            ref={tableRef}
             className="ut-table"
+            aria-busy={loading || undefined}
             data-disabled={inactive ? "" : undefined}
             data-density={density === "default" ? undefined : density}
             data-striped={striped ? "" : undefined}
@@ -449,8 +706,15 @@ export function DataTable<TData>({
                           ? "descending"
                           : "none"
                       : undefined;
+                    const pinned = pinCellProps(header.column.id);
                     return (
-                      <th key={header.id} aria-sort={ariaSort}>
+                      <th
+                        key={header.id}
+                        data-col-id={header.column.id}
+                        aria-sort={ariaSort}
+                        className={pinned?.className}
+                        style={pinned?.style}
+                      >
                         {header.isPlaceholder ? null : canSort ? (
                           <button
                             type="button"
@@ -480,11 +744,31 @@ export function DataTable<TData>({
                 </tr>
               ))}
             </thead>
-            <tbody ref={virtualized ? undefined : reorderRef}>
-              {rows.length === 0 ? (
+            <tbody ref={virtualized || loading ? undefined : reorderRef}>
+              {loading ? (
+                Array.from({ length: skeletonCount }, (_, rowIndex) => (
+                  <tr key={`__skeleton-${rowIndex}`} data-loading="">
+                    {visibleLeafColumns.map((col, colIndex) => {
+                      const pinned = pinCellProps(col.id);
+                      const widthPct = 55 + ((rowIndex * 17 + colIndex * 23) % 35);
+                      return (
+                        <td key={col.id} className={pinned?.className} style={pinned?.style}>
+                          {col.id === "__select" ? (
+                            <Skeleton
+                              style={{ display: "inline-block", width: 16, height: 16, borderRadius: 4 }}
+                            />
+                          ) : (
+                            <Skeleton style={{ display: "block", height: "1em", width: `${widthPct}%` }} />
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))
+              ) : rows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={resolvedColumns.length}
+                    colSpan={visibleColCount}
                     className="ut-muted"
                     style={{ textAlign: "center", padding: 24 }}
                   >
@@ -497,8 +781,8 @@ export function DataTable<TData>({
                             className="ut-btn"
                             disabled={inactive}
                             onClick={() => {
-                              setGlobalFilter("");
-                              setPageIndex(0);
+                              updateGlobalFilter("");
+                              if (pageIndex !== 0) updatePageIndex(0);
                               searchRef.current?.focus();
                             }}
                           >
@@ -513,10 +797,7 @@ export function DataTable<TData>({
                 <>
                   {paddingTop > 0 && (
                     <tr>
-                      <td
-                        colSpan={resolvedColumns.length}
-                        style={{ height: paddingTop, padding: 0, border: 0 }}
-                      />
+                      <td colSpan={visibleColCount} style={{ height: paddingTop, padding: 0, border: 0 }} />
                     </tr>
                   )}
                   {virtualRows.map((vRow) => {
@@ -526,18 +807,28 @@ export function DataTable<TData>({
                         key={row.id}
                         data-index={vRow.index}
                         ref={rowVirtualizer.measureElement}
+                        className={onRowClick ? "ut-table-row" : undefined}
                         data-selected={row.getIsSelected() ? "true" : undefined}
+                        data-clickable={onRowClick ? "" : undefined}
+                        tabIndex={rowInteractive ? 0 : undefined}
+                        onClick={onRowClick ? (event) => handleRowClick(event, row.original) : undefined}
+                        onKeyDown={onRowClick ? (event) => handleRowKeyDown(event, row.original) : undefined}
                       >
-                        {row.getVisibleCells().map((cell) => (
-                          <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                        ))}
+                        {row.getVisibleCells().map((cell) => {
+                          const pinned = pinCellProps(cell.column.id);
+                          return (
+                            <td key={cell.id} className={pinned?.className} style={pinned?.style}>
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </td>
+                          );
+                        })}
                       </tr>
                     );
                   })}
                   {paddingBottom > 0 && (
                     <tr>
                       <td
-                        colSpan={resolvedColumns.length}
+                        colSpan={visibleColCount}
                         style={{ height: paddingBottom, padding: 0, border: 0 }}
                       />
                     </tr>
@@ -545,10 +836,23 @@ export function DataTable<TData>({
                 </>
               ) : (
                 rows.map((row) => (
-                  <tr key={row.id} data-selected={row.getIsSelected() ? "true" : undefined}>
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                    ))}
+                  <tr
+                    key={row.id}
+                    className={onRowClick ? "ut-table-row" : undefined}
+                    data-selected={row.getIsSelected() ? "true" : undefined}
+                    data-clickable={onRowClick ? "" : undefined}
+                    tabIndex={rowInteractive ? 0 : undefined}
+                    onClick={onRowClick ? (event) => handleRowClick(event, row.original) : undefined}
+                    onKeyDown={onRowClick ? (event) => handleRowKeyDown(event, row.original) : undefined}
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const pinned = pinCellProps(cell.column.id);
+                      return (
+                        <td key={cell.id} className={pinned?.className} style={pinned?.style}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      );
+                    })}
                   </tr>
                 ))
               )}
@@ -559,7 +863,11 @@ export function DataTable<TData>({
 
       {!virtualized && pageCount > 1 && (
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <Pagination page={pageIndex + 1} totalPages={pageCount} onPageChange={(p) => setPageIndex(p - 1)} />
+          <Pagination
+            page={pageIndex + 1}
+            totalPages={pageCount}
+            onPageChange={(p) => updatePageIndex(p - 1)}
+          />
         </div>
       )}
     </div>

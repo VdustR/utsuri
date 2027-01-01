@@ -2,6 +2,7 @@ import { openDestructiveDialog } from "../../scripts/verify-dialog.ts";
 import { verifyEmbedded } from "./verify-embedded.mjs";
 import { verifyCoreBugs } from "./verify-core-bugs.mjs";
 import { verifyOverlays } from "./verify-overlays.mjs";
+import { verifyPrimitives } from "./verify-primitives.mjs";
 import { verifyDefaults } from "./verify-defaults.mjs";
 import { verifyAdoption } from "./verify-adoption.mjs";
 import { verifyFeedback } from "./verify-feedback.mjs";
@@ -349,6 +350,7 @@ try {
   await verifyDefaults(page, server.resolvedUrls.local[0]);
   await verifyCoreBugs(page, server.resolvedUrls.local[0]);
   await verifyOverlays(page, server.resolvedUrls.local[0]);
+  await verifyPrimitives(page, server.resolvedUrls.local[0]);
   await verifyCharts(page, server.resolvedUrls.local[0]);
   await verifyEmbedded(page, server.resolvedUrls.local[0]);
   assert.deepEqual(pageErrors, [], `Unexpected pageerrors: ${pageErrors.join("; ")}`);

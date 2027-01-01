@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Swap, Button, Progress, Callout, Skeleton, Switch } from "utsuri";
+import { Swap, Button, Progress, Callout, Skeleton, Spinner, Switch } from "utsuri";
 
 export function ProgressShowcase() {
   const [progress, setProgress] = useState(68);
@@ -36,6 +36,24 @@ export function ProgressShowcase() {
           <Button variant="ghost" onClick={() => setProgress(100)}>
             Complete
           </Button>
+        </div>
+      </section>
+
+      <section style={{ display: "flex", flexDirection: "column", gap: 10, maxWidth: 440 }}>
+        <div>
+          <h3 className="ut-display site-example-title">
+            Indeterminate Loading Indicator (<code>Spinner</code>)
+          </h3>
+          <p className="ut-muted" style={{ fontSize: "var(--ut-type-label)" }}>
+            Inherits <code>currentColor</code>, announces localized status, and degrades cleanly under{" "}
+            <code>prefers-reduced-motion</code> and forced colors.
+          </p>
+        </div>
+
+        <div className="site-row" style={{ gap: 16, alignItems: "center" }}>
+          <Spinner size="sm" label="Checking tokens" />
+          <Spinner label="Loading workspace" />
+          <Spinner size="lg" label="Building release" />
         </div>
       </section>
 
