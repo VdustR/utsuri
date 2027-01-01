@@ -13,6 +13,9 @@ export interface TreeNode {
 }
 
 export interface TreeViewProps {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   label: string;
   items: readonly TreeNode[];
   locale?: string;
@@ -28,6 +31,9 @@ export interface TreeViewProps {
 }
 
 export function TreeView({
+  ref,
+  className,
+  style,
   label,
   items,
   locale,
@@ -98,7 +104,14 @@ export function TreeView({
     target.focus();
   }
   const tree = (
-    <div onKeyDownCapture={descend} dir={scope.direction} lang={locale}>
+    <div
+      ref={ref}
+      className={className}
+      style={style}
+      onKeyDownCapture={descend}
+      dir={scope.direction}
+      lang={locale}
+    >
       <Tree
         className="ut-tree"
         aria-label={label}

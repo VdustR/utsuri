@@ -1,16 +1,17 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentPropsWithRef, Ref } from "react";
 import { useDisabled } from "./disabled.js";
 
-export interface LinkProps extends Omit<ComponentPropsWithoutRef<"a">, "aria-disabled"> {
+export interface LinkProps extends Omit<ComponentPropsWithRef<"a">, "aria-disabled"> {
   href: string;
   disabled?: boolean;
 }
 
-export function Link({ disabled, className, children, ...props }: LinkProps) {
+export function Link({ ref, disabled, className, children, ...props }: LinkProps) {
   const classes = className ? `ut-link ${className}` : "ut-link";
   if (useDisabled(disabled)) {
     return (
       <span
+        ref={ref as Ref<HTMLSpanElement> | undefined}
         role="link"
         aria-disabled="true"
         aria-current={props["aria-current"]}
@@ -29,7 +30,7 @@ export function Link({ disabled, className, children, ...props }: LinkProps) {
     );
   }
   return (
-    <a {...props} className={classes}>
+    <a ref={ref} {...props} className={classes}>
       {children}
     </a>
   );

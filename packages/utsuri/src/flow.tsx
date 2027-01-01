@@ -1,11 +1,15 @@
 import { useI18n } from "./localization.js";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import { Button as BaseButton } from "@base-ui/react/button";
 import { Icon } from "./icons/react.js";
+import { useMergedRefs } from "./merge-refs.js";
 import { attachAutoSize } from "./optics/index.js";
 import { useIsomorphicLayoutEffect } from "./use-isomorphic-layout-effect.js";
 
 export interface FlowViewProps {
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
   /** Identifies the current step. A new key plays the transition and moves focus. */
   viewKey: string;
   /** Names the step on screen and in the accessibility tree. */
@@ -125,8 +129,9 @@ function View({ content, leaving, onLeft }: { content: Content; leaving: boolean
  * return reverses it from its current position. Keep drafts above this component because a step
  * unmounts after it leaves.
  */
-export function FlowView({ viewKey, depth = 0, ...content }: FlowViewProps) {
+export function FlowView({ ref, className, style, viewKey, depth = 0, ...content }: FlowViewProps) {
   const root = useRef<HTMLDivElement>(null);
+  const mergedRootRef = useMergedRefs(root, ref);
   const track = useRef<HTMLDivElement>(null);
   const [stored, setFlow] = useState<Flow>({ key: viewKey, depth, views: [viewKey] });
   let flow = stored;
@@ -153,7 +158,12 @@ export function FlowView({ viewKey, depth = 0, ...content }: FlowViewProps) {
   }, [flow.key]);
 
   return (
-    <div ref={root} className="ut-flow" data-direction={flow.direction}>
+    <div
+      ref={mergedRootRef}
+      className={className ? `ut-flow ${className}` : "ut-flow"}
+      style={style}
+      data-direction={flow.direction}
+    >
       <div ref={track} className="ut-flow-track">
         {flow.views.map((key) => (
           <View

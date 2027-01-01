@@ -5,7 +5,7 @@ import { useScrollContinuity } from "./continuity.js";
 import { glideRef } from "./optics/flip.js";
 import { renderFill } from "./progress.js";
 import { Swap } from "./swap.js";
-import { useId, type ReactNode, type CSSProperties } from "react";
+import { useId, type ReactNode, type CSSProperties, type Ref } from "react";
 import { Autocomplete as Auto } from "@base-ui/react/autocomplete";
 import { Checkbox as Check } from "@base-ui/react/checkbox";
 import { CheckboxGroup as Checks } from "@base-ui/react/checkbox-group";
@@ -30,6 +30,9 @@ type Labeled = { label: string; disabled?: boolean };
 type Choice = { value: string; label: string; disabled?: boolean };
 
 export type AutocompleteProps = Labeled & {
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
   items: readonly string[];
   name?: string;
   placeholder?: string;
@@ -40,6 +43,9 @@ export type AutocompleteProps = Labeled & {
 };
 
 export function Autocomplete({
+  ref,
+  className,
+  style,
   label,
   items,
   placeholder,
@@ -52,7 +58,7 @@ export function Autocomplete({
   const id = useId();
   return (
     <Auto.Root locale={locale} {...props} items={items} disabled={useDisabled(disabled)}>
-      <div className="ut-field">
+      <div ref={ref} className={className ? `ut-field ${className}` : "ut-field"} style={style}>
         <label htmlFor={id} className="ut-field-label">
           {label}
         </label>
@@ -78,6 +84,9 @@ export function Autocomplete({
 
 export type FieldProps = Labeled &
   Pick<BaseField.Root.Props, "name" | "validate" | "validationMode" | "invalid"> & {
+    ref?: Ref<HTMLDivElement>;
+    className?: string;
+    style?: CSSProperties;
     children: ReactNode;
     description?: ReactNode;
     error?: ReactNode;
@@ -85,6 +94,9 @@ export type FieldProps = Labeled &
   };
 
 export function Field({
+  ref,
+  className,
+  style,
   label,
   description,
   children,
@@ -94,7 +106,13 @@ export function Field({
   ...props
 }: FieldProps) {
   return (
-    <BaseField.Root {...props} disabled={useDisabled(disabled)} className="ut-field">
+    <BaseField.Root
+      ref={ref}
+      {...props}
+      disabled={useDisabled(disabled)}
+      className={className ? `ut-field ${className}` : "ut-field"}
+      style={style}
+    >
       <BaseField.Label className="ut-field-label">{label}</BaseField.Label>
       {children}
       {description && <BaseField.Description className="ut-field-hint">{description}</BaseField.Description>}
@@ -132,13 +150,25 @@ export type NumberFieldProps = Labeled &
     | "readOnly"
     | "onValueChange"
     | "onValueCommitted"
-  >;
+  > & {
+    ref?: Ref<HTMLDivElement>;
+    className?: string;
+    style?: CSSProperties;
+  };
 
-export function NumberField({ label, disabled, ...props }: NumberFieldProps) {
+export function NumberField({ ref, className, style, label, disabled, ...props }: NumberFieldProps) {
   const { text, locale } = useI18n();
   const id = useId();
   return (
-    <Numeric.Root locale={locale} {...props} id={id} disabled={useDisabled(disabled)} className="ut-field">
+    <Numeric.Root
+      ref={ref}
+      locale={locale}
+      {...props}
+      id={id}
+      disabled={useDisabled(disabled)}
+      className={className ? `ut-field ${className}` : "ut-field"}
+      style={style}
+    >
       <label htmlFor={id} className="ut-field-label">
         {label}
       </label>
@@ -168,6 +198,9 @@ export type OTPFieldProps = Labeled &
     | "onValueChange"
     | "onValueComplete"
   > & {
+    ref?: Ref<HTMLDivElement>;
+    className?: string;
+    style?: CSSProperties;
     length?: number;
     description?: ReactNode;
     error?: string;
@@ -175,6 +208,9 @@ export type OTPFieldProps = Labeled &
   };
 
 export function OTPField({
+  ref,
+  className,
+  style,
   label,
   length = 6,
   disabled,
@@ -191,7 +227,13 @@ export function OTPField({
   const inactive = useDisabled(disabled);
   if (!Number.isSafeInteger(length) || length < 1) throw new RangeError("Expected a positive code length.");
   return (
-    <BaseField.Root className="ut-field" invalid={Boolean(error)} disabled={inactive}>
+    <BaseField.Root
+      ref={ref}
+      className={className ? `ut-field ${className}` : "ut-field"}
+      style={style}
+      invalid={Boolean(error)}
+      disabled={inactive}
+    >
       <label htmlFor={id} id={labelId} className="ut-field-label">
         {label}
       </label>
@@ -234,14 +276,33 @@ export function OTPField({
 
 export type CheckboxGroupProps = Labeled &
   Pick<Checks.Props, "value" | "defaultValue" | "onValueChange"> & {
+    ref?: Ref<HTMLDivElement>;
+    className?: string;
+    style?: CSSProperties;
     name?: string;
     options: readonly Choice[];
   };
 
-export function CheckboxGroup({ label, name, options, disabled, ...props }: CheckboxGroupProps) {
+export function CheckboxGroup({
+  ref,
+  className,
+  style,
+  label,
+  name,
+  options,
+  disabled,
+  ...props
+}: CheckboxGroupProps) {
   const id = useId();
   return (
-    <Checks {...props} aria-labelledby={id} className="ut-field" disabled={useDisabled(disabled)}>
+    <Checks
+      ref={ref}
+      {...props}
+      aria-labelledby={id}
+      className={className ? `ut-field ${className}` : "ut-field"}
+      style={style}
+      disabled={useDisabled(disabled)}
+    >
       <span className="ut-field-label" id={id}>
         {label}
       </span>
@@ -269,14 +330,32 @@ export type CollapsibleProps = Pick<
   Disclosure.Root.Props,
   "open" | "defaultOpen" | "onOpenChange" | "disabled"
 > & {
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
   keepMounted?: boolean;
   trigger: ReactNode;
   children: ReactNode;
 };
 
-export function Collapsible({ keepMounted, trigger, children, disabled, ...props }: CollapsibleProps) {
+export function Collapsible({
+  ref,
+  className,
+  style,
+  keepMounted,
+  trigger,
+  children,
+  disabled,
+  ...props
+}: CollapsibleProps) {
   return (
-    <Disclosure.Root {...props} disabled={useDisabled(disabled)}>
+    <Disclosure.Root
+      ref={ref}
+      className={className}
+      style={style}
+      {...props}
+      disabled={useDisabled(disabled)}
+    >
       <Disclosure.Trigger className="ut-btn" data-variant="ghost">
         {trigger}
         <Icon name="caret-down" size="sm" />
@@ -291,13 +370,21 @@ export function Collapsible({ keepMounted, trigger, children, disabled, ...props
 export type ToggleProps = Pick<
   BaseToggle.Props,
   "pressed" | "defaultPressed" | "onPressedChange" | "disabled" | "value" | "aria-label" | "children"
-> & { variant?: "default" | "reaction" };
-export function Toggle({ disabled, variant, ...props }: ToggleProps) {
+> & {
+  ref?: Ref<HTMLButtonElement>;
+  className?: string;
+  style?: CSSProperties;
+  variant?: "default" | "reaction";
+};
+export function Toggle({ ref, className, style, disabled, variant, ...props }: ToggleProps) {
+  const baseClass = variant === "reaction" ? "ut-reaction" : "ut-btn";
   return (
     <BaseToggle
+      ref={ref}
       {...props}
       disabled={useDisabled(disabled)}
-      className={variant === "reaction" ? "ut-reaction" : "ut-btn"}
+      className={className ? `${baseClass} ${className}` : baseClass}
+      style={style}
       render={({ children, ...button }, state) => (
         <button {...button}>
           <IconSelection value={state.pressed}>
@@ -311,12 +398,22 @@ export function Toggle({ disabled, variant, ...props }: ToggleProps) {
 
 export type ToggleGroupProps = Labeled &
   Pick<Toggles.Props, "multiple" | "value" | "defaultValue" | "onValueChange"> & {
+    ref?: Ref<HTMLDivElement>;
+    className?: string;
+    style?: CSSProperties;
     options: readonly (Choice & { icon?: IconName })[];
   };
 
-export function ToggleGroup({ label, options, disabled, ...props }: ToggleGroupProps) {
+export function ToggleGroup({ ref, className, style, label, options, disabled, ...props }: ToggleGroupProps) {
   return (
-    <Toggles {...props} aria-label={label} className="ut-control-row" disabled={useDisabled(disabled)}>
+    <Toggles
+      ref={ref}
+      {...props}
+      aria-label={label}
+      className={className ? `ut-control-row ${className}` : "ut-control-row"}
+      style={style}
+      disabled={useDisabled(disabled)}
+    >
       {options.map((item) => (
         <Toggle key={item.value} value={item.value} disabled={item.disabled}>
           {item.icon && <Icon name={item.icon} size="sm" />}
@@ -327,10 +424,21 @@ export function ToggleGroup({ label, options, disabled, ...props }: ToggleGroupP
   );
 }
 
-export type ToolbarProps = Labeled & { children: ReactNode };
-export function Toolbar({ label, disabled, children }: ToolbarProps) {
+export type ToolbarProps = Labeled & {
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
+  children: ReactNode;
+};
+export function Toolbar({ ref, className, style, label, disabled, children }: ToolbarProps) {
   return (
-    <Tools.Root className="ut-control-row" aria-label={label} disabled={useDisabled(disabled)}>
+    <Tools.Root
+      ref={ref}
+      className={className ? `ut-control-row ${className}` : "ut-control-row"}
+      style={style}
+      aria-label={label}
+      disabled={useDisabled(disabled)}
+    >
       {children}
     </Tools.Root>
   );
@@ -339,10 +447,20 @@ export function Toolbar({ label, disabled, children }: ToolbarProps) {
 export type ToolbarButtonProps = Pick<
   Tools.Button.Props,
   "children" | "disabled" | "onClick" | "aria-label" | "aria-pressed"
->;
-export function ToolbarButton({ disabled, ...props }: ToolbarButtonProps) {
+> & {
+  ref?: Ref<HTMLButtonElement>;
+  className?: string;
+  style?: CSSProperties;
+};
+export function ToolbarButton({ ref, className, style, disabled, ...props }: ToolbarButtonProps) {
   return (
-    <Tools.Button {...props} disabled={useDisabled(disabled)} className="ut-btn">
+    <Tools.Button
+      ref={ref}
+      {...props}
+      disabled={useDisabled(disabled)}
+      className={className ? `ut-btn ${className}` : "ut-btn"}
+      style={style}
+    >
       <IconSelection value={isPressed(props["aria-pressed"])}>
         <ActionLabel>{props.children}</ActionLabel>
       </IconSelection>
@@ -351,15 +469,27 @@ export function ToolbarButton({ disabled, ...props }: ToolbarButtonProps) {
 }
 
 export interface MeterProps {
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
   label: string;
   value: number;
   min?: number;
   max?: number;
 }
-export function Meter({ label, value, min = 0, max = 100 }: MeterProps) {
+export function Meter({ ref, className, style, label, value, min = 0, max = 100 }: MeterProps) {
   const { locale } = useI18n();
   return (
-    <Gauge.Root aria-label={label} locale={locale} className="ut-progress" value={value} min={min} max={max}>
+    <Gauge.Root
+      ref={ref}
+      aria-label={label}
+      locale={locale}
+      className={className ? `ut-progress ${className}` : "ut-progress"}
+      style={style}
+      value={value}
+      min={min}
+      max={max}
+    >
       <div className="ut-progress-head">
         <Gauge.Label>{label}</Gauge.Label>
         <Gauge.Value className="ut-mono" />
@@ -372,6 +502,9 @@ export function Meter({ label, value, min = 0, max = 100 }: MeterProps) {
 }
 
 export interface ScrollAreaProps {
+  ref?: Ref<HTMLDivElement>;
+  className?: string;
+  style?: CSSProperties;
   boundary?: "auto" | "contain";
   positionKey?: string | number;
   followEnd?: boolean;
@@ -381,6 +514,9 @@ export interface ScrollAreaProps {
   width?: CSSProperties["width"];
 }
 export function ScrollArea({
+  ref,
+  className,
+  style,
   boundary,
   label,
   children,
@@ -391,7 +527,11 @@ export function ScrollArea({
 }: ScrollAreaProps) {
   const { viewportRef } = useScrollContinuity(positionKey ?? "", followEnd);
   return (
-    <Scroll.Root className="ut-scroll-area" style={{ height, width }}>
+    <Scroll.Root
+      ref={ref}
+      className={className ? `ut-scroll-area ${className}` : "ut-scroll-area"}
+      style={{ height, width, ...style }}
+    >
       <Scroll.Viewport
         data-scroll-boundary={boundary}
         ref={positionKey != null || followEnd ? viewportRef : undefined}
@@ -443,17 +583,20 @@ export function PreviewCard({ href, trigger, children, disabled }: PreviewCardPr
 }
 
 export interface NavigationMenuProps {
+  ref?: Ref<HTMLElement>;
+  className?: string;
+  style?: CSSProperties;
   label: string;
   items: readonly {
     label: string;
     links: readonly { label: string; href: string; current?: boolean; disabled?: boolean }[];
   }[];
 }
-export function NavigationMenu({ label, items }: NavigationMenuProps) {
+export function NavigationMenu({ ref, className, style, label, items }: NavigationMenuProps) {
   const { portal } = useI18n();
   const disabled = useDisabled();
   return (
-    <Nav.Root aria-label={label}>
+    <Nav.Root ref={ref} className={className} style={style} aria-label={label}>
       <Nav.List className="ut-control-row">
         {items.map((item) => (
           <Nav.Item key={item.label}>

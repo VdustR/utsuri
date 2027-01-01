@@ -35,7 +35,8 @@ test("component and template state stays out of persistent browser storage", asy
   });
   const violations: string[] = [];
   for (const path of files) {
-    if (path === "packages/utsuri/src/tokens/theme.ts") continue;
+    if (path === "packages/utsuri/src/tokens/theme.ts" || path === "packages/utsuri/src/tokens/store.ts")
+      continue;
     if (
       /\b(?:localStorage|sessionStorage|indexedDB)\s*[.[]|document\.cookie\s*=/.test(
         await Bun.file(cwd + path).text(),

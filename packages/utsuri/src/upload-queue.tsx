@@ -129,6 +129,8 @@ const keys = [
 
 export interface UploadQueueProps {
   ref?: React.Ref<UploadQueueHandle>;
+  className?: string;
+  style?: React.CSSProperties;
   label: string;
   upload: UploadHandler;
   concurrency?: number;
@@ -142,6 +144,8 @@ export interface UploadQueueProps {
 
 export function UploadQueue({
   ref,
+  className,
+  style,
   label,
   upload,
   concurrency = 3,
@@ -192,7 +196,7 @@ export function UploadQueue({
     canceled: copy.canceled,
   };
   return (
-    <div className="ut-upload">
+    <div className={className ? `ut-upload ${className}` : "ut-upload"} style={style}>
       <FilePicker
         batchRef={picker}
         label={label}

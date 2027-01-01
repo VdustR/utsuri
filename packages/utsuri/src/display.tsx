@@ -95,14 +95,17 @@ export function Callout({
 }
 
 export interface EmptyStateProps {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   title: string;
   description?: React.ReactNode;
   action?: React.ReactNode;
 }
 
-export function EmptyState({ title, description, action }: EmptyStateProps) {
+export function EmptyState({ ref, className, style, title, description, action }: EmptyStateProps) {
   return (
-    <div className="ut-empty-state">
+    <div ref={ref} className={classes("ut-empty-state", className)} style={style}>
       <strong>{title}</strong>
       {description && <div className="ut-muted">{description}</div>}
       {action}

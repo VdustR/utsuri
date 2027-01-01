@@ -7,15 +7,26 @@ export function renderFill({ style, ...props }: React.ComponentPropsWithRef<"div
 }
 
 export interface ProgressProps {
+  ref?: React.Ref<HTMLDivElement>;
+  className?: string;
+  style?: React.CSSProperties;
   label: string;
   value: number;
   max?: number;
 }
 
-export function Progress({ label, value, max = 100 }: ProgressProps) {
+export function Progress({ ref, className, style, label, value, max = 100 }: ProgressProps) {
   const { locale } = useI18n();
   return (
-    <BaseProgress.Root aria-label={label} locale={locale} className="ut-progress" value={value} max={max}>
+    <BaseProgress.Root
+      ref={ref}
+      aria-label={label}
+      locale={locale}
+      className={className ? `ut-progress ${className}` : "ut-progress"}
+      style={style}
+      value={value}
+      max={max}
+    >
       <div className="ut-progress-head">
         <BaseProgress.Label>{label}</BaseProgress.Label>
         <BaseProgress.Value className="ut-mono ut-muted" />
