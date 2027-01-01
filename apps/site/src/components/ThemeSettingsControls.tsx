@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Button,
   ButtonGroup,
+  CopyButton,
   useActionFeedback,
   ColorPicker,
   Drawer,
@@ -13,9 +14,11 @@ import {
   Switch,
 } from "utsuri";
 import { rgbToHex, THEME_PAIRS, type ItermSwatches, type PresetId, type ThemePairId } from "utsuri/tokens";
+import { formatThemeCss, formatThemeSetupSnippet } from "../lib/themeExport";
 import {
   DARK_PRESETS,
   exportActiveItermColors,
+  getCompanionTheme,
   getCurrentState,
   getSsrState,
   importItermColorsXml,
@@ -270,6 +273,21 @@ export function ThemeEditorBody({ compact = false }: { compact?: boolean }) {
           <Icon name="download-simple" size="sm" />
           Export .itermcolors
         </Button>
+        <CopyButton
+          variant="default"
+          label="Copy CSS"
+          copiedLabel="Copied CSS"
+          value={() => {
+            const current = getCurrentState();
+            return formatThemeCss(current.theme, getCompanionTheme(current.prefs));
+          }}
+        />
+        <CopyButton
+          variant="default"
+          label="Copy Setup"
+          copiedLabel="Copied Setup"
+          value={() => formatThemeSetupSnippet(getCurrentState().prefs)}
+        />
         <Button
           className={compact ? undefined : "inspection-reset"}
           data-low-contrast={!compact && lowContrast ? "true" : undefined}
@@ -353,7 +371,7 @@ export function HeaderThemeControls() {
         triggerClassName="ut-icon-btn"
         triggerAriaLabel={`Open theme studio (${state.source.name})`}
         title="Appearance & .itermcolors Studio"
-        description="Settings are saved automatically in this browser. Pick a curated pair, mix Dark/Light presets, tweak any color slot, or import/export .itermcolors."
+        description="Settings are saved automatically in this browser. Pick a curated pair, mix Dark/Light presets, tweak any color slot, import/export .itermcolors, or copy CSS and React setup code."
       >
         <ThemeEditorBody compact />
       </Drawer>

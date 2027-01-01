@@ -7,6 +7,7 @@ import Layout from "../../layouts/Layout.astro";
 import { renderIconSvg } from "utsuri";
 import CatalogTrail from "../../components/CatalogTrail.astro";
 import { getOrderedComponents, type ComponentDoc } from "../../data/components";
+import { getComponentApisForSlug } from "../../lib/propsApi";
 import { ComponentLiveDemo as UploadQueueDemo } from "../../components/UploadQueueShowcase";
 import { ComponentLiveDemo as CalendarDemo } from "../../components/CalendarShowcase";
 import { ComponentLiveDemo as TreeViewDemo } from "../../components/TreeViewShowcase";
@@ -31,6 +32,7 @@ interface Props {
 }
 
 const { doc, prev, next } = Astro.props;
+const apiDocs = getComponentApisForSlug(doc.slug);
 const arrowLeft = renderIconSvg("arrow-left", { size: "sm" });
 const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
 ---
@@ -112,6 +114,81 @@ const arrowRight = renderIconSvg("arrow-right", { size: "sm" });
   <section class="ut-card">
     <h2 class="ut-display" style="font-size:var(--ut-type-title);margin-bottom:12px;">Usage</h2>
     <CodeBlock client:visible code={doc.example} lang="tsx" filename="Example.tsx" />
+  </section>
+
+  <!-- Auto-generated Props API Reference -->
+  <section class="ut-card" id="api">
+    <div class="site-row" style="justify-content:space-between;margin-bottom:14px;">
+      <h2 class="ut-display" style="font-size:var(--ut-type-title);margin:0;">API Reference</h2>
+      <span class="ut-muted" style="font-size:var(--ut-type-label);">Props · Generated from TypeScript</span>
+    </div>
+    <div class="site-api-list">
+      {apiDocs.map((api) => {
+        const hasDescriptions = api.props.some((prop) => Boolean(prop.description));
+        return (
+          <div class="site-api-block">
+            <div class="site-row" style="justify-content:space-between;align-items:baseline;">
+              <h3 class="ut-mono site-api-heading">{api.name}</h3>
+              <span class="ut-muted" style="font-size:var(--ut-type-caption);">
+                {api.props.length === 0
+                  ? "HTML attributes only"
+                  : `${api.props.length} ${api.props.length === 1 ? "prop" : "props"}`}
+              </span>
+            </div>
+            {api.props.length > 0 && (
+              <div class="ut-scroll-frame">
+                <div class="ut-scroll-x">
+                  <table class="ut-table site-api-table">
+                    <thead>
+                      <tr>
+                        <th>Prop</th>
+                        <th>Type</th>
+                        <th>Required / Default</th>
+                        {hasDescriptions && <th>Description</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {api.props.map((prop) => (
+                        <tr>
+                          <td class="ut-mono site-api-prop">
+                            <strong>{prop.name}</strong>
+                          </td>
+                          <td class="site-api-type">
+                            <code>{prop.type}</code>
+                          </td>
+                          <td class="site-api-default">
+                            {prop.required ? (
+                              <span class="ut-badge" data-tone="accent">Required</span>
+                            ) : prop.defaultValue ? (
+                              <code>{prop.defaultValue}</code>
+                            ) : (
+                              <span class="ut-muted">Optional</span>
+                            )}
+                          </td>
+                          {hasDescriptions && (
+                            <td class="site-api-desc">
+                              {prop.description ? prop.description : <span class="ut-muted">&mdash;</span>}
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+            {api.extendsHtml && (
+              <p class="ut-muted site-api-extends">
+                {api.props.length > 0 ? "Plus standard HTML " : "Accepts all standard HTML "}
+                {api.extendsHtml === "HTML" ? "element" : <code>{api.extendsHtml}</code>}
+                {" attributes and "}
+                <code>ref</code>.
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
   </section>
 
   <!-- Prev / Next Navigation -->

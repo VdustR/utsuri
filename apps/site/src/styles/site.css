@@ -426,6 +426,85 @@ body {
   word-break: normal;
 }
 
+.site-api-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.site-api-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-api-block + .site-api-block {
+  padding-top: 16px;
+  border-top: 1px solid var(--ut-border);
+}
+
+.site-api-heading {
+  font-size: var(--ut-type-control);
+  line-height: 1.35;
+  margin: 0;
+  color: var(--ut-text);
+}
+
+.site-api-table th {
+  white-space: nowrap;
+}
+
+.site-api-prop {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.site-api-type {
+  min-inline-size: 18ch;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.site-api-type code {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.site-api-default {
+  white-space: nowrap;
+}
+
+.site-api-desc {
+  min-inline-size: 24ch;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.site-api-extends {
+  margin: 0;
+  font-size: var(--ut-type-label);
+}
+
+.site-setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.site-setup-step {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.site-setup-step-title {
+  font-size: var(--ut-type-control);
+  line-height: 1.35;
+  margin: 0;
+}
+
 .site-tpl-switcher {
   justify-content: space-between;
   gap: 6px 12px;

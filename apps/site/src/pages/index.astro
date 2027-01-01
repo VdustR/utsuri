@@ -1,19 +1,29 @@
 ---
 import { sitePath } from "../lib/sitePath";
+import { version } from "../../../../packages/utsuri/package.json";
 import Layout from "../layouts/Layout.astro";
 import { PalettePreview } from "../components/PalettePreview";
 import { CodeBlock } from "../components/CodeBlock";
 
-const description = "Build React 19 interfaces with your terminal colors. Preview Utsuri palettes, try live components, and run Utsuri locally.";
-const example = `import "utsuri/styles.css";
-import { CopyButton } from "utsuri";
+const description = "Build React 19 interfaces with your terminal colors. Preview Utsuri palettes, try live components, and set up Utsuri in your app.";
+const example = `// SSR <head>: inline preferencesScript() from "utsuri/tokens"
+import "utsuri/styles.css"; // or "utsuri/no-reset.css"
+import { Button, ThemeProvider, useTheme } from "utsuri";
 
-export function Accent() {
+function ThemeToggle() {
+  const { polarity, setMode } = useTheme();
   return (
-    <CopyButton
-      value="#286983"
-      label="Copy hex"
-    />
+    <Button onClick={() => setMode(polarity === "dark" ? "light" : "dark")}>
+      Switch to {polarity === "dark" ? "light" : "dark"}
+    </Button>
+  );
+}
+
+export function App() {
+  return (
+    <ThemeProvider defaultDark="gruvbox-dark" defaultLight="rose-pine-dawn">
+      <ThemeToggle />
+    </ThemeProvider>
   );
 }`;
 const templates = [
@@ -45,10 +55,10 @@ const templates = [
     <section class="spread" id="get-started">
       <div>
         <h2>Run Utsuri locally</h2>
-        <p>Clone the <a href="https://github.com/VdustR/utsuri#development">Utsuri repository</a>. Run <code>bun install</code>, <code>bun run build:packages</code>, then <code>bun run site:dev</code> to open the catalog.</p>
-        <p>In the workspace, load the stylesheet once and import <a href={sitePath("/components/toast")}>CopyButton</a> from Utsuri. Use React and React DOM 19. Server rendering requires Node.js 22 or later.</p>
+        <p>Utsuri is in public beta (<code>v{version}</code>, Apache-2.0) for React 19 and Node.js 22+. Install the package with <code>bun add utsuri</code> (or a tarball built via <code>bun pack</code>), or clone the <a href="https://github.com/VdustR/utsuri#development">Utsuri repository</a> and run <code>bun install</code>, <code>bun run build:packages</code>, and <code>bun run site:dev</code>.</p>
+        <p>Load <code>utsuri/styles.css</code> once (or <code>utsuri/no-reset.css</code> when Tailwind owns the reset; <code>utsuri/shadow</code> for Shadow DOM), inline <code>preferencesScript()</code> from <code>utsuri/tokens</code> in <code>&lt;head&gt;</code> for zero-FOUC SSR, and wrap your app in <code>&lt;ThemeProvider&gt;</code>. Read the <a href={sitePath("/overview#setup")}>full setup guide</a>.</p>
       </div>
-      <CodeBlock client:visible lang="tsx" filename="Accent.tsx" code={example} />
+      <CodeBlock client:visible lang="tsx" filename="App.tsx" code={example} />
     </section>
     <section class="spread" id="design-principles">
       <div>
